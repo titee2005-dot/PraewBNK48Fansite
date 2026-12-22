@@ -1,0 +1,1463 @@
+.departures,
+.stationBook,
+.memberPass {
+  max-width: 980px;
+  margin: auto;
+}
+.departHead,
+.departHead a,
+.departure p,
+.departures h3,
+.memberPass dt,
+.windowInfo p,
+.windowFooter,
+.windowFooter a,
+.stationYears {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.departHead {
+  justify-content: space-between;
+  font-weight: 750;
+  color: var(--blue);
+  font-size: 14px;
+}
+.departHead a,
+.windowFooter a {
+  min-height: 42px;
+}
+.departHead a:hover,
+.windowFooter a:hover {
+  text-decoration: underline;
+}
+.departHead select {
+  padding: 7px 14px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+.departures h3 {
+  font-size: 17px;
+  margin: 6px 0 13px;
+}
+.departureRows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.departureRows > div:only-child {
+  grid-column: 1/-1;
+  width: min(100%, 540px);
+  justify-self: center;
+}
+.departures section + section {
+  margin-top: 30px;
+}
+.departures h3 {
+  justify-content: center;
+  margin: 0 0 18px;
+  font-weight: 650;
+  color: var(--blue);
+}
+.departHead {
+  margin-bottom: 14px;
+}
+.departure,
+.memberPass,
+.stationCarriage {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 9px 30px #254a7010,
+    inset 0 1px 2px #ffffff65;
+  border-radius: 28px;
+}
+.departure {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  position: relative;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 12px 18px 12px 12px;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    var(--paper) 40%,
+    color-mix(in srgb, var(--soft) 70%, var(--paper))
+  );
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s;
+}
+.departure img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  height: auto;
+  object-fit: contain;
+  border-radius: 18px;
+  background: var(--soft);
+  transition: transform 0.5s var(--ease);
+}
+.departure > div {
+  border-left: 1px dashed var(--sky);
+  padding: 7px 0 7px 16px;
+}
+.departure p + p {
+  margin-top: 6px;
+}
+.departure time,
+.departure span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.departure span {
+  margin-top: 15px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 24px;
+  background: var(--blue);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+.departure span svg {
+  transition: translate 0.35s;
+}
+.departure:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.departure:hover img {
+  transform: scale(1.035) rotate(-1deg);
+}
+.departure:hover span svg {
+  translate: 2px -2px;
+}
+.pastTrips .departure img {
+  aspect-ratio: 1;
+}
+.pastTrips .departure span {
+  color: var(--blue);
+  background: var(--soft);
+  padding: 4px 0;
+}
+.departure time,
+.windowInfo small,
+.stationRail time {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 800;
+}
+.departure h4 {
+  font: 600 19px/1.3 var(--rounded);
+  margin: 4px 0 7px;
+}
+.departure p,
+.windowInfo p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.departure p svg,
+.windowInfo p svg {
+  flex-shrink: 0;
+}
+.memberPass {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 4%;
+  padding: clamp(14px, 2vw, 25px);
+  align-items: center;
+}
+.memberPass figure {
+  position: relative;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 80px 80px 24px 24px;
+  background: var(--soft);
+}
+.memberPass figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.memberPass figcaption {
+  position: absolute;
+  bottom: 5%;
+  left: 8%;
+  color: white;
+  transform: rotate(-7deg);
+  font: 700 44px/1 var(--script);
+  text-shadow: 0 2px 9px #142e4e99;
+}
+.memberTeam {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 24px;
+  background: var(--soft);
+  color: var(--blue);
+  font-weight: 800;
+  font-size: 14px;
+}
+.memberPass > div > h3 {
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.3;
+  margin: 12px 0 1px;
+}
+.memberPass p[lang] {
+  color: var(--blue);
+  font-size: 17px;
+  font-weight: 700;
+}
+.memberPass dl {
+  margin: 13px 0 3px;
+  font-size: 15px;
+  line-height: 1.56;
+}
+.memberPass dl div {
+  grid-template-columns: 112px 1fr;
+  padding: 10px 0;
+}
+.memberPass dt {
+  align-self: start;
+  color: var(--blue);
+}
+.memberPass dt svg {
+  width: 17px;
+  height: 17px;
+}
+.memberPass .more {
+  margin: 0;
+  font-size: 15px;
+}
+.memberPass .videoTicket.introClip {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  margin: 10px 0 0;
+  gap: 10px;
+}
+.memberPass .introClip .screenInfo {
+  margin: 0;
+  padding: 0 0 0 10px;
+  border-top: none;
+}
+.memberPass .introClip .screenInfo h3 {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.stationYears {
+  justify-content: center;
+  margin: 0 auto 16px;
+  background: var(--soft);
+  border-radius: 30px;
+  width: fit-content;
+  padding: 4px;
+}
+.stationYears button {
+  font-weight: 750;
+  padding: 7px 20px;
+  border-radius: 24px;
+  transition: background 0.24s;
+}
+
+.windowFooter button {
+  background: var(--blue);
+  color: var(--paper);
+}
+.stationLayout {
+  display: grid;
+  grid-template-columns: 33% minmax(0, 1fr);
+  gap: 24px;
+}
+.stationRail {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: thin;
+  max-height: clamp(442px, 61svh, 610px);
+  padding-right: 8px;
+}
+.stationRail button {
+  display: grid;
+  position: relative;
+  text-align: left;
+  width: 100%;
+  padding: 12px 12px 12px 44px;
+  line-height: 1.45;
+  border-radius: 20px;
+  transition: background 0.28s;
+}
+.stationRail button:before,
+.stationRail button:after {
+  content: "";
+  position: absolute;
+  background: var(--line);
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.stationRail button:after {
+  top: 19px;
+  left: 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--sky);
+  background: var(--sky);
+}
+
+.stationRail button:hover {
+  background: var(--soft);
+}
+.stationRail button[aria-current]:after {
+  background: var(--coral);
+  box-shadow: 0 0 0 2px var(--coral);
+}
+.stationCarriage {
+  position: relative;
+  padding: 13px;
+  background: linear-gradient(155deg, var(--soft), var(--paper) 77%);
+  border-radius: 40px;
+  min-width: 0;
+}
+.windowGlass {
+  overflow: hidden;
+  border: 5px solid var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 16px #183f621c;
+  border-radius: 30px;
+  background: linear-gradient(150deg, #a3cce7, #ecf7ff 56%, #ffd9c9);
+}
+.windowTrack {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+}
+.windowPane {
+  flex: 0 0 100%;
+  min-width: 0;
+  cursor: grab;
+}
+.windowPane img {
+  width: 100%;
+  height: clamp(275px, 40svh, 450px);
+  object-fit: contain;
+}
+.fullPoster,
+.windowFooter button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.fullPoster {
+  position: absolute;
+  right: 29px;
+  top: 29px;
+  background: #fffc;
+  color: #305779;
+}
+.windowInfo {
+  padding: 18px 14px 12px;
+  animation: rise 0.36s;
+}
+.windowInfo h2 {
+  font-size: clamp(22px, 2vw, 29px);
+  margin: 4px 0 8px;
+  line-height: 1.2;
+}
+.windowFooter {
+  padding: 10px 12px 0;
+  border-top: 1px dashed var(--line);
+  font-weight: 800;
+  font-size: 14px;
+}
+.windowFooter button:disabled {
+  opacity: 0.32;
+}
+.windowFooter span {
+  min-width: 54px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.windowFooter a {
+  margin-left: auto;
+  color: var(--blue);
+}
+@media (max-width: 800px) {
+  .departureRows {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .departure {
+    gap: 12px;
+    border-radius: 22px;
+    padding: 10px 12px 10px 10px;
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .departure img {
+    border-radius: 14px;
+  }
+  .departure > div {
+    padding: 2px 0 2px 12px;
+  }
+  .departure h4 {
+    font-size: 17px;
+    margin: 4px 0 6px;
+  }
+  .departure p,
+  .departure time,
+  .departure span {
+    font-size: 12px;
+  }
+  .departure span {
+    padding: 4px 10px;
+    margin-top: 9px;
+  }
+  .stationLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stationRail {
+    display: flex;
+    scrollbar-width: none;
+    padding: 0;
+    scroll-snap-type: x proximity;
+  }
+  .stationRail button {
+    flex: 0 0 164px;
+    padding: 10px 8px 10px 27px;
+    font-size: 13px;
+    scroll-snap-align: center;
+  }
+  .stationRail button:before {
+    display: none;
+  }
+  .stationRail button:after {
+    top: 15px;
+    left: 9px;
+    width: 10px;
+    height: 10px;
+    border-width: 2px;
+  }
+  .stationRail strong {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .stationRail time {
+    font-size: 12px;
+  }
+  .windowPane img {
+    height: clamp(225px, 37svh, 360px);
+  }
+  .stationCarriage {
+    padding: 9px;
+    border-radius: 32px;
+  }
+  .windowGlass {
+    border-radius: 24px;
+  }
+  .windowFooter {
+    padding: 8px 4px 1px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .windowInfo {
+    padding: 12px 6px;
+  }
+  .fullPoster {
+    right: 20px;
+    top: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .memberPass {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 0 10px;
+    align-items: center;
+  }
+  .memberPass > div {
+    display: contents;
+  }
+  .memberPass > div > :is(dl, .more, .introClip) {
+    grid-column: 1/-1;
+  }
+  .memberPass > div > .more {
+    justify-self: start;
+  }
+  .memberPass .memberTeam {
+    justify-self: start;
+    align-self: end;
+  }
+  .memberPass p[lang] {
+    align-self: start;
+  }
+
+  .memberPass figure {
+    grid-row: 1/4;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 4/5;
+    margin: 0;
+    border-radius: 36px 36px 15px 15px;
+  }
+  .memberPass figcaption {
+    font-size: 21px;
+  }
+  .memberPass > div > h3 {
+    font-size: 19px;
+    margin-top: 6px;
+  }
+  .memberPass p[lang] {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .memberTeam {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .memberPass dl {
+    grid-row: 4;
+    font-size: 14px;
+  }
+  .memberPass dl div {
+    grid-template-columns: 94px 1fr;
+  }
+  .memberPass .introClip .screenInfo h3 {
+    font-size: 15px;
+  }
+  .memberPass .introClip .clipMeta time {
+    display: none;
+  }
+  .memberPass .introClip .playDisc {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 400px) {
+  .departure {
+    gap: 8px;
+  }
+  .departure > div {
+    padding-left: 8px;
+  }
+  .departure time svg {
+    display: none;
+  }
+  .departHead {
+    font-size: 12px;
+  }
+  .memberPass .memberTeam {
+    padding-inline: 4px;
+    line-height: 1.4;
+  }
+  .memberPass > div > h3 {
+    font-size: 16px;
+  }
+  .memberTeam {
+    font-size: 10px;
+  }
+  .stationYears button {
+    padding: 7px 14px;
+  }
+  .windowFooter span {
+    min-width: 45px;
+  }
+  .windowFooter button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.stationRail time,
+.departure time {
+  letter-spacing: normal;
+  margin: 0;
+  line-height: 1.5;
+}
+.windowFooter a {
+  white-space: nowrap;
+}
+
+.fanRoutes .fanLine {
+  grid-column: 1/-1;
+}
+.stationYears button,
+.stationRail button,
+.windowPane {
+  position: relative;
+  isolation: isolate;
+}
+.yearLens,
+.stopLens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--soft);
+}
+.yearLens {
+  background: var(--blue);
+  box-shadow:
+    0 4px 10px #214e7630,
+    inset 0 1px 3px #ffffff65;
+}
+.stationYears [aria-pressed="true"] {
+  color: var(--paper);
+}
+.stationYears button {
+  transition: color 0.25s;
+}
+.stationRail button:after {
+  transition:
+    transform 0.32s,
+    background 0.32s;
+}
+.stationRail button[aria-current]:after {
+  transform: scale(1.15);
+}
+.posterGlow {
+  position: absolute;
+  inset: -28px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px);
+  opacity: 0.45;
+  z-index: -1;
+}
+.windowPane {
+  overflow: hidden;
+}
+.windowPane img {
+  transition:
+    scale 0.6s var(--ease),
+    opacity 0.36s;
+}
+.windowPane[aria-hidden="true"] img {
+  scale: 0.92;
+  opacity: 0.5;
+}
+.windowFooter button,
+.fullPoster,
+.eventPoster button {
+  transition:
+    transform 0.24s var(--ease),
+    box-shadow 0.24s;
+}
+.windowFooter button:enabled:hover,
+.fullPoster:hover,
+.eventPoster button:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow);
+}
+.windowFooter button:active,
+.fullPoster:active {
+  transform: scale(0.92);
+}
+.windowInfo {
+  animation: none;
+}
+.stationLayout {
+  animation: arrive 0.38s var(--ease);
+}
+.eventLoading {
+  min-height: 220px;
+}
+.eventPoster {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  max-width: 95vw;
+  max-height: 95dvh;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  color: var(--ink);
+}
+.eventPoster::backdrop {
+  background: #061c36a8;
+  backdrop-filter: blur(12px);
+}
+.eventPoster > div {
+  position: relative;
+  background: var(--paper);
+  border-radius: 26px;
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+.eventPoster img {
+  display: block;
+  width: auto;
+  max-width: 89vw;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: 20px;
+}
+.eventPoster button {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  border-radius: 50%;
+  background: #fffefaf2;
+  color: #244f72;
+  box-shadow: 0 2px 10px #13304740;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.eventPoster a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-weight: 750;
+  min-height: 44px;
+}
+body:has(.eventPoster[open]) {
+  overflow: hidden;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eventPoster[open] > div {
+    animation: arrive 0.35s var(--ease);
+  }
+  .memberPass figure img {
+    transition: scale 0.7s var(--ease);
+  }
+  .memberPass figure:hover img {
+    scale: 1.055;
+  }
+  .memberPass dt svg {
+    transition: transform 0.35s;
+  }
+  .memberPass dl div:hover svg {
+    transform: rotate(-12deg) scale(1.16);
+  }
+  @supports (animation-timeline: view()) {
+    .memberPass,
+    .memberPass dl div {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 25%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stationLayout,
+  .windowInfo {
+    animation: none;
+  }
+  .windowPane img {
+    transition: none;
+  }
+}
+
+.departure img,
+.pastTrips .departure img {
+  aspect-ratio: auto;
+  object-fit: cover;
+  background: transparent;
+  height: auto;
+  max-height: 230px;
+}
+.departure .eventArrow {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--blue);
+  transition: translate 0.28s;
+}
+.departure:hover .eventArrow {
+  translate: 2px -2px;
+}
+.departure time {
+  padding-right: 14px;
+}
+.iamPass {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  grid-column: 1/-1;
+  display: flex;
+  gap: 5%;
+  align-items: center;
+  padding: 18px 4%;
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at top left, #ffc8e076, transparent 65%),
+    linear-gradient(125deg, var(--paper), var(--soft));
+  border: 1px solid #ffffffad;
+  box-shadow:
+    inset 0 2px 4px #fff9,
+    0 6px 22px #33517c16,
+    0 0 0 1px #d7cdea80;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.iamMember,
+.iamStats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.iamMember img {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #fff9,
+    0 4px 14px #41577833;
+  object-fit: cover;
+}
+.iamMember strong {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.iamPass small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--blue);
+  font-weight: 680;
+  font-size: 13px;
+}
+.iamStats {
+  flex: 1;
+  justify-content: space-between;
+}
+.iamStats strong {
+  font: 600 clamp(21px, 2.4vw, 32px)/1.2 var(--rounded);
+}
+.iamStats > div:first-child strong {
+  color: var(--blue);
+  font-size: clamp(28px, 3vw, 40px);
+}
+.iamHeart {
+  position: absolute;
+  right: -16px;
+  top: -12px;
+  width: 104px;
+  height: 104px;
+  transform: rotate(16deg);
+  color: #f499b535;
+  fill: currentColor;
+  z-index: -1;
+  transition: transform 0.45s;
+}
+.iamPass:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.iamPass:hover .iamHeart {
+  transform: rotate(-10deg) scale(1.18);
+}
+@media (max-width: 800px) {
+  .iamPass {
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 14px;
+  }
+  .iamMember img {
+    width: 46px;
+    height: 46px;
+  }
+  .iamMember {
+    align-self: flex-start;
+  }
+  .iamStats {
+    width: 100%;
+    gap: 4px;
+  }
+  .iamStats strong,
+  .iamStats > div:first-child strong {
+    font-size: clamp(16px, 4.6vw, 24px);
+  }
+  .iamStats small {
+    font-size: 11px;
+  }
+  .railLandscape {
+    height: 145px;
+  }
+  .departure .eventArrow {
+    width: 14px;
+    right: 9px;
+    top: 10px;
+  }
+}
+
+/* One continuous photograph with soft edges on wide displays. */
+.hero#home {
+  min-height: clamp(550px, 100svh, 1120px);
+  padding: 0;
+  background: #aec6df;
+  align-items: end;
+}
+.hero#home:before {
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    #142c4d12,
+    transparent 22%,
+    transparent 46%,
+    #17355033 59%,
+    #132b47c9 100%
+  );
+  pointer-events: none;
+}
+.coverStage,
+.coverFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.coverFrame {
+  background-size: cover;
+  background-position: 50% 30%;
+}
+.coverFrame:before {
+  content: "";
+  position: absolute;
+  inset: -55px;
+  background: inherit;
+  filter: blur(36px);
+  opacity: 1;
+}
+.coverFrame img {
+  object-fit: cover;
+  object-position: center top;
+  max-width: min(115svh, 100%);
+  margin-inline: auto;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 24%,
+    #000 76%,
+    transparent
+  );
+  user-select: none;
+}
+.hero#home .platform {
+  pointer-events: none;
+  position: relative;
+  z-index: 2;
+  justify-content: center;
+  margin: 0 auto clamp(66px, 9svh, 105px);
+  width: 100%;
+}
+.hero#home .heroCopy {
+  padding: 0;
+  max-width: 100%;
+  color: white;
+  text-shadow: 0 2px 15px #18355270;
+}
+.hero#home .hand {
+  color: #fff;
+  font-size: clamp(30px, 4.8svh, 52px);
+  transform: rotate(-4deg) translateX(-12%);
+  margin-bottom: -0.1em;
+}
+.hero#home .hand svg {
+  display: none;
+}
+.hero#home .praewName {
+  font-size: clamp(76px, 12svh, 138px);
+  color: white;
+  -webkit-text-stroke: 0;
+  filter: none;
+  letter-spacing: -0.04em;
+  padding: 0 0.06em 0.05em 0;
+}
+.hero#home .praewName svg {
+  width: 14%;
+  right: -10%;
+  top: 6%;
+}
+.hero#home .coverSignature {
+  font: 600 clamp(16px, 2.4svh, 22px)/1.35 var(--body);
+  color: #fff;
+  margin: 2px auto 9px;
+  letter-spacing: 0.015em;
+}
+.coverLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 800 12px/1.3 var(--body);
+  letter-spacing: 0.17em;
+  color: #ffebef;
+}
+.coverLine span {
+  height: 1px;
+  width: 38px;
+  background: #ffdbe4;
+  position: relative;
+}
+.coverLine span:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  background: #ffdbe4;
+  border-radius: 50%;
+}
+.coverLine span:last-child {
+  rotate: 180deg;
+}
+.coverControls {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(12px, 2.6svh, 38px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+.coverDot {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.coverDot span {
+  background: #ffffff80;
+  width: 9px;
+  height: 9px;
+  border-radius: 22px;
+  transition:
+    width 0.42s var(--ease),
+    background 0.3s;
+  box-shadow: 0 1px 5px #162e4540;
+}
+.coverDot[aria-pressed="true"] span {
+  width: 32px;
+  background: white;
+}
+@media (max-aspect-ratio: 23/20) {
+  .coverFrame img {
+    mask-image: none;
+  }
+}
+@media (max-width: 700px) {
+  .coverFrame img {
+    object-position: 50% 0%;
+    mask-image: linear-gradient(transparent, #000 7%);
+    top: 24px !important;
+  }
+  .hero#home .praewName {
+    font-size: clamp(76px, 11svh, 102px);
+  }
+  .hero#home .hand {
+    font-size: 34px;
+  }
+}
+.stripButtons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: fit-content;
+  border-radius: 32px;
+}
+.stripButtons button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: background 0.25s;
+}
+.stripButtons button:enabled:hover {
+  background: var(--line);
+}
+.categoryPicker {
+  position: relative;
+  z-index: 5;
+}
+.categoryPicker button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 43px;
+  padding: 0 16px;
+  border-radius: 24px;
+  font-size: 14px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.categoryPicker > button {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  min-width: 162px;
+  box-shadow: inset 0 2px 4px #ffffff80;
+}
+.categoryPicker > button svg {
+  transition: rotate 0.28s;
+}
+.categoryPicker > button[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.categoryOptions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(220px, 80vw);
+  padding: 7px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 83%, transparent);
+  backdrop-filter: blur(24px) saturate(155%);
+  box-shadow:
+    inset 0 1px 3px #fff9,
+    0 12px 35px #1c47642b;
+  max-height: min(42dvh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transform-origin: top left;
+}
+.categoryOptions button {
+  width: 100%;
+  min-height: 40px;
+}
+.categoryOptions button:hover,
+.categoryOptions button:focus-visible {
+  background: var(--soft);
+}
+.categoryOptions button[aria-pressed="true"] {
+  background: var(--blue);
+  color: var(--paper);
+}
+.eventStrip {
+  margin: auto;
+  min-width: 0;
+}
+.stripViewport {
+  overflow: hidden;
+  margin: -8px;
+  padding: 10px 8px 16px;
+}
+.tripTrack {
+  display: flex;
+  gap: 18px;
+  touch-action: pan-y pinch-zoom;
+}
+.tripTrack > div {
+  min-width: 0;
+  flex: 0 0 calc((100% - 36px) / 3);
+}
+.tripTrack > div:only-child {
+  flex-basis: 100%;
+}
+.tripTrack > div:only-child .departure {
+  max-width: 520px;
+  margin: auto;
+}
+.tripTrack:has(> div:nth-child(2):last-child) > div {
+  flex-basis: calc((100% - 18px) / 2);
+}
+.stripButtons {
+  margin: 12px auto 0;
+  background: var(--soft);
+  color: var(--blue);
+  border-color: var(--line);
+  font-size: 14px;
+  font-weight: 800;
+}
+.stripButtons span {
+  min-width: 55px;
+  text-align: center;
+}
+.stripButtons button:disabled {
+  opacity: 0.34;
+}
+@media (min-width: 761px) {
+  .tripTrack:has(> div:nth-child(3)) .departure {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 10px;
+    padding: 12px;
+    background: linear-gradient(155deg, var(--soft), var(--paper) 65%);
+  }
+  .tripTrack:has(> div:nth-child(3)) img {
+    max-height: none;
+    aspect-ratio: 1.38;
+    object-fit: cover;
+    border-radius: 18px;
+  }
+  .tripTrack:has(> div:nth-child(3)) .departure > div {
+    border: 0;
+    padding: 4px 7px;
+  }
+  .tripTrack:has(> div:nth-child(3)) .eventArrow {
+    top: 20px;
+    right: 20px;
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    background: #fffd;
+    color: #245277;
+    border-radius: 50%;
+  }
+  .band-schedule .departures {
+    max-width: 1100px;
+  }
+}
+@media (max-width: 760px) {
+  .tripTrack {
+    gap: 12px;
+  }
+  .tripTrack > div,
+  .tripTrack:has(> div:nth-child(2):last-child) > div {
+    flex-basis: 94%;
+  }
+  .tripTrack .departure {
+    gap: 10px;
+  }
+}
+.iamPass {
+  gap: 3%;
+  padding: 18px 3%;
+}
+.iamMember {
+  gap: 13px;
+}
+.iamMember img {
+  width: 58px;
+  height: 58px;
+}
+.iamStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  text-align: center;
+}
+.iamStats > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border-left: 1px solid color-mix(in srgb, var(--blue) 15%, transparent);
+}
+.iamStats strong,
+.iamStats > div:first-child strong {
+  font-size: clamp(23px, 2.2vw, 31px);
+  font-variant-numeric: tabular-nums;
+}
+.iamHeart {
+  right: 14px;
+  top: 12px;
+  width: 30px;
+  height: 30px;
+  opacity: 1;
+  color: #ed8daa90;
+}
+@media (max-width: 800px) {
+  .iamPass {
+    gap: 17px;
+    padding: 16px 10px;
+  }
+  .iamMember {
+    padding-inline: 9px;
+  }
+  .iamMember img {
+    width: 44px;
+    height: 44px;
+  }
+  .iamStats > div:first-child {
+    border-left: 0;
+  }
+  .iamStats strong,
+  .iamStats > div:first-child strong {
+    font-size: clamp(16px, 4.8vw, 23px);
+  }
+  .iamStats small {
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+}
+
+.inner[data-page="schedule"] {
+  --page-width: 1100px;
+}
+.departures {
+  max-width: 1100px;
+}
+.departHead {
+  margin: 12px 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.departHead h1 {
+  font: 600 clamp(29px, 3vw, 42px)/1.15 var(--rounded);
+  color: var(--ink);
+}
+.categoryOptions {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+.departures h3 {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+.departureRows {
+  gap: 14px;
+}
+.departureRows .departure,
+.tripTrack:not(:has(> div:nth-child(3))) .departure {
+  grid-template-columns: 34% minmax(0, 1fr);
+  padding: 10px;
+  gap: 14px;
+}
+.departureRows .departure img,
+.tripTrack:not(:has(> div:nth-child(3))) .departure img {
+  width: 100%;
+  aspect-ratio: 1.24;
+  object-fit: cover;
+  max-height: none;
+  object-position: 50% 40%;
+}
+.departureRows .departure > div,
+.tripTrack:not(:has(> div:nth-child(3))) .departure > div {
+  padding: 4px;
+  border: 0;
+}
+.departure .eventArrow {
+  background: none;
+  box-shadow: none;
+}
+.tripTrack:has(> div:nth-child(3)) .departure .eventArrow {
+  background: none;
+  position: static;
+  padding: 0;
+  width: 17px;
+  height: 17px;
+  color: var(--blue);
+  align-self: start;
+  margin-top: 4px;
+  display: none;
+}
+.departure h4 {
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+.tripTrack:has(> div:nth-child(3)) .departure img {
+  object-position: 50% 40%;
+}
+.departure p {
+  font-size: 14px;
+}
+.stationCarriage .windowInfo {
+  animation: none;
+}
+.windowCaption {
+  position: relative;
+  overflow: hidden;
+  min-height: 122px;
+}
+.windowPane img {
+  transition:
+    opacity 0.45s ease,
+    scale 0.65s var(--ease);
+}
+.windowPane[aria-hidden="true"] img {
+  scale: 1.025;
+  opacity: 0.8;
+}
+.windowFooter button:enabled {
+  background: var(--soft);
+  color: var(--blue);
+  box-shadow: none;
+}
+.iamPass {
+  padding-right: 5%;
+}
+@media (max-width: 800px) {
+  .iamPass {
+    padding-right: 10px;
+  }
+  .iamHeart {
+    width: 34px;
+    height: 34px;
+    top: 17px;
+    right: 20px;
+  }
+  .windowCaption {
+    min-height: 120px;
+  }
+  .departures h3 {
+    font-size: 16px;
+  }
+  .departHead {
+    margin: 6px 0 18px;
+    padding-bottom: 12px;
+  }
+  .categoryPicker > button {
+    min-width: 0;
+    gap: 8px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .departure p {
+    font-size: 12px;
+  }
+  .departureRows .departure,
+  .tripTrack .departure {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .tripTrack .departure img,
+  .tripTrack:not(:has(> div:nth-child(3))) .departure img,
+  .departureRows .departure img {
+    aspect-ratio: 1;
+    max-height: none;
+    object-fit: cover;
+  }
+  .tripTrack .departure,
+  .departureRows .departure,
+  .tripTrack:not(:has(> div:nth-child(3))) .departure {
+    grid-template-columns: 33% minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px;
+  }
+  .tripTrack .departure > div,
+  .departureRows .departure > div {
+    padding: 3px 0;
+    border: 0;
+  }
+  .departure h4 {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,252 @@
+/* The modal travels between the thumbnail and a centered 16:9 player. */
+.cinema {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.cinema[open] {
+  display: grid;
+  place-items: center;
+}
+.cinema::backdrop {
+  background: #081a30bb;
+  backdrop-filter: blur(10px);
+  transition: opacity 0.32s;
+}
+@starting-style {
+  .cinema[open]::backdrop {
+    opacity: 0;
+  }
+}
+.cinema[data-closing]::backdrop {
+  opacity: 0;
+}
+.cinemaPanel {
+  transform-origin: 0 0;
+  width: min(94vw, 1240px, calc((100dvh - 100px) * 16 / 9));
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 24px 80px #02122966;
+}
+.cinemaFrame {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #102134;
+  overflow: hidden;
+}
+.cinemaFrame img {
+  object-fit: cover;
+}
+.cinemaFrame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  animation: revealFilm 0.28s 0.16s both;
+}
+@keyframes revealFilm {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cinemaBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 22px;
+  border-top: 2px dashed var(--line);
+  transition: opacity 0.15s;
+}
+.cinemaBar strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cinemaBar > svg,
+.cinemaBar button,
+.cinemaBar a {
+  flex: none;
+  color: var(--blue);
+}
+.cinemaBar a,
+.cinemaBar a:hover {
+  padding: 0 14px 0 0;
+  margin-left: auto;
+  border: 0;
+  border-right: 1px solid var(--line);
+  gap: 4px;
+  font: 600 16px var(--rounded);
+  animation: none;
+  min-height: 36px;
+}
+.cinemaBar button {
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.cinemaBar button:hover {
+  background: var(--blue);
+  color: var(--paper);
+  transform: none;
+}
+.cinema[data-closing] .cinemaBar,
+.cinema[data-closing] iframe {
+  animation: none;
+  opacity: 0;
+}
+.cinema[data-closing] .cinemaPanel {
+  background: transparent;
+  box-shadow: none;
+}
+.videoTicket:not(.feature) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px #29496c0c;
+  padding: 8px;
+  border-radius: 24px;
+}
+.videoTicket:not(.feature) .screenFrame {
+  box-shadow: none;
+  border-radius: 17px;
+}
+.videoTicket:not(.feature) .playDisc {
+  inset: auto auto 11px 11px;
+  gap: 7px;
+  font-size: 16px;
+  padding: 0 12px;
+  height: 40px;
+  border-radius: 12px;
+}
+.videoTicket:not(.feature) .playDisc svg {
+  width: 16px;
+}
+.videoTicket:not(.feature) .playDisc span {
+  padding-left: 8px;
+}
+.videoTicket .clipActions {
+  margin: 0;
+}
+.videoTicket .clipMeta {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.videoTicket .clipActions a {
+  display: inline-flex;
+  align-items: center;
+}
+.videoGrid .screenInfo {
+  margin-top: 12px;
+  border-top: 2px dashed var(--line);
+  padding: 14px 12px 0;
+  position: relative;
+}
+.videoGrid .screenInfo:before,
+.videoGrid .screenInfo:after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -17px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tone, var(--paper));
+  box-shadow: inset -1px 0 var(--line);
+}
+.videoGrid .screenInfo:after {
+  left: auto;
+  right: -17px;
+  rotate: 180deg;
+}
+.videoGrid .screenInfo h3 {
+  font-size: clamp(20px, 1.7vw, 25px);
+  margin: 4px 0;
+}
+.videoTicket.introClip .playDisc {
+  width: auto;
+  inset: auto auto 6px 6px;
+  height: 32px;
+  font-size: 14px;
+  padding-inline: 8px;
+  gap: 6px;
+}
+@media (min-width: 701px) {
+  .memoryPanel .videoTicket {
+    gap: 13px;
+  }
+  .memoryPanel .videoTicket .screenInfo {
+    border-left: 2px dashed var(--line);
+    padding: 6px 8px 0 18px;
+  }
+}
+@media (min-width: 901px) {
+  .introClip .screenInfo {
+    border-left: 2px dashed var(--line);
+    padding-left: 14px;
+  }
+  .videoTicket.introClip {
+    gap: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .inner .introClip .screenInfo {
+    border-top: 2px dashed var(--line);
+    margin: 12px 6px 0;
+  }
+}
+@media (max-width: 700px) {
+  .cinemaPanel {
+    width: min(97vw, calc((100dvh - 76px) * 16 / 9));
+    border-radius: 16px;
+  }
+  .cinemaBar {
+    padding: 5px 7px 5px 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .cinemaBar > svg {
+    display: none;
+  }
+  .cinemaBar a,
+  .cinemaBar a:hover {
+    font-size: 14px;
+    padding-right: 7px;
+  }
+  .memoryPanel .videoTicket .screenInfo {
+    border-top: 2px dashed var(--line);
+    padding: 10px 5px 0;
+  }
+  .band-about .videoTicket.introClip .screenInfo {
+    padding-left: 9px;
+    border-left: 2px dashed var(--line);
+  }
+  .videoTicket .clipMeta,
+  .videoTicket .clipMeta time {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .band-about .introClip .clipMeta svg {
+    display: none;
+  }
+  .band-about .introClip .playDisc span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema::backdrop {
+    transition: none;
+  }
+}

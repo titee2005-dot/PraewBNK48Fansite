@@ -1,0 +1,327 @@
+.menuGlyph {
+  position: relative;
+  width: 20px;
+  height: 16px;
+}
+.menuGlyph span {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 4px;
+  transition:
+    transform 0.34s cubic-bezier(0.25, 0.85, 0.3, 1.15),
+    opacity 0.2s;
+}
+.menuGlyph span:first-child {
+  transform: translateY(-6px);
+}
+.menuGlyph span:last-child {
+  transform: translateY(6px);
+}
+.menuToggle[aria-expanded="true"] .menuGlyph span:first-child {
+  transform: rotate(45deg);
+}
+.menuToggle[aria-expanded="true"] .menuGlyph span:last-child {
+  transform: rotate(-45deg);
+}
+.menuToggle[aria-expanded="true"] .menuGlyph span:nth-child(2) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.tools .menuToggle[aria-expanded="true"]:before {
+  opacity: 1;
+  transform: none;
+}
+.directoryShade {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: #152f512e;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s;
+}
+header:has(.directory[open]) + .directoryShade {
+  opacity: 1;
+  pointer-events: auto;
+}
+.directory {
+  z-index: 21;
+  position: absolute;
+  inset: calc(100% + 9px) 0 auto auto;
+  margin: 0;
+  width: min(94vw, 386px);
+  height: auto;
+  max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
+  padding: 10px 15px 15px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: var(--lens-text);
+  border-radius: 30px;
+  border: 1px solid var(--lens-line);
+  background:
+    radial-gradient(
+      ellipse 55% 40% at var(--glint-x, 12%) var(--glint-y, 0%),
+      var(--lens-tint),
+      transparent
+    ),
+    linear-gradient(135deg, #ffffff23, transparent 48%, #9edbff25),
+    color-mix(in srgb, var(--paper) 70%, transparent);
+  box-shadow:
+    var(--lens-depth),
+    0 22px 60px #13345a26;
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  transform-origin: calc(100% - 34px) 0;
+  transition:
+    transform 0.28s var(--ease),
+    opacity 0.22s,
+    display 0.28s allow-discrete,
+    overlay 0.28s allow-discrete;
+}
+.directory[open] {
+  transition:
+    transform 0.42s cubic-bezier(0.18, 0.88, 0.32, 1.08),
+    opacity 0.24s,
+    display 0.42s allow-discrete,
+    overlay 0.42s allow-discrete;
+}
+.directory:not([open]) {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.78, 0.62);
+  pointer-events: none;
+}
+@starting-style {
+  .directory[open] {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.78, 0.62);
+  }
+}
+.directoryTop,
+.directory .directoryGroup {
+  display: flex;
+  align-items: center;
+}
+.directoryTop {
+  padding: 6px 0 12px 9px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.directoryStops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.directory .directoryStops a {
+  color: var(--lens-text);
+  font: 520 16px/1.2 var(--rounded);
+  border: 1px solid color-mix(in srgb, var(--lens-line) 72%, transparent);
+  border-radius: 19px;
+  min-height: 74px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 2px;
+  background: linear-gradient(145deg, #ffffff16, transparent), var(--lens-tint);
+  box-shadow:
+    inset 0 1px 2px var(--lens-line),
+    0 2px 5px #12395c08;
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease);
+}
+.directory[open] .directoryStops a {
+  animation: arriveLink 0.32s var(--ease) backwards;
+}
+@keyframes arriveLink {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.94);
+  }
+}
+.directoryStops a svg {
+  color: var(--blue);
+  stroke-width: 1.8;
+}
+.directoryStops a:nth-last-child(-n + 2) svg {
+  color: #d65580;
+}
+.directoryStops a:hover,
+.directory .directoryGroup:hover {
+  background-color: var(--paper);
+  transform: translateY(-2px);
+}
+.directory .directoryStops a[aria-current] {
+  background: linear-gradient(145deg, #ffffff2b, transparent 65%), var(--blue);
+  color: var(--paper);
+  box-shadow:
+    inset 0 1px 3px #ffffff80,
+    0 5px 12px #164e8226;
+}
+.directoryStops a[aria-current] svg {
+  color: inherit;
+}
+.directory .directoryGroup {
+  width: 100%;
+  gap: 10px;
+  margin: 14px 0 0;
+  background: color-mix(in srgb, var(--paper) 58%, transparent);
+  border-radius: 18px;
+  min-height: 48px;
+  justify-content: flex-start;
+  border: 1px solid var(--lens-line);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 13px;
+}
+.directoryGroup svg {
+  flex: none;
+}
+.directoryGroup svg:last-child {
+  margin-left: auto;
+  transition: transform 0.32s var(--ease);
+}
+.directoryGroup[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.detailFold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.36s var(--ease),
+    opacity 0.25s,
+    visibility 0.36s;
+}
+.detailFold:not([inert]) {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.detailList {
+  min-height: 0;
+  overflow: hidden;
+}
+.directory .detailList a {
+  animation: none;
+  margin: 4px;
+  padding: 9px 12px;
+  font: 500 17px var(--rounded);
+  border: 0;
+  border-radius: 14px;
+  min-height: 44px;
+}
+.directory .detailList a:is(:hover, [aria-current]) {
+  background: var(--lens-tint);
+  color: var(--blue);
+}
+.directory .detailList a svg {
+  width: 16px;
+  color: var(--blue);
+}
+@media (max-width: 360px), (max-height: 580px) {
+  .directory {
+    padding: 6px 10px 10px;
+  }
+  .directory .directoryStops a {
+    min-height: 61px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .directory .directoryGroup {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 10px;
+    margin-top: 10px;
+  }
+}
+/* On compact screens the second row expands inside the navbar's glass. */
+@media (max-width: 940px) {
+  header,
+  header.top {
+    flex-wrap: wrap;
+    border-radius: 30px;
+    overflow: hidden;
+    transition:
+      background-color 0.36s,
+      box-shadow 0.38s,
+      border-radius 0.36s;
+  }
+  header:has(.directory[open]) {
+    background-color: color-mix(in srgb, var(--paper) 73%, transparent);
+    box-shadow:
+      var(--lens-depth),
+      0 20px 56px #103a602b;
+    border-radius: 28px;
+  }
+  [data-theme="night"] header:has(.directory[open]) {
+    background-color: #0c2039c9;
+  }
+  header .directory {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    flex: 0 0 100%;
+    min-width: 0;
+    max-height: none;
+    width: 100%;
+    border: none;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    overflow: hidden;
+    transform: none;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.36s cubic-bezier(0.45, 0, 0.25, 1),
+      opacity 0.2s,
+      visibility 0.36s;
+  }
+  header .directory:not([open]) {
+    transform: none;
+  }
+  header .directory[open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      grid-template-rows 0.48s cubic-bezier(0.18, 0.8, 0.24, 1),
+      opacity 0.28s 0.05s;
+  }
+  .directoryBody {
+    min-height: 0;
+    max-height: calc(100dvh - 94px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-inline: 3px 6px;
+    transform: translateY(-12px);
+    transition: transform 0.36s var(--ease);
+  }
+  .directory[open] .directoryBody {
+    transform: translateY(0);
+  }
+  .directoryTop {
+    margin-top: 6px;
+    padding: 12px 0 10px 7px;
+    border-top: 1px solid color-mix(in srgb, var(--blue) 14%, transparent);
+  }
+  .detailFold {
+    margin-bottom: 10px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  header:has(.directory[open]),
+  [data-theme="night"] header:has(.directory[open]),
+  .directory {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+}

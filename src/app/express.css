@@ -1,0 +1,281 @@
+.row.expressTools {
+  margin: 0 0 16px;
+  gap: 10px;
+  justify-content: space-between;
+}
+.expressTools .filters {
+  margin: 0;
+}
+.expressTools p {
+  font-size: 14px;
+  color: var(--blue);
+}
+
+#after-express .links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 24px auto 0;
+  width: fit-content;
+  padding: 12px 22px;
+  border-radius: 30px;
+  background: var(--soft);
+  color: var(--blue);
+}
+
+.express {
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--paper), var(--soft));
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+}
+.mapSky {
+  position: relative;
+  height: clamp(108px, 12vw, 160px);
+  background: linear-gradient(#b9e1ff, #fff9e6);
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden;
+}
+.railCoast {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.coastClouds {
+  animation: driftClouds 16s ease-in-out infinite alternate;
+}
+@keyframes driftClouds {
+  to {
+    transform: translateX(42px);
+  }
+}
+[data-theme="night"] .mapSky {
+  background: linear-gradient(#20406a, #d8a4be);
+}
+[data-theme="night"] .railCoast {
+  filter: brightness(0.68) hue-rotate(19deg);
+}
+.trainPosition {
+  position: absolute;
+  bottom: 9%;
+  width: min(18%, 142px);
+  transform: translateX(-50%);
+  transition: left 0.72s var(--ease);
+  pointer-events: none;
+}
+.littleTrain {
+  width: 100%;
+  display: block;
+}
+.stopButtons,
+.ticketBar,
+.stationNumber,
+.stationControls {
+  display: flex;
+  align-items: center;
+}
+.stopButtons {
+  position: relative;
+  padding: 17px 0 19px;
+  background: color-mix(in srgb, var(--paper) 65%, transparent);
+}
+.stopButtons:before,
+.progressLine {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 32px;
+  height: 3px;
+  background: var(--line);
+  width: 100%;
+}
+.progressLine {
+  background: var(--coral);
+  transition: width 0.72s var(--ease);
+}
+.stopButton {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.stationDot,
+.stationControls button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--blue);
+  border: 2px solid var(--line);
+}
+.stationDot {
+  width: 32px;
+  height: 32px;
+  font: 600 13px var(--rounded);
+  transition: transform 0.22s;
+}
+.stopButton[aria-pressed="true"] .stationDot {
+  background: #ffc2c4;
+  color: #843c53;
+  border-color: var(--paper);
+  box-shadow: 0 0 0 3px #efa8a65c;
+  transform: scale(1.1);
+}
+.stopButton:hover .stationDot {
+  transform: translateY(-3px);
+}
+.stopButton time {
+  font: 600 clamp(12px, 1.3vw, 16px)/1.3 var(--rounded);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.stopButton time span {
+  display: block;
+  font-weight: 450;
+  font-size: 0.88em;
+  color: var(--blue);
+}
+.memoryPanel {
+  padding: 16px clamp(18px, 3vw, 38px) clamp(20px, 3vw, 38px);
+  border-top: 2px dashed var(--line);
+}
+.ticketBar {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.stationNumber,
+.stationControls {
+  gap: 9px;
+}
+.stationNumber {
+  font: 600 18px var(--rounded);
+  color: var(--blue);
+}
+.stationNumber span {
+  font-weight: 400;
+}
+.stationControls button {
+  width: 44px;
+  height: 44px;
+  border-width: 1px;
+}
+.stationControls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.stationControls button:enabled:hover {
+  background: var(--blue);
+  color: var(--paper);
+}
+.memoryPanel .screen {
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+}
+.memoryPanel .screenInfo {
+  display: block;
+  padding: 0;
+}
+.storyDeck {
+  display: grid;
+}
+.stationStory {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 0.36s ease 0.1s,
+    transform 0.48s var(--ease) 0.06s;
+}
+.stationStory[inert] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.28s ease;
+}
+@media (max-width: 700px) {
+  .memoryPanel .screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .express {
+    border-radius: 23px;
+  }
+  .row.expressTools {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .expressTools p {
+    font-size: 12px;
+  }
+  .memoryPanel {
+    padding-top: 10px;
+  }
+  .ticketBar {
+    margin-bottom: 10px;
+  }
+  .stationNumber {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .stationControls {
+    gap: 5px;
+  }
+  .mapSky {
+    height: 98px;
+  }
+}
+@media (max-height: 800px), (max-width: 700px) {
+  .mapSky {
+    height: 84px;
+  }
+  .stopButtons {
+    padding-block: 10px;
+  }
+  .stopButtons:before,
+  .progressLine {
+    top: 25px;
+  }
+  .memoryPanel {
+    padding-block: 9px 14px;
+  }
+  .ticketBar {
+    margin-bottom: 8px;
+  }
+  .memoryPanel .screen {
+    gap: 12px;
+  }
+  .memoryPanel .screenInfo h3 {
+    margin-block: 4px;
+  }
+  .memoryPanel .clipActions {
+    margin-top: 3px;
+  }
+}
+@media (max-width: 700px) {
+  .memoryPanel .screenFrame {
+    max-width: min(100%, 44svh);
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coastClouds,
+  .memoryPanel .screen {
+    animation: none;
+  }
+  .stationStory,
+  .stationStory[inert],
+  .trainPosition,
+  .progressLine {
+    transition: none;
+  }
+}
