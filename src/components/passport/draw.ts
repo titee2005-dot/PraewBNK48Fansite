@@ -25,7 +25,8 @@ export function loadFonts() {
       script: get("--script") + "," + thai,
       body: get("--body") + "," + thai,
     };
-    await Promise.all(
+    // A font that does not arrive leaves the browser's own in its place.
+    await Promise.allSettled(
       Object.values(families).flatMap((family) =>
         ["600", "700"].map((weight) =>
           document.fonts.load(weight + " 40px " + family, "Aก"),
@@ -272,7 +273,8 @@ function stampGrid(
     const size = Math.min(cell * 0.94, named ? row - 84 : row * 0.94, 330);
     if (size > best.size) best = { cols, size, cell, row };
   }
-  const { cols, size, cell } = best;
+  const { cols, size } = best;
+  const cell = named ? best.cell : Math.min(best.cell, size * 1.22);
   const rows = Math.ceil(events.length / cols);
   const row = Math.min(best.row, size + (named ? 100 : 26));
   const top = box.y + (box.h - row * rows) / 2;
@@ -416,6 +418,55 @@ export const tripCard =
     footer(ctx, w, h);
     ctx.restore();
   };
+// An evening sky, hills and the rails: the last scene of the recap.
+function nightRide(ctx: Ctx, w: number, h: number) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#0d0d36");
+  sky.addColorStop(0.42, "#40286f");
+  sky.addColorStop(0.75, "#a84a80");
+  sky.addColorStop(1, "#ffb08d");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  const roll = dice("stars");
+  ctx.fillStyle = "#fff";
+  for (let i = 0; i < 150; i++) {
+    ctx.globalAlpha = 0.2 + roll() * 0.75;
+    ctx.beginPath();
+    ctx.arc(roll() * w, roll() * h * 0.62, 0.8 + roll() * 2.6, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const glow = ctx.createRadialGradient(w - 170, 210, 40, w - 170, 210, 420);
+  glow.addColorStop(0, "#ffe3b0b0");
+  glow.addColorStop(1, "#ffe3b000");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  for (const [color, base, rise] of [
+    ["#6b3a7c", 270, 90],
+    ["#3a2560", 190, 60],
+  ] as const) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 12)
+      ctx.lineTo(
+        x,
+        h -
+          base -
+          Math.sin(x / 130 + base) * rise * 0.6 -
+          Math.sin(x / 57 + base) * rise * 0.25,
+      );
+    ctx.lineTo(w, h);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#1b143f";
+  ctx.fillRect(0, h - 150, w, 150);
+}
+async function fetchImage(src: string) {
+  const response = await fetch(src);
+  if (!response.ok) throw Error(src);
+  return createImageBitmap(await response.blob());
+}
 export const recapCard =
   (
     year: string,
@@ -424,53 +475,134 @@ export const recapCard =
     total: number,
     facts: [string, string][],
   ): Draw =>
-  (ctx, w, h) => {
-    backdrop(ctx, w, h);
-    const top = edge(h),
-      end = h - foot(h) - 140;
-    heading(ctx, "★ JOURNEY RECAP ★", "Praew & Me " + year, w, top);
-    const y = top + 150;
-    sheet(ctx, 64, y, w - 128, end - y);
+  async (ctx, w, h) => {
+    const photo = await fetchImage("/images/praew/birthday-star.webp");
+    nightRide(ctx, w, h);
+    const tall = h > 1500;
+    const gold = ctx.createLinearGradient(0, 0, 0, h * 0.6);
+    gold.addColorStop(0, "#fff6d8");
+    gold.addColorStop(1, "#ffc98a");
+    const top = tall ? 200 : 78;
     ctx.textAlign = "center";
-    ctx.fillStyle = soft;
-    font(ctx, 34, "round");
-    write(
-      ctx,
-      (name || "ฉัน") + " เดินทางไปหาแพรว",
-      w / 2,
-      y + 74,
-      w - 240,
-      40,
-      1,
-    );
-    ctx.fillStyle = pink;
-    font(ctx, 190, "round", 700);
-    ctx.fillText(String(mine.length), w / 2, y + 246);
-    ctx.fillStyle = navy;
-    font(ctx, 38, "round");
-    ctx.fillText("งาน จากทั้งหมด " + total + " งาน", w / 2, y + 308);
-    const wide = (w - 200) / facts.length;
-    facts.forEach(([label, value], i) => {
-      const x = 100 + wide * (i + 0.5);
-      ctx.fillStyle = "#eaf4fb";
+    ctx.fillStyle = "#ffdf9e";
+    font(ctx, 32, "round", 700);
+    ctx.fillText("★  JOURNEY RECAP  ★", w / 2, top);
+    ctx.save();
+    ctx.shadowColor = "#ffcf9a99";
+    ctx.shadowBlur = 40;
+    ctx.fillStyle = "#fff";
+    font(ctx, tall ? 112 : 92, "round", 700);
+    ctx.fillText("Praew & Me " + year, w / 2, top + (tall ? 118 : 98), w - 120);
+    ctx.restore();
+
+    // Praew in the arched window.
+    const y = top + (tall ? 172 : 136),
+      ph = tall ? 640 : 480,
+      pw = ph * 0.74,
+      px = 84;
+    const arch = (grow: number) => {
+      const r = pw / 2 + grow;
       ctx.beginPath();
-      ctx.roundRect(x - wide / 2 + 8, y + 346, wide - 16, 124, 24);
+      ctx.moveTo(px - grow, y + ph + grow);
+      ctx.lineTo(px - grow, y + pw / 2);
+      ctx.arc(px + pw / 2, y + pw / 2, r, Math.PI, 0);
+      ctx.lineTo(px + pw + grow, y + ph + grow);
+      ctx.closePath();
+    };
+    ctx.save();
+    ctx.shadowColor = "#ffcf9acc";
+    ctx.shadowBlur = 60;
+    ctx.fillStyle = gold;
+    arch(9);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    arch(0);
+    ctx.clip();
+    const scale = Math.max(pw / photo.width, ph / photo.height) * 1.12;
+    const sw = pw / scale,
+      sh = ph / scale;
+    ctx.drawImage(
+      photo,
+      (photo.width - sw) / 2,
+      (photo.height - sh) * 0.32,
+      sw,
+      sh,
+      px,
+      y,
+      pw,
+      ph,
+    );
+    ctx.restore();
+    photo.close();
+
+    // The number beside it.
+    const left = px + pw + 34,
+      wide = w - 60 - left,
+      mid = left + wide / 2;
+    ctx.fillStyle = "#fff";
+    font(ctx, 42, "round");
+    write(ctx, name || "แฟนคลับแพรว", mid, y + 64, wide, 46, 1);
+    font(ctx, 30, "body");
+    ctx.fillText("เดินทางไปหาแพรว", mid, y + 112);
+    ctx.save();
+    ctx.shadowColor = "#ffcf9ab3";
+    ctx.shadowBlur = 50;
+    ctx.fillStyle = gold;
+    font(ctx, tall ? 270 : 200, "round", 700);
+    ctx.fillText(String(mine.length), mid, y + (tall ? 350 : 280), wide);
+    ctx.restore();
+    ctx.fillStyle = "#fff";
+    font(ctx, 34, "round");
+    ctx.fillText("จาก " + total + " งาน", mid, y + (tall ? 412 : 332));
+    const fh = tall ? 92 : 64;
+    facts.forEach(([label, value], i) => {
+      const fy = y + ph + 9 - (facts.length - i) * (fh + 12) + 12;
+      ctx.fillStyle = "#ffffff26";
+      ctx.beginPath();
+      ctx.roundRect(left, fy, wide, fh, 22);
       ctx.fill();
-      ctx.fillStyle = soft;
-      font(ctx, 25, "body");
-      ctx.fillText(label, x, y + 390);
-      ctx.fillStyle = navy;
-      font(ctx, 34, "round");
-      write(ctx, value, x, y + 438, wide - 44, 38, 1);
+      ctx.fillStyle = "#ffe9c2";
+      font(ctx, tall ? 25 : 21, "body");
+      ctx.fillText(label, mid, fy + (tall ? 34 : 25));
+      ctx.fillStyle = "#fff";
+      font(ctx, tall ? 36 : 29, "round");
+      write(ctx, value, mid, fy + (tall ? 74 : 54), wide - 24, 38, 1);
     });
+
+    // The stamps, on a ticket with punched ends.
+    const ty = y + ph + 48,
+      end = h - foot(h) - 142;
+    ctx.save();
+    ctx.shadowColor = "#0d0d3699";
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.roundRect(60, ty, w - 120, end - ty, 38);
+    const cy = (ty + end) / 2;
+    for (const [x, turn] of [
+      [60, -Math.PI / 2],
+      [w - 60, Math.PI / 2],
+    ]) {
+      ctx.moveTo(x, cy + (turn < 0 ? -24 : 24));
+      ctx.arc(x, cy, 24, turn, turn + Math.PI);
+      ctx.closePath();
+    }
+    ctx.fill("evenodd");
+    ctx.restore();
     stampGrid(
       ctx,
       mine,
-      { x: 92, y: y + 506, w: w - 184, h: end - y - 526 },
+      { x: 100, y: ty + 20, w: w - 200, h: end - ty - 40 },
       false,
     );
-    ctx.save();
-    ctx.translate(0, -foot(h));
-    footer(ctx, w, h);
-    ctx.restore();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff";
+    font(ctx, 40, "round");
+    const bottom = h - foot(h);
+    ctx.fillText("All the way Beside Praew.", w / 2, bottom - 78);
+    ctx.fillStyle = "#ffe9c2";
+    font(ctx, 26, "body");
+    ctx.fillText(location.host + " · ภาพ © Beside Praew", w / 2, bottom - 36);
   };

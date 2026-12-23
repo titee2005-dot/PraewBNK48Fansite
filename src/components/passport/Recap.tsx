@@ -1,11 +1,12 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, X } from "lucide-react";
 import { clips } from "@/content/archive";
 import type { Station } from "@/content/events";
 import { photos as sitePhotos } from "@/content/site";
 import { PhotoCredit } from "../PhotoCredit";
+import { LocalTrain } from "../TrainArt";
 import { dateText } from "../useSchedule";
 import { recapCard } from "./draw";
 import { ShareCard } from "./ShareSheet";
@@ -39,7 +40,114 @@ function most<T>(values: T[]) {
 }
 const poster = (e: Station) => e.image ?? "/events/" + e.id + ".webp";
 
-type Slide = { id: string; photo?: string; body: React.ReactNode };
+// Numbers between 0 and 1 that are the same on every visit, for stars and confetti.
+const spread = (i: number, k: number) => ((i + 1) * k * 0.61803398875) % 1;
+const stars = Array.from({ length: 70 }, (_, i) => ({
+  left: spread(i, 1) * 100 + "%",
+  top: spread(i, 3.7) * 72 + "%",
+  "--size": 1 + spread(i, 7.3) * 2.4 + "px",
+  "--wait": -spread(i, 5.1) * 5 + "s",
+}));
+const paper = ["#ffd98a", "#ff8fb0", "#9fd8ff", "#fff6e6", "#c9a7ff"];
+const confetti = Array.from({ length: 46 }, (_, i) => ({
+  left: spread(i, 1) * 100 + "%",
+  background: paper[i % paper.length],
+  "--turn": spread(i, 2.3) * 900 - 450 + "deg",
+  "--drift": spread(i, 4.9) * 160 - 80 + "px",
+  "--wait": spread(i, 3.1) * 2.6 + "s",
+  "--fall": 3.4 + spread(i, 6.7) * 2.6 + "s",
+}));
+
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, now - start) / 1300);
+      if (ref.current)
+        ref.current.textContent = String(Math.round(to * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return <span ref={ref}>{to}</span>;
+}
+// A window of the train with Praew in it.
+function Window({ src }: { src: string }) {
+  const photo = sitePhotos.find((p) => p.src === src);
+  if (!photo) return null;
+  return (
+    <figure className="recapWindow">
+      <div>
+        <Image
+          src={photo.src}
+          fill
+          sizes="(max-width: 700px) 80vw, 420px"
+          alt={photo.alt}
+        />
+      </div>
+      <PhotoCredit photo={photo} />
+    </figure>
+  );
+}
+// The year as a line that winds down the page, row by row.
+function RouteMap({ rows, mine }: { rows: Station[]; mine: Station[] }) {
+  const cols = rows.length > 24 ? 4 : 3;
+  const lines = Math.ceil(rows.length / cols);
+  const x = (i: number) => {
+    const n = i % cols;
+    const at = Math.floor(i / cols) % 2 ? cols - 1 - n : n;
+    return ((at + 0.5) / cols) * 100;
+  };
+  const y = (line: number) => ((line + 0.3) / lines) * 100;
+  let path = `M${x(0)} ${y(0)}`;
+  for (let line = 0; line < lines; line++) {
+    const last = Math.min(rows.length, (line + 1) * cols) - 1;
+    path += `L${x(last)} ${y(line)}`;
+    if (line < lines - 1) {
+      const side = line % 2 ? 1 : 99;
+      path += `C${side} ${y(line)} ${side} ${y(line + 1)} ${x(last)} ${y(line + 1)}`;
+    }
+  }
+  return (
+    <div className="recapMap" tabIndex={0} role="group" aria-label="แผนที่งาน">
+      <ol style={{ "--lines": lines } as React.CSSProperties}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <path d={path} />
+          <path d={path} />
+        </svg>
+        {rows.map((e, i) => (
+          <li
+            key={e.id}
+            data-went={mine.includes(e)}
+            style={
+              {
+                left: x(i) + "%",
+                top: y(Math.floor(i / cols)) + "%",
+                width: 100 / cols + "%",
+                "--i": i,
+              } as React.CSSProperties
+            }
+          >
+            <i aria-hidden>
+              {mine.includes(e) && <Star size={13} fill="currentColor" />}
+            </i>
+            <time dateTime={e.date}>
+              {dateText({ ...e, endDate: undefined }, true)}
+            </time>
+            <span>{e.title}</span>
+            {mine.includes(e) && <em className="sr-only">ไปมาแล้ว</em>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+type Slide = { id: string; body: React.ReactNode };
 export function Recap({
   year,
   today,
@@ -92,20 +200,19 @@ export function Recap({
     (_, m) => trips.filter((e) => Number(e.date.slice(5, 7)) - 1 === m).length,
   );
   const top = Math.max(...perMonth);
+  const ring = trips.slice(-12);
 
   const slides: (Slide | false)[] = [
     {
       id: "start",
-      photo: "/images/praew/birthday-star.webp",
       body: (
         <>
-          <p>บันทึกการเดินทาง</p>
-          <h2>
-            ปี {year}
-            <br />
-            บนขบวนเดียวกับแพรว
-          </h2>
-          <p>{name ? name + " พร้อมออกเดินทางหรือยัง" : "พร้อมออกเดินทางหรือยัง"}</p>
+          <Window src="/images/praew/birthday-star.webp" />
+          <p className="recapYear" aria-hidden>
+            {year}
+          </p>
+          <h2>บนขบวนเดียวกับแพรว</h2>
+          <p>{name ? "บันทึกการเดินทางของ " + name : "บันทึกการเดินทางตลอดทั้งปี"}</p>
           {today.startsWith(year) && (
             <small>นับถึง {dateText({ date: today } as Station)}</small>
           )}
@@ -116,16 +223,28 @@ export function Recap({
       id: "count",
       body: (
         <>
-          <div className="recapStamps" aria-hidden>
-            {trips.slice(-9).map((e) => (
-              <StampMark key={e.id} event={e} size={110} />
-            ))}
-          </div>
           <p>{went ? "ปีนี้คุณไปหาแพรวมา" : "ปีนี้แพรวออกไปเจอแฟนๆ"}</p>
-          <h2 className="recapNumber">
-            {trips.length}
-            <span>งาน</span>
-          </h2>
+          <div className="recapRing">
+            <div aria-hidden>
+              {ring.map((e, i) => (
+                <span
+                  key={e.id}
+                  style={
+                    {
+                      "--angle": (360 / ring.length) * i + "deg",
+                      "--i": i,
+                    } as React.CSSProperties
+                  }
+                >
+                  <StampMark event={e} size={92} />
+                </span>
+              ))}
+            </div>
+            <h2>
+              <CountUp key={trips.length} to={trips.length} />
+              <small>งาน</small>
+            </h2>
+          </div>
           <p>
             {went
               ? mine.length === rows.length
@@ -149,7 +268,7 @@ export function Recap({
                     src={poster(e)}
                     width={400}
                     height={500}
-                    sizes="220px"
+                    sizes="260px"
                     alt=""
                   />
                   <figcaption>
@@ -166,45 +285,59 @@ export function Recap({
         </>
       ),
     },
-    !!kind &&
-      !!month && {
-        id: "kind",
-        body: (
-          <>
-            <p>{went ? "คุณคือ" : "ปีนี้แพรวเป็น"}</p>
-            <h2>{kinds[kind[0]] ?? "สายเดินทาง"}</h2>
-            <p>
-              {went ? "ไป" : "มี"}งานแนวนี้ {kind[1]} ครั้ง และคึกคักที่สุดใน
-              <b>{monthOf(month[0], "long")}</b>
-            </p>
-            <div className="recapBars" aria-hidden>
-              {perMonth.map((n, m) => (
-                <span key={m} data-top={n === top}>
-                  <b>{n || ""}</b>
-                  <i style={{ height: (n / top) * 100 + "%" }} />
-                  {monthOf(m, "short").replace(/\./g, "")}
-                </span>
-              ))}
+    !!kind && {
+      id: "kind",
+      body: (
+        <>
+          <p>{went ? "ปีนี้คุณคือ" : "ปีนี้แพรวเป็น"}</p>
+          <div className="recapFoil">
+            <div>
+              <StampMark
+                event={trips.findLast((e) => e.category === kind[0])!}
+                size={190}
+              />
+              <h2>{kinds[kind[0]] ?? "สายเดินทาง"}</h2>
+              <p>
+                {went ? "ไป" : "มี"}งานแนวนี้ {kind[1]} ครั้ง
+              </p>
+              <small lang="en">BESIDE PRAEW · {year}</small>
             </div>
-          </>
-        ),
-      },
+          </div>
+        </>
+      ),
+    },
+    !!month && {
+      id: "months",
+      body: (
+        <>
+          <p>เดือนที่คึกคักที่สุด</p>
+          <h2>{monthOf(month[0], "long")}</h2>
+          <p>{month[1]} งานในเดือนเดียว</p>
+          <div className="recapCity" aria-hidden>
+            {perMonth.map((n, m) => (
+              <span key={m} data-top={m === month[0]} data-empty={!n}>
+                <b>{n || ""}</b>
+                <i
+                  style={
+                    {
+                      height: 7 + (n / top) * 93 + "%",
+                      "--i": m,
+                    } as React.CSSProperties
+                  }
+                />
+                {monthOf(m, "short").replace(/\./g, "")}
+              </span>
+            ))}
+          </div>
+        </>
+      ),
+    },
     went && {
       id: "route",
       body: (
         <>
           <h2>เส้นทางของคุณ</h2>
-          <ol className="recapRoute" tabIndex={0} aria-label="งานในปีนี้">
-            {rows.map((e) => (
-              <li key={e.id} data-went={mine.includes(e)}>
-                <time dateTime={e.date}>
-                  {dateText({ ...e, endDate: undefined }, true)}
-                </time>
-                <span>{e.title}</span>
-                {mine.includes(e) && <em className="sr-only">ไปมาแล้ว</em>}
-              </li>
-            ))}
-          </ol>
+          <RouteMap rows={rows} mine={mine} />
         </>
       ),
     },
@@ -227,9 +360,12 @@ export function Recap({
     },
     songs.length > 0 && {
       id: "songs",
-      photo: "/images/praew/roadshow-white.webp",
       body: (
         <>
+          <div className="recapRecord">
+            <i aria-hidden />
+            <Window src="/images/praew/beach.webp" />
+          </div>
           <p>ระหว่างทาง แพรวมีเพลงใหม่ให้ฟัง</p>
           <h2>{songs.length} เพลง</h2>
           <ul className="recapSongs">
@@ -260,10 +396,10 @@ export function Recap({
   ];
   const shown = slides.filter((s) => !!s);
   const slide = shown[at];
-  const photo = sitePhotos.find((p) => p.src === slide.photo);
   const last = at === shown.length - 1;
   const go = (step: number) =>
     setAt((n) => Math.min(shown.length - 1, Math.max(0, n + step)));
+  const from = useRef(0);
   return (
     <dialog
       ref={ref}
@@ -279,21 +415,45 @@ export function Recap({
         if (e.key === "ArrowLeft") go(-1);
       }}
     >
-      <div className="recapFrame" data-slide={slide.id} data-photo={!!photo}>
-        <div className="recapBack" key={slide.id + "-back"}>
-          {photo && (
-            <Image
-              src={photo.src}
-              fill
-              sizes="(max-width: 700px) 100vw, 520px"
-              alt={photo.alt}
-            />
-          )}
+      <div
+        className="recapScene"
+        aria-hidden
+        data-slide={slide.id}
+        style={{ "--at": at / (shown.length - 1) } as React.CSSProperties}
+      >
+        <div className="recapStars">
+          {stars.map((star, i) => (
+            <i key={i} style={star as React.CSSProperties} />
+          ))}
         </div>
+        <div className="recapMoon" />
+        <div className="recapHills" />
+        <div className="recapHills" />
+        <div className="recapTrain">
+          <LocalTrain />
+        </div>
+        {last && went && (
+          <div className="recapConfetti">
+            {confetti.map((bit, i) => (
+              <i key={i} style={bit as React.CSSProperties} />
+            ))}
+          </div>
+        )}
+      </div>
+      <div
+        className="recapFrame"
+        data-slide={slide.id}
+        onTouchStart={(e) => {
+          from.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          const moved = e.changedTouches[0].clientX - from.current;
+          if (Math.abs(moved) > 55) go(moved < 0 ? 1 : -1);
+        }}
+      >
         <div className="recapBody" key={slide.id} aria-live="polite">
           {slide.body}
         </div>
-        {photo && <PhotoCredit photo={photo} />}
         <div className="recapTop">
           <div className="recapBarsTop" aria-hidden>
             {shown.map((s, i) => (

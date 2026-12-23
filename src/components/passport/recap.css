@@ -1,115 +1,267 @@
-/* A year told in full-height pages, like a story. */
+/* A year told as one long train ride: the sky, the hills and the train move on with every page. */
+@property --s1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1747;
+}
+@property --s2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8a3f86;
+}
+@property --s3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb489;
+}
 .recap {
+  --gold: #ffdf9e;
   inset: 0;
   display: none;
   place-items: center;
   width: 100vw;
   max-width: none;
   height: 100dvh;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: none;
+  background: #171338;
+  color: #fff;
   overflow: hidden;
 }
 .recap[open] {
   display: grid;
+  animation: recapOpen 0.6s var(--ease);
 }
-.recap::backdrop {
-  background: #0d1b30d9;
-  backdrop-filter: blur(14px);
+@keyframes recapOpen {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
 }
+.recapScene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--s1), var(--s2) 58%, var(--s3) 92%);
+  transition:
+    --s1 1.4s,
+    --s2 1.4s,
+    --s3 1.4s;
+}
+.recapScene[data-slide="count"] {
+  --s1: #0c1440;
+  --s2: #2b3f8f;
+  --s3: #b27fc4;
+}
+.recapScene[data-slide="ends"] {
+  --s1: #2a0f3d;
+  --s2: #7a2a63;
+  --s3: #f0846f;
+}
+.recapScene[data-slide="kind"] {
+  --s1: #0a2147;
+  --s2: #14607f;
+  --s3: #7fd0b8;
+}
+.recapScene[data-slide="months"] {
+  --s1: #0a0d2e;
+  --s2: #2a2468;
+  --s3: #b8568c;
+}
+.recapScene[data-slide="route"] {
+  --s1: #120f38;
+  --s2: #43348a;
+  --s3: #d57fa0;
+}
+.recapScene[data-slide="snaps"] {
+  --s1: #33184f;
+  --s2: #a8486f;
+  --s3: #ffc08f;
+}
+.recapScene[data-slide="songs"] {
+  --s1: #0e1c52;
+  --s2: #365fae;
+  --s3: #f2a6bd;
+}
+.recapScene[data-slide="end"] {
+  --s1: #0b0b30;
+  --s2: #40246e;
+  --s3: #e27a8f;
+}
+.recapStars i {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation: recapTwinkle 3.6s var(--wait) ease-in-out infinite alternate;
+}
+@keyframes recapTwinkle {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+/* It crosses the sky over the course of the story. */
+.recapMoon {
+  position: absolute;
+  /* High and out of the way of the headings in the middle of the story. */
+  --mid: calc(2 * var(--at) - 1);
+  top: calc(6% - (1 - var(--mid) * var(--mid)) * 26%);
+  left: calc(4% + var(--at) * 78%);
+  width: clamp(80px, 13vmin, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fffdf2, #ffe3b0 62%, #ffc9a0);
+  box-shadow:
+    0 0 60px 12px #ffe3b066,
+    0 0 180px 60px #ffc9a02e;
+  opacity: 0.85;
+  transition:
+    left 1.6s cubic-bezier(0.4, 0, 0.2, 1),
+    top 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.recapHills {
+  position: absolute;
+  bottom: 46px;
+  left: 0;
+  width: 220%;
+  height: 21%;
+  background: color-mix(in srgb, var(--s2) 70%, var(--s1));
+  opacity: 0.55;
+  clip-path: polygon(
+    0 62%,
+    5% 38%,
+    10% 56%,
+    16% 18%,
+    22% 50%,
+    28% 30%,
+    34% 60%,
+    41% 12%,
+    48% 52%,
+    54% 34%,
+    60% 58%,
+    67% 20%,
+    74% 54%,
+    80% 32%,
+    87% 60%,
+    93% 26%,
+    100% 58%,
+    100% 100%,
+    0 100%
+  );
+  transform: translateX(calc(var(--at) * -22%));
+  transition: transform 1.8s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.recapHills + .recapHills {
+  height: 13%;
+  background: color-mix(in srgb, var(--s1) 82%, var(--s2));
+  opacity: 0.95;
+  clip-path: polygon(
+    0 40%,
+    6% 24%,
+    13% 46%,
+    20% 58%,
+    27% 34%,
+    35% 20%,
+    43% 44%,
+    51% 60%,
+    58% 38%,
+    66% 22%,
+    74% 48%,
+    82% 60%,
+    90% 32%,
+    100% 44%,
+    100% 100%,
+    0 100%
+  );
+  transform: translateX(calc(var(--at) * -50%));
+}
+.recapTrain {
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
+  background:
+    linear-gradient(#ffe9c2, #ffe9c2) 0 14px / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, #ffffff40 0 6px, transparent 6px 24px) 0
+      19px / 100% 7px no-repeat,
+    color-mix(in srgb, var(--s1) 90%, #000);
+}
+.recapTrain .littleTrain {
+  position: absolute;
+  bottom: 31px;
+  left: calc(3% + var(--at) * (94% - 150px));
+  width: 150px;
+  filter: drop-shadow(0 0 14px #ffe3a566);
+  transition: left 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.recapTrain .trainPane {
+  fill: #ffe9a8;
+}
+.recapConfetti i {
+  position: absolute;
+  top: -24px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation: recapFall var(--fall) var(--wait) linear infinite backwards;
+}
+@keyframes recapFall {
+  to {
+    transform: translate(var(--drift), 108dvh) rotate(var(--turn))
+      rotateX(var(--turn));
+  }
+}
+
 .recapFrame {
   position: relative;
-  width: min(100vw, 54dvh);
-  height: min(100dvh, 940px);
-  min-width: min(100vw, 430px);
-  max-height: calc(100dvh - 32px);
-  overflow: hidden;
-  border-radius: 30px;
-  background: linear-gradient(165deg, #cfe8f8, #fdf3ea 52%, #ffdfe3);
-  color: #24476b;
-  isolation: isolate;
-}
-.recapFrame[data-slide="ends"],
-.recapFrame[data-slide="snaps"] {
-  background: linear-gradient(165deg, #ffe3ea, #fff6ea 55%, #d5ebf8);
-}
-.recapFrame[data-slide="kind"] {
-  background: linear-gradient(165deg, #2f6698, #1f4569);
-  color: #fff6e6;
-}
-.recapFrame[data-slide="route"] {
-  background: linear-gradient(165deg, #243463, #4c4287 60%, #c57f9f);
-  color: #fff6e6;
-}
-.recapBack {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.recapBack img {
-  object-fit: cover;
-  object-position: 50% 20%;
-  animation: recapDrift 9s ease-out both;
-}
-.recapFrame[data-photo="true"] {
-  color: #fff;
-}
-.recapFrame[data-photo="true"] .recapBack::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: linear-gradient(
-    #10244066,
-    transparent 24%,
-    transparent 42%,
-    #10244099 66%,
-    #102440eb
-  );
-}
-@keyframes recapDrift {
-  from {
-    scale: 1.09;
-  }
+  width: min(100vw, 620px);
+  height: 100dvh;
 }
 .recapBody {
   position: absolute;
-  inset: 74px 0 0;
+  inset: 62px 0 104px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 0 26px 84px;
+  justify-content: safe center;
+  gap: clamp(6px, 1.3dvh, 13px);
+  padding: 0 24px;
   text-align: center;
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 17.5px;
+  line-height: 1.55;
+  text-shadow: 0 2px 16px #0b0b3080;
   /* The page can be turned by tapping either half behind the text. */
   pointer-events: none;
 }
-.recapBody :is(button, ol) {
+.recapBody :is(button, a, .recapMap) {
   pointer-events: auto;
 }
-.recapFrame[data-photo="true"] .recapBody {
-  justify-content: flex-end;
-  text-shadow: 0 2px 14px #0d1b3080;
-}
 .recapBody > * {
-  animation: recapIn 0.5s var(--ease) backwards;
+  flex: none;
+  animation: recapIn 0.8s 0.12s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .recapBody > :nth-child(2) {
-  animation-delay: 0.1s;
+  animation-delay: 0.26s;
 }
-.recapBody > :nth-child(n + 3) {
-  animation-delay: 0.2s;
+.recapBody > :nth-child(3) {
+  animation-delay: 0.42s;
+}
+.recapBody > :nth-child(n + 4) {
+  animation-delay: 0.58s;
 }
 @keyframes recapIn {
   from {
     opacity: 0;
-    translate: 0 18px;
+    filter: blur(8px);
+    transform: translateY(34px) scale(0.96);
   }
 }
 .recapBody :is(h2, time) {
@@ -117,257 +269,552 @@
   letter-spacing: 0;
 }
 .recapBody h2 {
-  font: 600 clamp(27px, 3.9dvh, 36px)/1.35 var(--rounded);
+  font: 600 clamp(26px, min(4.6dvh, 7.6vw), 44px)/1.3 var(--rounded);
+  text-wrap: balance;
 }
 .recapBody small {
-  font-size: 13.5px;
-  opacity: 0.88;
+  font-size: 14px;
+  opacity: 0.9;
 }
-.recapBody .recapNumber {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  color: #cf4d74;
-  font-size: clamp(100px, 17dvh, 160px);
-  line-height: 0.95;
+
+/* An arched window with a gold rim. */
+.recapWindow {
+  position: relative;
+  width: min(74vw, 41dvh);
+  margin: 0;
 }
-.recapNumber span {
-  font-size: 30px;
+.recapWindow > div {
+  position: relative;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border: 5px solid var(--gold);
+  border-radius: 50% 50% 26px 26px / 40% 40% 26px 26px;
+  box-shadow:
+    0 0 0 9px #ffffff1f,
+    0 0 70px #ffcf9a66,
+    0 26px 60px #0b0b3099;
 }
-.recapStamps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 340px;
-  margin-bottom: 10px;
+.recapWindow img {
+  object-fit: cover;
+  object-position: 50% 12%;
+  animation: recapDrift 8s ease-out both;
 }
-.recapStamps .stampMark {
-  width: clamp(66px, 11dvh, 104px);
-  margin: -3px;
+@keyframes recapDrift {
+  from {
+    scale: 1.16;
+  }
 }
+.recapWindow .photoCredit {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 0 10px;
+  border-radius: 20px;
+  background: #14123a99;
+  font-size: 11.5px;
+  text-shadow: none;
+}
+.recapWindow .photoCredit a {
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font: inherit;
+}
+.recapWindow:has(+ .recapYear) .photoCredit {
+  bottom: calc(8.4dvh + 12px);
+}
+.recapYear {
+  position: relative;
+  margin-top: calc(-6.4dvh - 14px);
+  font: 700 clamp(84px, 14.5dvh, 150px)/0.95 var(--rounded);
+  letter-spacing: 0.02em;
+  background: linear-gradient(#fff 22%, var(--gold) 60%, #ff9fb8);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 6px 16px #0b0b30b3);
+}
+
+/* Stamps land one by one around the number, then turn slowly. */
+.recapRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(92vw, 56dvh, 520px);
+  aspect-ratio: 1;
+}
+.recapRing::before {
+  position: absolute;
+  inset: 21%;
+  content: "";
+  border-radius: 50%;
+  background: radial-gradient(#ffcf9a59, transparent 68%);
+}
+.recapRing > div {
+  position: absolute;
+  inset: 0;
+  animation: recapTurn 90s linear infinite;
+}
+@keyframes recapTurn {
+  to {
+    rotate: 1turn;
+  }
+}
+.recapRing > div > span {
+  --r: calc(min(92vw, 56dvh, 520px) * 0.4);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: rotate(var(--angle)) translateY(calc(var(--r) * -1))
+    rotate(calc(var(--angle) * -1));
+}
+.recapRing .stampMark {
+  width: calc(min(92vw, 56dvh, 520px) * 0.185);
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 6px 18px #0b0b3073;
+  /* Turned back against the ring, so that they stay upright. */
+  animation:
+    recapStamp 0.5s calc(0.3s + var(--i) * 0.11s)
+      cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards,
+    recapTurn 90s linear infinite reverse;
+}
+@keyframes recapStamp {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(24deg);
+  }
+}
+.recapBody .recapRing h2 {
+  position: relative;
+  display: grid;
+  color: var(--gold);
+  font-size: min(27vw, 17dvh, 160px);
+  line-height: 0.92;
+  text-shadow: 0 0 46px #ffcf9a8c;
+}
+.recapRing h2 small {
+  font-size: 24px;
+  line-height: 1.4;
+  color: #fff;
+}
+
+/* Two posters under their own lights. */
 .recapEnds {
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
+  margin-top: 14px;
+  perspective: 900px;
 }
-.recapEnds figure,
-.recapSnaps figure {
-  flex: 0 1 200px;
+.recapEnds figure {
+  position: relative;
+  flex: 0 1 235px;
   min-width: 0;
   margin: 0;
-  padding: 8px 8px 12px;
-  border-radius: 8px;
-  background: #fffdf8;
-  box-shadow: 0 12px 28px #1d456930;
-  rotate: -2deg;
+  transform: rotateY(13deg) rotate(-2deg);
 }
 .recapEnds figure:nth-child(2) {
-  translate: 0 26px;
-  rotate: 2deg;
+  margin-top: 5dvh;
+  transform: rotateY(-13deg) rotate(2deg);
+}
+.recapEnds figure:only-child {
+  flex-basis: 290px;
+  transform: none;
+}
+.recapEnds figure::before {
+  position: absolute;
+  z-index: -1;
+  inset: -60dvh -30% 30%;
+  content: "";
+  background: linear-gradient(transparent, #ffe9b84d);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
 }
 .recapEnds img {
   width: 100%;
   aspect-ratio: 4/5;
   object-fit: cover;
   object-position: top;
-  border-radius: 4px;
+  border: 3px solid var(--gold);
+  border-radius: 18px;
+  box-shadow: 0 24px 50px #0b0b30b3;
 }
 .recapEnds figcaption {
   display: grid;
   gap: 1px;
-  padding-top: 7px;
-  font-size: 13.5px;
+  padding-top: 11px;
+  font-size: 14.5px;
   line-height: 1.45;
 }
 .recapEnds small {
+  justify-self: center;
+  margin-bottom: 3px;
+  padding: 1px 13px;
+  border-radius: 20px;
+  background: var(--gold);
+  color: #4a2340;
+  font-size: 13px;
   font-weight: 700;
-  color: #b83e64;
   opacity: 1;
+  text-shadow: none;
 }
 .recapEnds strong {
-  font: 600 16px/1.35 var(--rounded);
+  font: 600 17.5px/1.35 var(--rounded);
 }
-.recapBody b {
+
+/* A foil card that catches the light. */
+.recapFoil {
+  width: min(78vw, 43dvh, 380px);
+  perspective: 1000px;
+}
+.recapFoil > div {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  padding: 18px;
+  border: 5px solid #fff8e8;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 38%, #fffaf0 34%, transparent 66%),
+    conic-gradient(
+      from 40deg,
+      #ffc4d6,
+      #ffe7b3,
+      #bff0df,
+      #b9dcff,
+      #dcc6ff,
+      #ffc4d6
+    );
+  color: #3b2560;
+  text-shadow: none;
+  box-shadow:
+    0 0 80px #bff0df73,
+    0 30px 60px #0b0b3099;
+  animation: recapTilt 7s ease-in-out infinite alternate;
+}
+@keyframes recapTilt {
+  from {
+    transform: rotateY(-13deg) rotateX(5deg);
+  }
+  to {
+    transform: rotateY(13deg) rotateX(-4deg);
+  }
+}
+.recapFoil > div::after {
+  position: absolute;
+  inset: -40%;
+  content: "";
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    #ffffffb8 50%,
+    transparent 58%
+  );
+  animation: recapShine 4.5s ease-in-out infinite;
+}
+@keyframes recapShine {
+  from {
+    translate: -60% 0;
+  }
+  60%,
+  to {
+    translate: 60% 0;
+  }
+}
+.recapFoil .stampMark {
+  width: 54%;
+}
+.recapFoil h2 {
+  font-size: clamp(25px, 3.7dvh, 33px);
+}
+.recapFoil small {
+  margin-top: 6px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+
+/* Months as a city at night. The busiest one is lit up. */
+.recapFrame[data-slide="months"] .recapBody h2 {
+  color: var(--gold);
+  font-size: clamp(48px, 8.4dvh, 78px);
+  line-height: 1.25;
+  text-shadow: 0 0 40px #ffcf9a80;
+}
+.recapCity {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  height: 42dvh;
+  margin-top: 8px;
+}
+.recapCity span {
+  display: grid;
+  grid-template-rows: 26px minmax(0, 1fr) 24px;
+  align-items: end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.recapCity b {
+  font: 600 17px/1.5 var(--rounded);
+}
+.recapCity i {
+  border-radius: 7px 7px 0 0;
+  background:
+    repeating-linear-gradient(transparent 0 7px, #4a3f94 7px 13px),
+    repeating-linear-gradient(90deg, #4a3f94 0 5px, #ffe39a 5px 10px);
+  transform-origin: bottom;
+  animation: recapRise 0.8s calc(0.4s + var(--i) * 0.06s)
+    cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.recapCity [data-empty="true"] i {
+  background: #ffffff33;
+}
+.recapCity [data-top="true"] i {
+  background:
+    repeating-linear-gradient(transparent 0 7px, #e8628c 7px 13px),
+    repeating-linear-gradient(90deg, #e8628c 0 5px, #fff6cf 5px 10px);
+  box-shadow: 0 0 44px #ff8fb0b3;
+}
+.recapCity [data-top="true"] b {
+  color: var(--gold);
+  font-size: 24px;
+  line-height: 1.1;
+}
+@keyframes recapRise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.recapMap {
+  width: 100%;
+  max-height: calc(100dvh - 236px);
+  overflow: hidden auto;
+  scrollbar-width: none;
+  padding-bottom: 14px;
+  /* A longer map fades where it goes on. */
+  mask: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+.recapMap ol {
+  position: relative;
+  height: max(
+    calc(var(--lines) * 78px),
+    min(66dvh, calc(var(--lines) * 104px))
+  );
+  animation: recapDraw 2.6s 0.4s ease-out backwards;
+}
+@keyframes recapDraw {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.recapMap ol > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.recapMap ol > svg path {
+  stroke: #ffffff30;
+  stroke-width: 11px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.recapMap ol > svg path + path {
+  stroke: var(--gold);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 6;
+}
+.recapMap li {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  padding-inline: 3px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  translate: -50% -14px;
+}
+.recapMap i {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin: 7px 0;
+  border: 2.5px solid #d9cffa;
+  border-radius: 50%;
+  background: #43348a;
+}
+.recapMap li[data-went="false"] :is(time, span) {
+  opacity: 0;
+}
+.recapMap [data-went="true"] i {
+  width: 28px;
+  height: 28px;
+  margin: 0 0 1px;
+  border-color: #fff;
+  background: #e0507c;
+  color: #fff;
+  box-shadow: 0 0 22px #ff8fb0;
+}
+.recapMap time {
+  color: var(--gold);
   font-weight: 700;
 }
-.recapBars {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
-  width: 100%;
-  height: min(30dvh, 230px);
-  margin-top: 20px;
-}
-.recapBars span {
-  display: grid;
-  grid-template-rows: 22px minmax(0, 1fr) 22px;
-  align-items: end;
-  min-width: 0;
-  font-size: 11px;
-  white-space: nowrap;
-}
-.recapBars i {
-  min-height: 4px;
-  border-radius: 6px;
-  background: #ffffff52;
-}
-.recapBars [data-top="true"] i {
-  background: #ff9fb8;
-}
-.recapBars b {
-  font-size: 14px;
-}
-.recapRoute {
-  position: relative;
-  max-height: 64dvh;
-  overflow-y: auto;
-  scrollbar-width: none;
-  padding: 4px 6px;
-  text-align: left;
-}
-.recapRoute li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 66px minmax(0, 1fr);
-  gap: 32px;
-  padding-block: 2px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  opacity: 0.62;
-}
-.recapRoute time {
-  text-align: right;
-  white-space: nowrap;
-}
-/* The rail, then each stop on it. */
-.recapRoute li::before,
-.recapRoute li::after {
-  position: absolute;
-  content: "";
-}
-.recapRoute li::before {
-  top: 0;
-  bottom: 0;
-  left: 81px;
-  width: 2px;
-  background: #ffffff66;
-}
-.recapRoute li::after {
-  top: 8px;
-  left: 78px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #a99fce;
-}
-.recapRoute li[data-went="true"] {
-  font-size: 15.5px;
+.recapMap li > span {
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: 650;
-  opacity: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
-.recapRoute li[data-went="true"]::after {
-  top: 6px;
-  left: 74px;
-  width: 16px;
-  height: 16px;
-  border: 3px solid #fff6e6;
-  background: #ff86a6;
-}
+
 .recapSnaps {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
+  width: min(100%, 60dvh);
 }
 .recapSnaps figure {
   flex: 0 0 calc(50% - 8px);
-  padding-bottom: 6px;
-}
-.recapSnaps[data-count="1"] figure {
-  flex-basis: 82%;
-}
-.recapSnaps:is([data-count="4"], [data-count="5"]) figure {
-  flex-basis: calc(42% - 8px);
+  margin: 0;
+  padding: 9px 9px 7px;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: #4a2340;
+  text-shadow: none;
+  box-shadow: 0 20px 44px #0b0b3099;
+  rotate: -4deg;
+  animation: recapDrop 0.8s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards;
 }
 .recapSnaps figure:nth-child(even) {
-  rotate: 2.5deg;
+  rotate: 4deg;
+  animation-delay: 0.55s;
+}
+.recapSnaps figure:nth-child(n + 3) {
+  animation-delay: 0.75s;
+}
+@keyframes recapDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-50dvh) rotate(30deg);
+  }
+}
+.recapSnaps[data-count="1"] figure {
+  flex-basis: 84%;
+}
+.recapSnaps:is([data-count="4"], [data-count="5"]) figure {
+  flex-basis: calc(41% - 8px);
 }
 .recapSnaps img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 .recapSnaps figcaption {
-  font-size: 13px;
+  font: 600 14.5px/1.7 var(--rounded);
+}
+
+/* A record slides out from behind the picture and plays. */
+.recapRecord {
+  position: relative;
+  translate: -11% 0;
+}
+.recapRecord > i {
+  position: absolute;
+  top: 24%;
+  right: -34%;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(#171338 0 4%, #ff9fb8 4.5% 17%, transparent 17.5%),
+    conic-gradient(
+      #ffffff00 8%,
+      #ffffff40 13%,
+      #ffffff00 18% 58%,
+      #ffffff40 63%,
+      #ffffff00 68%
+    ),
+    repeating-radial-gradient(#17152f 0 3px, #26234a 3px 5px);
+  box-shadow: 0 18px 44px #0b0b3099;
+  animation: recapTurn 5s linear infinite;
+}
+.recapRecord .recapWindow {
+  width: min(56vw, 33dvh);
 }
 .recapSongs {
   display: grid;
-  gap: 2px;
-  font: 600 18px/1.5 var(--rounded);
+  gap: 1px;
+  font: 600 19px/1.5 var(--rounded);
+  color: var(--gold);
 }
+
 .recapBody .shareCard {
   width: 100%;
-  pointer-events: auto;
+  gap: 11px;
+  text-shadow: none;
 }
 .recapBody .sharePreview {
-  height: min(48dvh, 440px);
+  height: min(54dvh, 580px);
 }
-.recapFrame[data-slide="end"] .recapBody {
-  gap: 10px;
-  inset-block-start: 60px;
-  padding-bottom: 66px;
+.recapBody .sharePreview img {
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #ffdf9e,
+    0 0 70px #ffcf9a80;
 }
-.recapFrame[data-slide="end"] h2 {
-  font-size: 22px;
+.recapFrame[data-slide="end"] .recapBody h2 {
+  font-size: clamp(22px, 3.4dvh, 30px);
 }
-.recapFrame .photoCredit {
-  position: absolute;
-  bottom: 24px;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  justify-content: center;
-  font-size: 12px;
-  pointer-events: none;
+.recapBody .inkButton {
+  background: #ffc3d0;
+  color: #5b1c33;
 }
-.recapFrame .photoCredit a {
-  padding: 0;
-  border: 0;
-  color: #fff;
-  font: inherit;
-  pointer-events: auto;
-}
+
 .recapTop {
   position: absolute;
   inset: 0 0 auto;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 10px 0 20px;
+  gap: 12px;
+  padding: 12px 12px 0 20px;
 }
 .recapBarsTop {
   display: flex;
   flex: 1;
-  gap: 4px;
+  gap: 5px;
 }
 .recapBarsTop i {
   flex: 1;
   height: 4px;
   border-radius: 4px;
-  background: currentColor;
-  opacity: 0.28;
-  transition: opacity 0.3s;
+  background: linear-gradient(90deg, var(--gold) 50%, #ffffff4d 50%) 100% 0 /
+    200% 100%;
+  transition: background-position 0.6s var(--ease);
 }
 .recapBarsTop i[data-done="true"] {
-  opacity: 0.95;
+  background-position: 0 0;
 }
 .recapTop button {
   margin: 0;
-  background: color-mix(in srgb, currentColor 16%, transparent);
-  color: inherit;
+  background: #ffffff26;
+  color: #fff;
 }
 .recapStep {
   position: absolute;
@@ -376,13 +823,13 @@
   width: 50%;
   /* A button does not stretch between its insets by itself. */
   height: calc(100% - 60px);
-  border-radius: 0;
-  background: none;
   margin: 0;
-  padding: 0 14px 20px;
+  padding: 0 14px 56px;
   align-items: flex-end;
   justify-content: flex-start;
-  color: inherit;
+  border-radius: 0;
+  background: none;
+  color: #fff;
   -webkit-tap-highlight-color: transparent;
 }
 .recapStep[data-side="next"] {
@@ -396,26 +843,50 @@
   outline-offset: -6px;
 }
 .recapStep svg {
-  width: 40px;
-  height: 40px;
-  padding: 9px;
+  width: 46px;
+  height: 46px;
+  padding: 11px;
+  border: 1px solid #ffffff4d;
   border-radius: 50%;
-  background: color-mix(in srgb, currentColor 16%, transparent);
+  background: #1a174a8c;
+  transition: scale 0.25s var(--ease);
+}
+.recapStep:hover svg {
+  scale: 1.1;
 }
 .recapStep:disabled {
   visibility: hidden;
 }
-@media (max-width: 700px) {
-  .recapFrame {
-    width: 100vw;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 0;
+@media (min-width: 900px) {
+  /* Beside the page, with the whole side of the screen to press. */
+  .recapStep {
+    left: calc(310px - 50vw);
+    width: 50vw;
+    padding: 0 7vw;
+    align-items: center;
+  }
+  .recapStep[data-side="next"] {
+    right: calc(310px - 50vw);
+  }
+  .recapStep svg {
+    width: 58px;
+    height: 58px;
+    padding: 15px;
+  }
+  .recapTrain .littleTrain {
+    width: 210px;
+    left: calc(3% + var(--at) * (94% - 210px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .recapBody > *,
-  .recapBack img {
-    animation: none;
+  .recap *,
+  .recap *::before,
+  .recap *::after,
+  .recap[open] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .recapConfetti {
+    display: none;
   }
 }
