@@ -1,3 +1,4 @@
+import pagePhotos from "./pagePhotos.json";
 export const pages = {
   about: ["Meet Praew", "รู้จักแพรว BNK48"],
   journey: ["Station Timeline", "บันทึกการเดินทางของแพรว"],
@@ -74,6 +75,7 @@ export type Photo = {
 export const photoCategories = [
   "วันเกิด",
   "ภาพโปรโมต",
+  "จากช่างภาพ",
   "บนเวที",
   "แพรวโพสต์เอง",
   "กิจกรรม",
@@ -266,6 +268,26 @@ export const wideCovers = [
   journeyPoint,
   journeyLights,
 ];
+// One photo from each post by the photographers' Facebook pages, newest first.
+const english = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const byPages: Photo[] = pagePhotos.map(
+  ({ id, page, date, width, height }) => ({
+    src: "/images/pages/" + id + ".webp",
+    name: english.format(new Date(date)),
+    alt: "แพรว BNK48 ภาพโดย " + page,
+    width,
+    height,
+    date,
+    category: "จากช่างภาพ",
+    credit: page,
+    source: "https://www.facebook.com/photo/?fbid=" + id,
+  }),
+);
 export const photos: Photo[] = [
   promo(
     "sunlight",
@@ -457,6 +479,7 @@ export const photos: Photo[] = [
     2048,
     { focus: "45% 0%", frame: "tall", phone: true },
   ),
+  ...byPages,
 ];
 export function pageMeta(
   path: string,

@@ -14,11 +14,14 @@ const day = new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
   year: "numeric",
   timeZone: "Asia/Bangkok",
 });
-// The id of a post on X holds the time it was posted. Other sources give the date we have.
+// The id of a post on X holds the time it was posted. Photos from Facebook pages keep the day of
+// the post. Other sources give the date we have.
 function posted({ source, date }: Photo) {
   const id = source.match(
     /^https:\/\/(?:x|twitter)\.com\/\w+\/status\/(\d+)/,
   )?.[1];
+  if (date && source.startsWith("https://www.facebook.com/"))
+    return "โพสต์เมื่อ " + day.format(new Date(date));
   return id
     ? "โพสต์เมื่อ " +
         day.format(Number((BigInt(id) >> BigInt(22)) + BigInt(1288834974657)))
