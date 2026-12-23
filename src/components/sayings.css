@@ -1,0 +1,109 @@
+/* What Praew says, as a speech bubble beside her photo. */
+.sayings {
+  position: relative;
+  margin: 14px 0 0;
+  padding: 14px 18px 4px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--coral) 13%, var(--paper));
+}
+.sayings:before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 26px;
+  border: solid transparent;
+  border-width: 8px 10px 8px 0;
+  border-right-color: color-mix(in srgb, var(--coral) 13%, var(--paper));
+}
+.sayingsText {
+  display: grid;
+  align-items: center;
+}
+.sayings blockquote {
+  grid-area: 1/1;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  font: 600 19px/1.5 var(--rounded);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sayings blockquote[data-shown="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.45s;
+}
+.sayingsFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+  color: var(--blue);
+  font:
+    600 13px/1.4 var(--body),
+    var(--thai);
+}
+.sayingsFoot a {
+  white-space: nowrap;
+}
+.sayingsFoot a:hover {
+  text-decoration: underline;
+}
+.sayingsFoot span {
+  display: flex;
+  margin-right: -8px;
+}
+.sayings button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  min-width: 0;
+  height: 40px;
+}
+.sayings button:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--blue);
+  opacity: 0.3;
+  transition: width 0.25s;
+}
+.sayings button[aria-pressed="true"]:before {
+  width: 20px;
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  /* Below the photo and the team label. */
+  .sayings {
+    margin-top: 72px;
+    padding: 10px 14px 0;
+    border-radius: 16px;
+  }
+  .sayings blockquote {
+    font-size: 15px;
+    text-wrap: pretty;
+  }
+  .sayings:before {
+    display: none;
+  }
+  /* The event, its date and the dots fit on one line. */
+  .sayingsFoot {
+    font-size: 12px;
+  }
+  .sayings button {
+    width: 24px;
+    height: 32px;
+  }
+  .sayings button:before {
+    width: 6px;
+    height: 6px;
+  }
+  .sayings button[aria-pressed="true"]:before {
+    width: 16px;
+  }
+  .memberPass .sayings + dl {
+    margin-top: 8px;
+  }
+}

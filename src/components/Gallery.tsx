@@ -1,20 +1,40 @@
 "use client";
-
 import Image from "next/image";
-
-import { useEffect, useRef, useState } from "react";
-import { Columns3, Film, LayoutGrid } from "lucide-react";
-import { albums, type Album } from "@/content/site";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { photoCategories, photos as fixed } from "@/content/site";
+import { PhotoCredit } from "./PhotoCredit";
+import { useSiteContent } from "./SiteContent";
 import "photoswipe/style.css";
-export function Gallery({
-  album = albums[0],
+import "./gallery.css";
 
-}: {
-  album?: Album;
-
-}) {
-  const [view, set] = useState("masonry"),
-    root = useRef<HTMLDivElement>(null);
+const other = "อื่นๆ";
+export function Gallery({ compact = false }: { compact?: boolean }) {
+  const { photos: added, hidden } = useSiteContent();
+  const root = useRef<HTMLDivElement>(null);
+  const [category, setCategory] = useState("");
+  const all = useMemo(
+    () => [...added, ...fixed].filter((p) => !hidden.includes(p.src)),
+    [added, hidden],
+  );
+  const photos = useMemo(
+    () =>
+      compact
+        ? all.slice(0, 8)
+        : all.filter((p) => !category || (p.category || other) === category),
+    [all, compact, category],
+  );
+  const counts = new Map<string, number>();
+  for (const p of all) {
+    const name = p.category || other;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const tabs = [
+    ...new Set([
+      ...photoCategories,
+      ...[...counts.keys()].filter((c) => c !== other),
+      other,
+    ]),
+  ].filter((c) => counts.has(c));
   useEffect(() => {
     let dispose = () => {},
       gone = false;
@@ -22,7 +42,7 @@ export function Gallery({
       if (gone || !root.current) return;
       const lightbox = new Lightbox({
         gallery: root.current,
-        children: "a",
+        children: ".photoOpen",
         pswpModule: () => import("photoswipe"),
         padding: { bottom: 86, left: 8, right: 8, top: 52 },
       });
@@ -35,10 +55,18 @@ export function Gallery({
           appendTo: "root",
           onInit(el) {
             pswp.on("change", () => {
-              const p = album.photos[pswp.currIndex];
-              el.textContent = [p.alt, p.credit, p.date || album.date]
-                .filter(Boolean)
-                .join(" · ");
+              const photo = photos[pswp.currIndex];
+              const link = document.createElement("a");
+              link.href = photo.source;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "© " + photo.credit + " ↗";
+              el.replaceChildren(
+                [photo.alt || photo.name, photo.date]
+                  .filter(Boolean)
+                  .join(" · ") + " · ",
+                link,
+              );
             });
           },
         });
@@ -50,42 +78,49 @@ export function Gallery({
       gone = true;
       dispose();
     };
-  }, [album]);
+  }, [photos]);
   return (
     <>
-      <div className="row" style={{justifyContent:"center"}}><div className="filters">
-          {[LayoutGrid, Columns3, Film].map((Icon, i) => {
-            const mode = ["masonry", "grid", "film"][i];
-            return (
-              <button
-                key={mode}
-                aria-label={mode}
-                aria-pressed={mode === view}
-                onClick={() => set(mode)}
-              >
-                <Icon />
-              </button>
-            );
-          })}
+      {!compact && tabs.length > 1 && (
+        <div className="photoTabs" role="group" aria-label="หมวดภาพ">
+          {["", ...tabs].map((name) => (
+            <button
+              key={name}
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name || "ทั้งหมด"}
+              <small>{name ? counts.get(name) : all.length}</small>
+            </button>
+          ))}
         </div>
-      </div>
-      <div ref={root} className={"photos " + view}>
-        {album.photos.map((p) => (
-          <a
-            key={p.src}
-            href={p.src}
-            title={[p.name, p.date].filter(Boolean).join(" · ")}
-            data-pswp-width={p.width}
-            data-pswp-height={p.height}
-          >
-            <Image
-              src={p.src}
-              width={p.width}
-              height={p.height}
-              sizes="(max-width:680px) 92vw, 45vw"
-              alt={p.alt}
-            />
-          </a>
+      )}
+      <div ref={root} className={compact ? "polaroids" : "photoWall"}>
+        {photos.map((photo) => (
+          <figure key={photo.src}>
+            <a
+              className="photoOpen"
+              href={photo.src}
+              data-pswp-width={photo.width}
+              data-pswp-height={photo.height}
+            >
+              <Image
+                src={photo.src}
+                width={photo.width}
+                height={photo.height}
+                sizes={
+                  compact
+                    ? "(max-width: 700px) 45vw, 400px"
+                    : "(max-width: 700px) 46vw, 400px"
+                }
+                alt={photo.alt || photo.name}
+              />
+            </a>
+            <figcaption>
+              <strong>{photo.name}</strong>
+              <PhotoCredit photo={photo} />
+            </figcaption>
+          </figure>
         ))}
       </div>
     </>

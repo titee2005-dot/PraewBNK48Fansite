@@ -17,12 +17,12 @@ header.top {
   font-size: 7px;
   letter-spacing: 1.1px;
 }
-nav {
+header nav {
   gap: 2px;
   font-size: 14px;
   font-weight: 700;
 }
-nav a {
+header nav a {
   position: relative;
   padding: 11px clamp(8px, 1.05vw, 16px);
   display: grid;
@@ -30,10 +30,10 @@ nav a {
   min-height: 44px;
   transition: color 0.24s;
 }
-nav a span {
+header nav a span {
   position: relative;
 }
-nav a .navLens {
+header nav a .navLens {
   position: absolute;
   inset: 2px 0;
   background:
@@ -45,13 +45,13 @@ nav a .navLens {
     0 3px 9px #234e7414;
   pointer-events: none;
 }
-[data-theme="night"] nav a .navLens {
+[data-theme="night"] header nav a .navLens {
   background: linear-gradient(140deg, #ffffff26, transparent), #4e8bba52;
 }
-nav a[aria-current] {
+header nav a[aria-current] {
   color: var(--lens-text);
 }
-nav a:before,
+header nav a:before,
 .tools button:before,
 .followJump:before {
   content: "";
@@ -69,7 +69,7 @@ nav a:before,
     opacity 0.22s;
   pointer-events: none;
 }
-nav a:not([aria-current]):is(:hover, :focus-visible):before,
+header nav a:not([aria-current]):is(:hover, :focus-visible):before,
 .tools :is(button, .followJump):is(:hover, :focus-visible):before {
   opacity: 1;
   transform: scale(1);
@@ -166,18 +166,10 @@ header .tools {
   max-width: 1020px;
 }
 .band-gallery .chapter {
-  max-width: 760px;
+  max-width: clamp(700px, 150svh, 1560px);
 }
 .band-discography .chapter {
   max-width: 1040px;
-}
-.band-about .spread {
-  gap: 6%;
-  grid-template-columns: 39% 1fr;
-}
-.band-about .spread h3 {
-  font-size: clamp(28px, 3vw, 40px);
-  margin: 14px 0;
 }
 .band-about dl {
   margin: 18px 0;
@@ -230,20 +222,6 @@ footer > svg {
   .brand > svg {
     width: 30px;
   }
-  .band-about .spread {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-  .band-about .spread figure {
-    max-width: min(76%, 300px);
-  }
-  .band-gallery .masonry {
-    columns: 2;
-    column-gap: 10px;
-  }
-  .band-gallery .photos a {
-    border-radius: 16px;
-  }
   footer {
     text-align: center;
     font-size: 12px;
@@ -265,23 +243,6 @@ footer > svg {
 
 /* Keep the home previews readable beneath the fixed navigation. */
 @media (min-width: 901px) {
-  .band-gallery .chapter {
-    max-width: clamp(550px, 74svh, 760px);
-  }
-  .band-gallery .row {
-    margin-bottom: 14px;
-  }
-  .band-gallery .filters,
-  .band-gallery .row .more {
-    margin-block: 0;
-  }
-  .band-gallery .masonry a {
-    margin-bottom: 0;
-  }
-  .band-about .spread {
-    grid-template-columns: minmax(0, min(38%, 43svh)) 1fr;
-    gap: 5%;
-  }
   .band-about dl div {
     padding-block: 10px;
   }
@@ -294,9 +255,6 @@ footer > svg {
   .band-about .introClip h3 {
     font-size: 20px;
     margin: 5px 0;
-  }
-  .band-about .spread .more {
-    margin: 0;
   }
   .band-discography .chapter {
     max-width: clamp(830px, 112svh, 1040px);
@@ -351,47 +309,11 @@ footer > svg {
     margin-bottom: 3px;
     font-size: 14px;
   }
-  .chapterBand:not(.band-fanprojects) .chapter > .allLink {
-    position: absolute;
-    right: 0;
-    top: clamp(33px, 4.7svh, 46px);
-    margin: 0;
-    font-size: 14px;
-    padding: 8px 14px;
-    gap: 6px;
-  }
-  .band-gallery .chapter {
-    max-width: 660px;
-  }
-  .band-gallery .photos:not(.film) {
-    max-width: clamp(520px, 77svh, 660px);
-    margin: auto;
-  }
-  .band-gallery .stopTitle {
-    text-align: left;
-  }
-  .band-gallery .stopTitle p {
-    justify-content: flex-start;
-  }
-  .band-gallery .stopTitle p:before {
-    display: none;
-  }
-  .band-about .spread h3 {
-    margin: 8px 0;
-    font-size: 34px;
-  }
-  .band-about .spread .introClip h3 {
-    font-size: 19px;
-  }
   .band-about dl {
     margin: 12px 0;
   }
   .band-about dl div {
     padding-block: 7px;
-  }
-  .band-about .spread {
-    max-width: 940px;
-    margin: auto;
   }
   .band-about .introClip:not(.playing) {
     grid-template-columns: 33% 1fr;
@@ -417,12 +339,6 @@ footer > svg {
   }
 }
 @media (max-width: 700px) {
-  .band-about .spread figure {
-    max-width: min(65%, 245px);
-  }
-  .band-about .spread {
-    gap: 16px;
-  }
   .band-about dl div {
     grid-template-columns: 76px 1fr;
     padding-block: 9px;
@@ -435,11 +351,6 @@ footer > svg {
   }
   .band-about .introClip:not(.playing) .screenInfo {
     padding: 0;
-  }
-  .band-about .spread .introClip h3 {
-    font-size: 17px;
-    margin: 3px 0;
-    line-height: 1.25;
   }
   .band-about .introClip .clipMeta {
     font-size: 12px;
@@ -463,8 +374,5 @@ footer > svg {
   }
   .band-discography .trackPicker {
     margin-top: 10px;
-  }
-  .band-discography .allLink {
-    margin-top: 14px;
   }
 }

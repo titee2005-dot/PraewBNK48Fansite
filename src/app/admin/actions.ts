@@ -1,0 +1,190 @@
+"use server";
+import { randomUUID } from "node:crypto";
+import { revalidatePath, updateTag } from "next/cache";
+import { events as fixed, type Station } from "@/content/events";
+import { photos as fixedPhotos, type Photo } from "@/content/site";
+import {
+  day,
+  eventFrom,
+  InputError,
+  link,
+  required,
+  text,
+} from "@/lib/adminInput";
+import { feedTag, syncFeed } from "@/lib/feed";
+import { isAdmin, signIn, signOut } from "@/lib/session";
+import {
+  BadImage,
+  changeContent,
+  readContent,
+  removeUpload,
+  saveImage,
+} from "@/lib/store";
+
+export type Result = { ok: boolean; message: string };
+// Server actions are public endpoints, so every one that changes something checks the session.
+async function guarded(work: () => Promise<string>): Promise<Result> {
+  if (!(await isAdmin()))
+    return { ok: false, message: "หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่" };
+  try {
+    const message = await work();
+    revalidatePath("/", "layout");
+    return { ok: true, message };
+  } catch (error) {
+    if (error instanceof InputError)
+      return { ok: false, message: error.message };
+    console.error("[admin]", error);
+    return { ok: false, message: "บันทึกไม่สำเร็จ ดูรายละเอียดใน log ของเซิร์ฟเวอร์" };
+  }
+}
+async function uploaded(form: FormData) {
+  const file = form.get("image");
+  if (!(file instanceof File) || !file.size) return null;
+  try {
+    return await saveImage(await file.arrayBuffer());
+  } catch (error) {
+    if (!(error instanceof BadImage)) throw error;
+    throw new InputError("เปิดไฟล์ภาพนี้ไม่ได้ ใช้ JPG, PNG หรือ WebP");
+  }
+}
+
+export async function login(_: Result | null, form: FormData): Promise<Result> {
+  const problem = await signIn(String(form.get("password") ?? ""));
+  if (!problem) revalidatePath("/admin");
+  return { ok: !problem, message: problem ?? "" };
+}
+export async function logout() {
+  await signOut();
+  revalidatePath("/admin");
+}
+
+export async function saveEvent(form: FormData) {
+  return guarded(async () => {
+    const details = eventFrom(form);
+    const id = text(form, "id", "รหัส");
+    const { events, auto } = await readContent();
+    const old = id
+      ? [...events, ...auto, ...fixed].find((e) => String(e.id) === id)
+      : undefined;
+    if (id && !old) throw new InputError("ไม่พบงานนี้แล้ว ลองโหลดหน้าใหม่");
+    const image = await uploaded(form);
+    if (!image && !old) throw new InputError("กรุณาเลือกโปสเตอร์");
+    const event: Station = {
+      ...details,
+      id: old?.id ?? "add-" + randomUUID().slice(0, 8),
+      image: image?.src ?? old?.image,
+    };
+    await changeContent((now) => ({
+      ...now,
+      events: [event, ...now.events.filter((e) => e.id !== event.id)],
+    }));
+    if (image) await dropUnused(old?.image);
+    return old ? "แก้ไขแล้ว" : "เพิ่มงานแล้ว";
+  });
+}
+// An edited copy can share its poster with the automatic entry behind it.
+async function dropUnused(src?: string) {
+  const { events, auto, photos } = await readContent();
+  if (
+    ![...events, ...auto].some((e) => e.image === src) &&
+    !photos.some((p) => p.src === src)
+  )
+    await removeUpload(src);
+}
+export async function deleteEvent(id: string) {
+  return guarded(async () => {
+    const old = (await readContent()).events.find((e) => String(e.id) === id);
+    await changeContent((now) => ({
+      ...now,
+      events: now.events.filter((e) => String(e.id) !== id),
+    }));
+    await dropUnused(old?.image);
+    return id.startsWith("add-") ? "ลบงานแล้ว" : "คืนข้อมูลเดิมแล้ว";
+  });
+}
+export async function setHidden(id: string, hide: boolean) {
+  return guarded(async () => {
+    const { events, auto, photos } = await readContent();
+    const known =
+      [...events, ...auto, ...fixed].some((e) => String(e.id) === id) ||
+      [...photos, ...fixedPhotos].some((p) => p.src === id);
+    if (hide && !known) throw new InputError("ไม่พบรายการนี้แล้ว");
+    await changeContent((now) => ({
+      ...now,
+      hidden: [...now.hidden.filter((x) => x !== id), ...(hide ? [id] : [])],
+    }));
+    return hide ? "ซ่อนแล้ว" : "แสดงบนเว็บแล้ว";
+  });
+}
+export async function fetchEvents() {
+  return guarded(async () => {
+    updateTag(feedTag);
+    const { extra } = await syncFeed();
+    if (!extra) throw new InputError("ดึงข้อมูลไม่ได้ตอนนี้ ลองใหม่อีกครั้ง");
+    return "ตรวจแล้ว มีงานอัตโนมัติ " + extra.length + " งาน";
+  });
+}
+
+function photoDetails(form: FormData) {
+  const source = link(form, "source", "ลิงก์โพสต์");
+  if (!source) throw new InputError("กรุณาใส่ลิงก์โพสต์");
+  const name = required(form, "name", "ชื่อภาพ", 80);
+  const taken = day(form, "date", "วันที่ถ่าย");
+  return {
+    name,
+    alt: text(form, "alt", "คำบรรยาย", 240) || name,
+    credit: required(form, "credit", "ชื่อเพจ", 80),
+    source,
+    date: taken,
+    category: text(form, "category", "หมวด", 40) || undefined,
+    cover: form.get("cover") ? { focus: "50% 20%" } : undefined,
+  };
+}
+// The cover is wide, and an upright photo would lose the face.
+function checkCover(photo: Omit<Photo, "src">) {
+  if (photo.cover && photo.width < photo.height * 1.3)
+    throw new InputError("ภาพขึ้นปกต้องเป็นแนวนอน (กว้างกว่าสูงอย่างน้อย 1.3 เท่า)");
+}
+export async function addPhoto(form: FormData) {
+  return guarded(async () => {
+    const details = photoDetails(form);
+    const image = await uploaded(form);
+    if (!image) throw new InputError("กรุณาเลือกภาพ");
+    try {
+      checkCover({ ...image, ...details });
+    } catch (error) {
+      await removeUpload(image.src);
+      throw error;
+    }
+    await changeContent((now) => ({
+      ...now,
+      photos: [{ ...image, ...details }, ...now.photos],
+    }));
+    return "เพิ่มภาพแล้ว";
+  });
+}
+export async function editPhoto(form: FormData) {
+  return guarded(async () => {
+    const src = text(form, "src", "ภาพ");
+    const details = photoDetails(form);
+    const old = (await readContent()).photos.find((p) => p.src === src);
+    if (!old) throw new InputError("ไม่พบภาพนี้แล้ว ลองโหลดหน้าใหม่");
+    checkCover({ ...old, ...details });
+    await changeContent((now) => ({
+      ...now,
+      photos: now.photos.map((p) => (p.src === src ? { ...p, ...details } : p)),
+    }));
+    return "แก้ไขแล้ว";
+  });
+}
+export async function deletePhoto(src: string) {
+  return guarded(async () => {
+    await changeContent((now) => ({
+      ...now,
+      photos: now.photos.filter((p) => p.src !== src),
+      hidden: now.hidden.filter((x) => x !== src),
+    }));
+    await dropUnused(src);
+    return "ลบภาพแล้ว";
+  });
+}

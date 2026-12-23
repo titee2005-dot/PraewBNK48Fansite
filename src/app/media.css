@@ -34,14 +34,6 @@
   color: var(--blue);
   margin-bottom: 8px;
 }
-.stopTitle p:before,
-.stopTitle p:after {
-  content: "";
-  height: 2px;
-  width: 34px;
-  border-radius: 4px;
-  background: var(--coral);
-}
 .stopTitle h2,
 .inner.mediaPage .mast h1 {
   font-size: clamp(30px, 3.3vw, 44px);
@@ -88,11 +80,6 @@
   flex-wrap: wrap;
   gap: 16px;
   margin: 0 0 22px;
-}
-.archiveLibrary .mediaToolbar {
-  padding: 16px 20px;
-  background: var(--soft);
-  border-radius: 26px;
 }
 .videoSearch {
   flex: 1 1 230px;
@@ -263,7 +250,6 @@
 .clipActions button {
   margin-right: 13px;
 }
-
 
 .feature {
   display: grid;
@@ -506,7 +492,7 @@
   height: 46px;
 }
 @media (max-width: 1080px) and (min-width: 941px) {
-  nav a {
+  header nav a {
     padding-inline: 8px;
   }
 }
@@ -580,10 +566,6 @@
     font-size: 13px;
     padding: 9px 12px;
   }
-  .archiveLibrary .mediaToolbar {
-    padding: 14px 12px;
-    gap: 9px;
-  }
   .videoGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 23px;
@@ -594,11 +576,30 @@
   .screenInfo {
     padding-top: 14px;
   }
+  /* Two rows that scroll sideways, so the list stays short however many songs there are. */
+  .trackPicker {
+    margin-inline: -16px;
+  }
   .trackPicker > div {
     display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: min(76%, 290px);
     gap: 9px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    touch-action: auto;
+    scroll-behavior: smooth;
+  }
+  .trackPicker > div::-webkit-scrollbar {
+    display: none;
   }
   .trackChoice {
+    scroll-snap-align: start;
     font-size: 14px;
     padding: 7px;
     gap: 12px;
@@ -651,5 +652,135 @@
 @media (prefers-reduced-transparency: reduce) {
   .feature .screenInfo {
     background: var(--paper) !important;
+  }
+}
+.archiveLibrary {
+  scroll-margin-top: 110px;
+}
+.clipNote {
+  margin: -6px 0 18px;
+}
+.moreClips {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 0;
+}
+@media (min-width: 701px) {
+  .trackPicker > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+}
+/* Finding a video: one search field over a board of kinds, each with its number of clips. */
+.videoFinder {
+  margin-bottom: 26px;
+}
+.videoFinder .videoSearch {
+  max-width: 560px;
+  margin: 0 auto 16px;
+  padding: 0 8px 0 18px;
+  color: var(--blue);
+  box-shadow: 0 6px 20px #2d6a9914;
+}
+.videoFinder .videoSearch svg {
+  flex: none;
+}
+.inner[data-page] .videoFinder .videoSearch input {
+  box-shadow: none;
+  outline: none;
+  border-radius: 0;
+  color: var(--ink);
+  background: none;
+}
+.videoFinder .videoSearch input::-webkit-search-cancel-button {
+  display: none;
+}
+.videoFinder .videoSearch button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.kindGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.kindGrid button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 54px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    700 14px/1.3 var(--body),
+    var(--thai);
+  text-align: left;
+  white-space: nowrap;
+}
+.kindGrid svg {
+  flex: none;
+  color: var(--blue);
+}
+.kindGrid small {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+.kindGrid button:hover {
+  border-color: var(--sky);
+  background: var(--soft);
+}
+.kindGrid button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: 0 6px 16px #214c7729;
+}
+.kindGrid button[aria-pressed="true"] svg {
+  color: inherit;
+}
+.kindGrid button[aria-pressed="true"] small {
+  background: color-mix(in srgb, var(--paper) 24%, transparent);
+  color: inherit;
+}
+.found {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 15px;
+}
+.found:empty {
+  display: none;
+}
+@media (max-width: 1000px) {
+  /* The next kind peeks in at the edge, so it is clear there is more. */
+  .videoFinder .kindGrid {
+    display: flex;
+    gap: 8px;
+    margin-inline: -5vw;
+    padding: 3px 5vw 6px;
+    scroll-padding-inline: 5vw;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .videoFinder .kindGrid button {
+    flex: none;
+    min-height: 46px;
+    padding: 7px 13px;
+    border-radius: 30px;
   }
 }

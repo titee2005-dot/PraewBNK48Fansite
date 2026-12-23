@@ -100,16 +100,6 @@ header:has(.directory[open]) + .directoryShade {
     transform: translateY(-14px) scale(0.78, 0.62);
   }
 }
-.directoryTop,
-.directory .directoryGroup {
-  display: flex;
-  align-items: center;
-}
-.directoryTop {
-  padding: 6px 0 12px 9px;
-  font-weight: 700;
-  font-size: 16px;
-}
 .directoryStops {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -149,8 +139,7 @@ header:has(.directory[open]) + .directoryShade {
 .directoryStops a:nth-last-child(-n + 2) svg {
   color: #d65580;
 }
-.directoryStops a:hover,
-.directory .directoryGroup:hover {
+.directoryStops a:hover {
   background-color: var(--paper);
   transform: translateY(-2px);
 }
@@ -163,44 +152,6 @@ header:has(.directory[open]) + .directoryShade {
 }
 .directoryStops a[aria-current] svg {
   color: inherit;
-}
-.directory .directoryGroup {
-  width: 100%;
-  gap: 10px;
-  margin: 14px 0 0;
-  background: color-mix(in srgb, var(--paper) 58%, transparent);
-  border-radius: 18px;
-  min-height: 48px;
-  justify-content: flex-start;
-  border: 1px solid var(--lens-line);
-  font-size: 14px;
-  font-weight: 650;
-  padding: 8px 13px;
-}
-.directoryGroup svg {
-  flex: none;
-}
-.directoryGroup svg:last-child {
-  margin-left: auto;
-  transition: transform 0.32s var(--ease);
-}
-.directoryGroup[aria-expanded="true"] svg:last-child {
-  transform: rotate(180deg);
-}
-.detailFold {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    grid-template-rows 0.36s var(--ease),
-    opacity 0.25s,
-    visibility 0.36s;
-}
-.detailFold:not([inert]) {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
 }
 .detailList {
   min-height: 0;
@@ -231,12 +182,6 @@ header:has(.directory[open]) + .directoryShade {
     min-height: 61px;
     font-size: 14px;
     gap: 5px;
-  }
-  .directory .directoryGroup {
-    font-size: 13px;
-    gap: 6px;
-    padding-inline: 10px;
-    margin-top: 10px;
   }
 }
 /* On compact screens the second row expands inside the navbar's glass. */
@@ -307,14 +252,6 @@ header:has(.directory[open]) + .directoryShade {
   }
   .directory[open] .directoryBody {
     transform: translateY(0);
-  }
-  .directoryTop {
-    margin-top: 6px;
-    padding: 12px 0 10px 7px;
-    border-top: 1px solid color-mix(in srgb, var(--blue) 14%, transparent);
-  }
-  .detailFold {
-    margin-bottom: 10px;
   }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {

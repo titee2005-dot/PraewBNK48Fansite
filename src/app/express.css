@@ -1,29 +1,3 @@
-.row.expressTools {
-  margin: 0 0 16px;
-  gap: 10px;
-  justify-content: space-between;
-}
-.expressTools .filters {
-  margin: 0;
-}
-.expressTools p {
-  font-size: 14px;
-  color: var(--blue);
-}
-
-#after-express .links a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 24px auto 0;
-  width: fit-content;
-  padding: 12px 22px;
-  border-radius: 30px;
-  background: var(--soft);
-  color: var(--blue);
-}
-
 .express {
   overflow: hidden;
   background: linear-gradient(135deg, var(--paper), var(--soft));
@@ -208,13 +182,6 @@
   }
   .express {
     border-radius: 23px;
-  }
-  .row.expressTools {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .expressTools p {
-    font-size: 12px;
   }
   .memoryPanel {
     padding-top: 10px;

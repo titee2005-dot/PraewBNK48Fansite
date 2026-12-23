@@ -1,0 +1,170 @@
+/* Polaroids on the home page, a wall of prints on /gallery. Each print carries its credit. */
+.polaroids {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 8px auto 0;
+}
+.photoTabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 26px;
+}
+.photoTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--paper);
+  color: var(--blue);
+  font:
+    700 15px var(--body),
+    var(--thai);
+}
+.photoTabs small {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.photoTabs button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--paper);
+}
+.photoWall figure {
+  animation: printIn 0.45s var(--ease) both;
+}
+@keyframes printIn {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photoWall figure {
+    animation: none;
+  }
+}
+.photoWall {
+  columns: 6 270px;
+  column-gap: 18px;
+}
+:is(.polaroids, .photoWall) figure {
+  margin: 0;
+  break-inside: avoid;
+  padding: 10px 10px 0;
+  border-radius: 8px;
+  background: #fffaf0;
+  box-shadow: 0 8px 22px #1d456926;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s;
+}
+.photoWall figure {
+  /* Inline-block keeps a print and its shadow in one column. */
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.polaroids figure:nth-child(odd) {
+  transform: rotate(-1.4deg);
+}
+.polaroids figure:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+:is(.polaroids, .photoWall) figure:is(:hover, :focus-within) {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px #1d456938;
+}
+.photoOpen {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.photoOpen img {
+  width: 100%;
+  height: auto;
+  /* Shows until the photo paints over it. */
+  background: linear-gradient(100deg, #f3e6d2 30%, #fff8ec 48%, #f3e6d2 66%);
+}
+.polaroids img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+:is(.polaroids, .photoWall) figcaption {
+  display: grid;
+  gap: 0;
+  padding: 6px 3px 8px;
+  color: #3b5d7f;
+}
+figcaption strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font:
+    600 21px/1.3 var(--script),
+    var(--thai);
+}
+.photoCredit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-width: 0;
+  font:
+    650 12.5px/1.6 var(--body),
+    var(--thai);
+}
+.photoCredit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 24px;
+  color: #2f6698;
+}
+.photoCredit a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.photoCredit a span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.photoCredit svg {
+  flex: none;
+}
+.pswp__caption a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 1000px) {
+  /* Wide enough for one more column, and the count still fills both rows. */
+  .polaroids {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .polaroids {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+  .photoWall {
+    columns: 2 auto;
+    column-gap: 10px;
+  }
+  .photoWall figure {
+    margin-bottom: 10px;
+  }
+  :is(.polaroids, .photoWall) figure {
+    padding: 6px 6px 0;
+  }
+  figcaption strong {
+    font-size: 18px;
+  }
+}

@@ -9,7 +9,6 @@ const base = process.env.TEST_URL || "http://localhost:3000";
     for (const [path, width, height] of [
       ["/", 1366, 768],
       ["/", 390, 844],
-      ["/journey", 320, 640],
     ]) {
       const mobile = width < 700;
       const page = await browser.newPage({
@@ -19,10 +18,11 @@ const base = process.env.TEST_URL || "http://localhost:3000";
         reducedMotion: "no-preference",
       });
       page.setDefaultTimeout(30000);
-      await page.addInitScript(() => sessionStorage.setItem("arrival", "1"));
       await page.goto(base + path, { waitUntil: "domcontentloaded" });
       await page.evaluate(() => document.fonts.ready.then(() => true));
-      await page.waitForFunction(() => document.querySelector(".expressTools p"));
+      await page.waitForFunction(() =>
+        document.querySelector(".expressTools p"),
+      );
       await page.waitForTimeout(1200);
       const client = await page.context().newCDPSession(page);
       const card = page.locator(".express"),
@@ -89,11 +89,12 @@ const base = process.env.TEST_URL || "http://localhost:3000";
         await scroll(width * 0.7, 0, 115);
         await check(2);
       }
+      const last = (await stops.count()) - 1;
       await stops.last().click();
-      await check(4);
+      await check(last);
       const before = await y();
       await scroll(width / 2, 140);
-      await check(4);
+      await check(last);
       assert.ok((await y()) > before + 35);
       await center();
       await stops.first().click();

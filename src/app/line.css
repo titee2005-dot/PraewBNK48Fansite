@@ -1,0 +1,341 @@
+/* Station signs, the route under the menu, polaroids and the last train in the footer. */
+.stopTitle p {
+  width: min(100%, 560px);
+  margin: 0 auto 12px;
+}
+.stopTitle p:before,
+.stopTitle p:after {
+  content: "";
+  flex: 1;
+  height: 8px;
+  border-block: 2px solid color-mix(in srgb, var(--sky) 70%, transparent);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--sky) 60%, transparent) 0 3px,
+    transparent 3px 13px
+  );
+}
+.stopTitle p:before {
+  mask: linear-gradient(90deg, transparent, #000);
+}
+.stopTitle p:after {
+  mask: linear-gradient(-90deg, transparent, #000);
+}
+.stopTitle p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.stopTitle p b {
+  padding: 2px 11px;
+  border-radius: 20px;
+  background: var(--blue);
+  color: var(--paper);
+  font: 800 12px/1.8 var(--body);
+  letter-spacing: 0.08em;
+}
+.allLink {
+  min-height: 46px;
+  margin-top: 26px;
+  font-size: 15px;
+}
+.allLink:hover {
+  background: var(--blue);
+  color: var(--paper);
+}
+[data-theme="night"] .band-discography {
+  --tone: #142b45;
+}
+[data-theme="night"] .band-fanprojects {
+  --tone: #11263c;
+}
+
+/* The bar doubles as a line map: stops fill in as the page moves past them. */
+@media (min-width: 941px) {
+  header nav a:after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% - 2.5px);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--blue) 24%, transparent);
+    transition:
+      background 0.3s,
+      scale 0.3s;
+  }
+  header nav a[data-passed="true"]:after {
+    background: #e2708f;
+  }
+  header nav a[aria-current]:after {
+    scale: 1.35;
+  }
+  /* The bar already lists these sections. */
+  .directoryStops {
+    display: none;
+  }
+  .directory {
+    background-color: color-mix(in srgb, var(--paper) 90%, transparent);
+    width: 320px;
+  }
+}
+header,
+header.top {
+  background-color: color-mix(in srgb, var(--paper) 74%, transparent);
+}
+[data-theme="night"] header {
+  background-color: #0c2039c4;
+}
+.directoryTop {
+  padding: 12px 10px 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--blue);
+}
+.directoryStops {
+  padding-top: 10px;
+}
+.directory .detailList a {
+  font-size: 16px;
+  font-family: var(--body), var(--thai);
+}
+@media (max-width: 940px) {
+  .directoryStops {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .directory .directoryStops a {
+    font-size: 14px;
+  }
+  .directory .detailList {
+    margin-bottom: 8px;
+  }
+}
+
+.coverDisc {
+  width: 46%;
+  max-width: 88px;
+  height: auto;
+  color: var(--blue);
+  opacity: 0.5;
+}
+.trackImage,
+.thumb {
+  background: linear-gradient(135deg, #d5ecfb, #ffdfe6);
+}
+.trackImage .coverDisc {
+  width: 26px;
+}
+
+.expressTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  min-height: 26px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--blue);
+}
+.expressTools strong {
+  font: 600 19px/1 var(--rounded);
+}
+.mapScroll {
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  /* Three stations fit the card. Swiping the card moves the map along. */
+  .mapScroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mapLine {
+    width: calc(100% * var(--stops) / 3);
+    min-width: 100%;
+  }
+  .trainPosition {
+    width: 112px;
+  }
+  .stopButton time {
+    font-size: 14px;
+  }
+}
+
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 0 30px;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+  overflow: hidden;
+}
+.lastTrain {
+  width: 100%;
+  height: 74px;
+  border-bottom: 3px solid var(--sky);
+  overflow: hidden;
+}
+.lastTrain svg {
+  width: 136px;
+  margin: 17px 0 0 calc(50% - 68px);
+}
+/* It crosses the page slowly, and is already on its way when the visitor gets here. */
+@media (prefers-reduced-motion: no-preference) {
+  .lastTrain {
+    container-type: inline-size;
+  }
+  .lastTrain svg {
+    margin-left: 0;
+    animation: lastTrain 60s linear -24s infinite;
+  }
+  @keyframes lastTrain {
+    from {
+      transform: translateX(-140px);
+    }
+    to {
+      transform: translateX(100cqw);
+    }
+  }
+}
+.footerLinks,
+.footerLinks nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+}
+.footerLinks {
+  margin-top: 8px;
+}
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: none;
+}
+.footerLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .footerLinks {
+    padding-inline: 20px;
+  }
+  .memberPass .introClip .playDisc span {
+    display: none;
+  }
+}
+.stationRail button {
+  justify-content: start;
+}
+footer p {
+  padding-inline: 20px;
+}
+
+/* Smallest sizes: 13px for metadata, 12px for labels. */
+.label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.clipMeta,
+.clipMeta time,
+.feature .clipMeta,
+.feature .clipMeta time,
+.videoTicket .clipMeta,
+.videoTicket .clipMeta time,
+.stationRail time,
+.trackChoice small {
+  font-size: 13px;
+}
+.iamStats small,
+.memberPass .memberTeam {
+  font-size: 12px;
+}
+.windowInfo p {
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .stopTitle p span {
+    font-size: 13px;
+  }
+  .chapter > .allLink {
+    width: 100%;
+    justify-content: center;
+  }
+  .chapterBand .chapter {
+    padding-block: 32px;
+  }
+  /* Swipe sideways instead of stacking. The next card shows at the edge. */
+  .chapterBand .videoGrid {
+    display: flex;
+    gap: 12px;
+    margin-inline: -5.5vw;
+    padding: 4px 5.5vw 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 5.5vw;
+    scrollbar-width: none;
+  }
+  .chapterBand .videoGrid > * {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+  }
+  .stripButtons {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .videoTicket:not(.feature, .introClip) {
+    transition:
+      transform 0.3s var(--ease),
+      box-shadow 0.3s;
+  }
+  .videoGrid .videoTicket:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px #4a9bd833;
+  }
+  .thumb:is(:hover, :focus-visible) .playDisc:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid #ffdce5;
+    animation: ripple 1.5s ease-out infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .stopTitle h2 {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes ripple {
+  to {
+    transform: scale(1.35, 1.7);
+    opacity: 0;
+  }
+}
+[data-theme="night"] .iamPass {
+  border-color: var(--line);
+  background: linear-gradient(125deg, #2b3352, var(--soft) 60%);
+  box-shadow: 0 6px 22px #04122a40;
+}
+/* A station takes the focus when a link jumps to it. It is not a control, so no ring. */
+.chapter[tabindex="-1"]:focus-visible {
+  outline: none;
+}

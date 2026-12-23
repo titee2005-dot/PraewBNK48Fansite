@@ -1,8 +1,9 @@
-import { pages, albums, base } from "@/content/site";
+import { base, openPages } from "@/content/site";
 export default function sitemap() {
-  return [
-    "",
-    ...Object.keys(pages),
-    ...albums.map((a) => "gallery/" + a.slug),
-  ].map((path) => ({ url: base + "/" + path }));
+  // The site is static, so a build is the moment its content last changed.
+  const lastModified = new Date();
+  return ["", ...openPages].map((path) => ({
+    url: base + "/" + path,
+    lastModified,
+  }));
 }

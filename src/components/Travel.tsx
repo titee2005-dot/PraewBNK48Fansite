@@ -1,23 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Download, Stamp, Trash2 } from "lucide-react";
+import { useToday } from "./useToday";
 function useSaved<T>(key: string) {
-  const [items, set] = useState<T[]>([]),
-    [error, fail] = useState(false);
+  const [items, setItems] = useState<T[]>([]),
+    [error, setError] = useState(false);
   useEffect(() => {
     try {
       const data = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(data)) queueMicrotask(() => set(data));
+      if (Array.isArray(data)) queueMicrotask(() => setItems(data));
     } catch {
-      queueMicrotask(() => fail(true));
+      queueMicrotask(() => setError(true));
     }
   }, [key]);
   function save(data: T[]) {
-    set(data);
+    setItems(data);
     try {
       localStorage.setItem(key, JSON.stringify(data));
     } catch {
-      fail(true);
+      setError(true);
     }
   }
   return [
@@ -36,7 +37,6 @@ function download(url: string, file: string) {
   a.download = file;
   a.click();
 }
-import { useToday } from "./Archive";
 type Memory = { name: string; date: string };
 const themes = [
   ["Day", "#e3f1fb", "#163850"],
@@ -114,7 +114,7 @@ export function Souvenir({
     }
     text("P R A E W    /    B N K 4 8", 70, 100, 26);
     text(
-      book ? "My Passport" : card ? "Dear Praew," : "Somewhere with Praew.",
+      book ? "My Passport" : card ? "Dear Praew," : "All the way Beside Praew.",
       70,
       202,
       74,

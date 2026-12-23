@@ -1,51 +1,11 @@
-.socialGrid,
 .fanRoutes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-.socialGrid {
-  max-width: clamp(740px, calc(180svh - 550px), 980px);
-  margin: auto;
-}
-.inner .socialGrid {
-  margin-top: 44px;
-}
-.feedSwitch {
-  display: none;
-}
-.feedTrack {
-  display: contents;
-}
-.feed {
-  container-type: inline-size;
-  overflow: hidden;
-  border-radius: 25px;
-  background: white;
-  box-shadow:
-    0 8px 25px #214f7410,
-    0 0 0 1px var(--line);
-  min-width: 0;
-}
-.feedHeader {
-  position: relative;
-  display: grid;
-  gap: 3px;
-  padding: 14px 22px;
-  overflow: hidden;
-  color: white;
-  isolation: isolate;
-}
-.ig .feedHeader,
 .fanIG {
-  background: linear-gradient(115deg, #ea7842, #d52668 46%, #7939cb);
+  background: linear-gradient(115deg, #c9491a, #d02463 46%, #7939cb);
 }
-.tt .feedHeader {
-  background: linear-gradient(115deg, #121322, #19172a 65%, #123439);
-}
-.feedHeader span,
-.feedHeader strong,
-.socialPass,
 .fanRoutes a,
 .fanName,
 .fanStation {
@@ -53,43 +13,6 @@
   align-items: center;
   gap: 10px;
 }
-.feedHeader span {
-  font: 550 15px var(--rounded);
-  gap: 6px;
-}
-.feedHeader span svg {
-  width: 17px;
-  height: 17px;
-}
-.feedHeader strong {
-  font: 600 clamp(18px, 1.8vw, 24px) var(--rounded);
-  line-height: 1.3;
-}
-.feedHeader > svg {
-  width: 96px;
-  height: 96px;
-  position: absolute;
-  z-index: -1;
-  right: 16px;
-  bottom: -24px;
-  opacity: 0.18;
-  transform: rotate(-13deg);
-  transition: transform 0.44s var(--ease);
-}
-.tt .feedHeader > svg {
-  filter: drop-shadow(4px 2px #ff4474) drop-shadow(-4px -2px #20f7ee);
-}
-.feedHeader:hover > svg {
-  transform: rotate(0) translateY(-7px);
-}
-.feed iframe {
-  display: block;
-  width: 100%;
-  height: calc(67cqw + 222px);
-  border: 0;
-  color-scheme: light;
-}
-.socialPass,
 .fanRoutes a {
   border-radius: 18px;
   padding: 12px 18px;
@@ -103,17 +26,11 @@
     transform 0.3s var(--ease),
     box-shadow 0.3s;
 }
-.socialPass {
-  min-height: 54px;
-}
-.socialPass svg:last-child,
 .fanRoutes svg:last-child {
   margin-left: auto;
   width: 18px;
 }
-.socialPass svg,
-.fanRoutes svg,
-.feedHeader strong svg {
+.fanRoutes svg {
   flex: none;
   transition: transform 0.3s var(--ease);
 }
@@ -192,18 +109,6 @@
 .fanLine {
   background: #00844a;
 }
-.fanRoutes .fanSite {
-  background: var(--soft);
-  color: var(--blue);
-  border: 1px solid var(--line);
-}
-:is(.socialPass, .fanRoutes a):is(:hover, :focus-visible) {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 16px #17477920;
-}
-:is(.socialPass, .fanRoutes a, .feedHeader strong):hover svg:last-child {
-  transform: translate(2px, -2px);
-}
 @media (max-width: 980px) {
   .fanStation {
     flex-direction: column;
@@ -214,117 +119,6 @@
     border-left: 0;
     padding: 18px 0 0;
     border-top: 2px dashed var(--line);
-  }
-}
-@media (min-width: 761px) and (max-height: 850px) {
-  .socialGrid {
-    gap: 12px;
-  }
-  .feedHeader {
-    padding-block: 9px;
-  }
-  .feedHeader strong {
-    font-size: 19px;
-  }
-  .socialPass {
-    min-height: 46px;
-    padding-block: 9px;
-  }
-}
-@media (max-width: 760px) {
-  .socialGrid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 475px;
-    gap: 12px;
-  }
-  .feedSwitch {
-    display: flex;
-    position: relative;
-    justify-self: center;
-    border-radius: 32px;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    padding: 3px;
-    width: min(100%, 310px);
-  }
-  .feedSwitch:before {
-    content: "";
-    position: absolute;
-    inset: 3px 50% 3px 3px;
-    border-radius: inherit;
-    background: var(--paper);
-    box-shadow: var(--lens-depth);
-    transition: transform 0.45s var(--ease);
-  }
-  .feedSwitch:has(button:last-child[aria-pressed="true"]):before {
-    transform: translateX(100%);
-  }
-  .feedSwitch button {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    border-radius: inherit;
-    color: var(--blue);
-    font: 550 16px var(--rounded);
-    opacity: 0.75;
-    transition: opacity 0.3s;
-    transform: none;
-  }
-  .feedSwitch button[aria-pressed="true"] {
-    opacity: 1;
-    color: var(--ink);
-  }
-  .feedSwitch svg {
-    width: 18px;
-    height: 18px;
-  }
-  .feedSwitch button:first-child svg {
-    color: #df4478;
-  }
-  .feedTrack {
-    display: flex;
-    min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    align-items: flex-start;
-    border-radius: 25px;
-    box-shadow: 0 6px 22px #214f7410;
-    background: var(--soft);
-  }
-  .feedTrack::-webkit-scrollbar {
-    display: none;
-  }
-  .feedTrack .feed {
-    flex: 0 0 100%;
-    scroll-snap-align: start;
-    transition:
-      opacity 0.32s,
-      scale 0.45s var(--ease);
-  }
-  .feed[data-active="false"] {
-    opacity: 0.55;
-    scale: 0.94;
-  }
-  @media (max-width: 449px) {
-    .feedTrack:has(.tt[data-active="true"]) {
-      max-height: 446px;
-    }
-  }
-  .feedTrack {
-    overflow-y: hidden;
-    max-height: 620px;
-    transition: max-height 0.42s var(--ease);
-  }
-  .feedHeader {
-    padding: 14px 16px;
-  }
-  .socialPass {
-    min-height: 50px;
   }
 }
 @container (max-width: 399px) {
@@ -351,11 +145,7 @@
   }
 }
 @media (max-width: 345px) {
-  .band-social .chapter,
-  .inner:has(.socialGrid) {
+  .band-social .chapter {
     width: 94%;
-  }
-  .feedHeader strong {
-    font-size: 17px;
   }
 }

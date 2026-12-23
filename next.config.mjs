@@ -1,1 +1,62 @@
-export default {devIndicators:false, images:{formats:['image/webp']}}
+const dev = process.env.NODE_ENV === "development";
+// Next.js and the theme script are inline, so script-src needs 'unsafe-inline' without a nonce.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://i.ytimg.com https://bnk48ota.com https://*.fbcdn.net",
+  "font-src 'self'",
+  `connect-src 'self'${dev ? " ws:" : ""}`,
+  "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+const month = 60 * 60 * 24 * 30;
+const keep = [{ key: "Cache-Control", value: `public, max-age=${month}` }];
+
+/** @type {import("next").NextConfig} */
+export default {
+  devIndicators: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // 90 is for the covers, which fill the screen.
+    qualities: [75, 90],
+    // A changed photo needs a new file name, here and for the files below.
+    minimumCacheTTL: month,
+    remotePatterns: [
+      { protocol: "https", hostname: "bnk48ota.com" },
+      { protocol: "https", hostname: "**.fbcdn.net" },
+      { protocol: "https", hostname: "i.ytimg.com" },
+    ],
+  },
+  experimental: {
+    // The admin page shrinks photos first. Vercel itself stops at 4.5 MB.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
+  redirects() {
+    return [
+      { source: "/gallery/:album", destination: "/gallery", permanent: false },
+    ];
+  },
+  headers() {
+    return [
+      { source: "/images/:path*", headers: keep },
+      { source: "/:clip(.+\\.mp4)", headers: keep },
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+    ];
+  },
+};

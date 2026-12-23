@@ -1,12 +1,19 @@
 "use client";
 import { useStationScroll } from "./useStationScroll";
-import { useRef, useId, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useId,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 
 import { ArrowLeft, ArrowRight, Heart, Ticket } from "lucide-react";
 import type { Clip } from "@/content/archive";
 import { Player } from "./Media";
+import { LocalTrain } from "./TrainArt";
 
-const shortDate = new Intl.DateTimeFormat("en-GB", {
+const shortDate = new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
   day: "numeric",
   month: "short",
   timeZone: "UTC",
@@ -65,43 +72,6 @@ function Coast() {
     </svg>
   );
 }
-function LocalTrain() {
-  return (
-    <svg
-      className="littleTrain"
-      viewBox="0 0 156 66"
-      aria-hidden="true"
-      stroke="#315f84"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2.4"
-    >
-      <path d="M48 19 65 4h19M87 20 68 4" fill="none" />
-      <path
-        d="M7 17Q9 9 22 9h108q13 0 16 12l7 23q3 13-10 13H10q-7 0-7-7Z"
-        fill="#fff8e6"
-      />
-      <path d="M4 39h147l2 9q2 9-13 9H10q-7 0-7-7Z" fill="#5d9fd2" />
-      <path d="M5 43h146" stroke="#ffafbf" strokeWidth="4" />
-      {[13, 36, 59, 82, 105].map((x) => (
-        <rect
-          key={x}
-          x={x}
-          y="19"
-          rx="4"
-          width="16"
-          height="14"
-          fill="#bce7ff"
-        />
-      ))}
-      <path d="M130 18h15l5 16h-20Z" fill="#8fc1df" />
-      <path d="M136 50h8" stroke="#fff1ad" strokeWidth="4" />
-      {[21, 38, 112, 129].map((x) => (
-        <circle key={x} cx={x} cy="59" r="5" fill="#355574" />
-      ))}
-    </svg>
-  );
-}
 export function Express({
   list,
   active,
@@ -113,6 +83,19 @@ export function Express({
 }) {
   const root = useRef<HTMLDivElement>(null),
     panel = useId();
+  const map = useRef<HTMLDivElement>(null);
+  // On a phone the map is wider than the card. Keep the active station in view.
+  useEffect(() => {
+    const box = map.current;
+    if (!box) return;
+    box.scrollTo({
+      left:
+        ((active + 0.5) / list.length) * box.scrollWidth - box.clientWidth / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [active, list.length]);
   const current = list[active];
   useStationScroll(root, active, list.length, select, true);
   if (!current) return <p>ยังไม่มีบันทึกในปีนี้</p>;
@@ -139,46 +122,55 @@ export function Express({
   }
   return (
     <div className="express" ref={root}>
-      <div className="mapSky">
-        <Coast />
-        <div className="trainPosition" style={{ left: location }}>
-          <LocalTrain />
-        </div>
-      </div>
-      <div
-        className="stopButtons"
-        role="group"
-        aria-label="เลือกสถานีความทรงจำ"
-        onKeyDown={keys}
-      >
-        <div className="progressLine" style={{ width: location }} />
-        {list.map((clip, i) => (
-          <button
-            className="stopButton"
-            key={clip.id}
-            aria-pressed={active === i}
-            aria-controls={panel}
-            aria-label={"สถานี " + (i + 1) + " " + clip.title + " " + clip.date}
-            onClick={() => move(i)}
+      <div className="mapScroll" ref={map}>
+        <div
+          className="mapLine"
+          style={{ "--stops": list.length } as CSSProperties}
+        >
+          <div className="mapSky">
+            <Coast />
+            <div className="trainPosition" style={{ left: location }}>
+              <LocalTrain />
+            </div>
+          </div>
+          <div
+            className="stopButtons"
+            role="group"
+            aria-label="เลือกสถานีความทรงจำ"
+            onKeyDown={keys}
           >
-            <span className="stationDot">
-              {active === i ? (
-                <Heart size={14} fill="currentColor" />
-              ) : (
-                number(i + 1)
-              )}
-            </span>
-            <time dateTime={clip.date}>
-              {shortDate.format(new Date(clip.date))}
-              <span>{clip.date.slice(0, 4)}</span>
-            </time>
-          </button>
-        ))}
+            <div className="progressLine" style={{ width: location }} />
+            {list.map((clip, i) => (
+              <button
+                className="stopButton"
+                key={clip.id}
+                aria-pressed={active === i}
+                aria-controls={panel}
+                aria-label={
+                  "สถานี " + (i + 1) + " " + clip.title + " " + clip.date
+                }
+                onClick={() => move(i)}
+              >
+                <span className="stationDot">
+                  {active === i ? (
+                    <Heart size={14} fill="currentColor" />
+                  ) : (
+                    number(i + 1)
+                  )}
+                </span>
+                <time dateTime={clip.date}>
+                  {shortDate.format(new Date(clip.date))}
+                  <span>{clip.date.slice(0, 4)}</span>
+                </time>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="memoryPanel" id={panel}>
         <div className="ticketBar">
           <div className="stationNumber" aria-live="polite" aria-atomic="true">
-            <Ticket size={21} /> Station {number(active + 1)}{" "}
+            <Ticket size={21} /> สถานี {number(active + 1)}{" "}
             <span>/ {number(list.length)}</span>
             <span className="sr-only">{current.title}</span>
           </div>

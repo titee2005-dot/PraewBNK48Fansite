@@ -83,18 +83,6 @@
   color: var(--blue);
   opacity: 0.68;
 }
-.inner[data-page="about"] .spread {
-  grid-template-columns: minmax(0, min(36%, 43svh)) minmax(0, 1fr);
-  gap: 5%;
-}
-.inner[data-page="about"] .spread figure {
-  padding: 9px;
-  border-radius: 35px;
-}
-.inner[data-page="about"] .spread h3 {
-  font-size: clamp(26px, 2.6vw, 37px);
-  margin: 10px 0;
-}
 .inner[data-page="about"] dl {
   margin: 16px 0 6px;
   font-size: 15px;
@@ -114,19 +102,14 @@
   padding: 6px 10px;
 }
 .inner[data-page="gallery"] {
-  --page-width: clamp(640px, 90svh, 890px);
+  --page-width: 1760px;
+  width: min(94%, var(--page-width));
 }
 .inner[data-page="gallery"] .row {
   margin-bottom: 18px;
 }
 .inner[data-page="gallery"] :is(.row .more, .filters) {
   margin: 0;
-}
-.inner[data-page="gallery"] .photos img {
-  border-radius: 20px;
-}
-.inner[data-page="gallery"] .grid {
-  gap: 16px;
 }
 .inner[data-page="discography"] {
   --page-width: clamp(830px, 112svh, 1040px);
@@ -175,20 +158,9 @@
   font-size: 15px;
   min-height: 45px;
 }
-.inner[data-page="schedule"],
 .inner[data-page="fanprojects"],
 .inner[data-page="privacy"] {
   --page-width: 780px;
-}
-.inner[data-page] .board h3 {
-  font-size: 23px;
-  margin-top: 12px;
-}
-.inner[data-page] .board .more {
-  margin: 6px 0 0;
-}
-.inner[data-page] .board .btn {
-  gap: 8px;
 }
 .inner[data-page] .projectPanel {
   text-align: center;
@@ -261,14 +233,12 @@
   font-size: 40px;
   margin: 12px 0;
 }
-.deskLinks,
-.review {
+.deskLinks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-.deskLinks a,
-.review article {
+.deskLinks a {
   border: 1px solid var(--line);
   border-radius: 23px;
   background: linear-gradient(120deg, var(--soft), var(--paper));
@@ -320,29 +290,6 @@
   max-width: 420px;
   display: block;
 }
-.review article {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.review img {
-  order: -1;
-  margin: 0 0 16px;
-  aspect-ratio: 2.5;
-  object-fit: cover;
-  border-radius: 15px;
-}
-.review h3 {
-  font-size: 23px;
-  margin: 5px 0;
-}
-.review p {
-  font-size: 15px;
-}
-.review .more {
-  margin: auto 0 0;
-}
 @media (max-width: 960px) {
   .inner[data-page] .plan {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -386,34 +333,17 @@
     padding: 0 10px;
   }
   .inner[data-page] .souvenir,
-  .inner[data-page="about"] .spread,
-  .deskLinks,
-  .review {
+  .deskLinks {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-  .inner[data-page="about"] .spread figure {
-    width: min(68%, 260px);
-    margin: auto;
   }
   .inner[data-page="about"] dl div {
     grid-template-columns: 76px 1fr;
   }
-  .inner[data-page="gallery"] .masonry {
-    columns: 2;
-    column-gap: 10px;
-  }
-  .inner[data-page="gallery"] .photos a {
-    border-radius: 16px;
-  }
-  .inner[data-page="gallery"] .photos img {
-    border-radius: 0;
-  }
   .inner[data-page="journey"] .memoryPanel {
     padding: 10px 14px 14px;
   }
-  .deskLinks a,
-  .review article {
+  .deskLinks a {
     padding: 15px;
   }
   .deskLinks a {
@@ -428,16 +358,6 @@
   .plan label:has([name="title"], [name="date"], [name="note"]),
   .plan .btn {
     grid-column: 1/-1;
-  }
-  .inner[data-page] .board {
-    gap: 16px;
-  }
-  .inner[data-page] .board h3 {
-    font-size: 21px;
-  }
-  .inner[data-page] .board .btn {
-    width: 100%;
-    justify-content: center;
   }
   .inner[data-page] .souvenir canvas {
     max-width: 460px;
@@ -463,4 +383,7 @@
   .inner[data-page] .plan {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.inner[data-page] .birthday {
+  background: linear-gradient(135deg, #2b679d, #4a5fa3 58%, #a5507e);
 }

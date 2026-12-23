@@ -1,0 +1,240 @@
+/* Shock Me Girls: a student card for Mintra beside a shelf of episodes, in the pink of the series. */
+.band-series {
+  --shock: #d92f8f;
+  --tone: color-mix(in srgb, #ff7cc4 13%, var(--paper));
+  background:
+    radial-gradient(#ff6bbd4d 1.6px, transparent 2px) 0 0/13px 13px,
+    var(--tone);
+  position: relative;
+}
+/* Halftone at the two edges only, as on the series artwork. */
+.band-series:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tone) 17% 83%,
+    transparent
+  );
+}
+.band-series .chapter {
+  position: relative;
+}
+[data-theme="night"] .band-series {
+  --shock: #ff8fce;
+}
+.series {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 34px);
+  align-items: start;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.studentCard {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 12px 30px #d92f8f1f;
+}
+.cardSchool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  background: #d92f8f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cardFace {
+  padding: 18px 18px 14px;
+  text-align: center;
+}
+.cardFace img {
+  display: block;
+  width: 178px;
+  height: auto;
+  margin: 0 auto 12px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 5px 16px #6f1b4c2e;
+}
+.cardFace h3 {
+  margin: 0;
+  font: 600 27px/1.3 var(--rounded);
+  color: var(--shock);
+}
+.cardFace p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.studentCard dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-top: 2px dashed var(--line);
+  font-size: 13px;
+}
+.studentCard dl div {
+  margin: 0;
+  display: block;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, #ff7cc4 13%, var(--paper));
+  line-height: 1.5;
+  text-align: center;
+}
+.studentCard dt {
+  color: var(--shock);
+  font-size: 15px;
+  font-weight: 700;
+}
+.studentCard dd {
+  margin: 0;
+}
+.series .mediaTabs {
+  margin-bottom: 14px;
+}
+.series .mediaTabs button[aria-pressed="true"] {
+  background: #d92f8f;
+  color: #fff;
+}
+.episodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.episodeRow {
+  display: contents;
+}
+.seasonNote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 8px;
+}
+.seasonNote h3 {
+  margin: 0 0 6px;
+  font: 600 22px/1.35 var(--rounded);
+  color: var(--shock);
+}
+.seasonNote p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.videoTicket.episode {
+  padding: 6px;
+  border-radius: 18px;
+}
+.videoTicket.episode .screenFrame {
+  border-radius: 13px;
+}
+.videoTicket.episode .screenInfo {
+  display: block;
+  padding: 9px 8px 6px;
+}
+.videoTicket.episode h3 {
+  margin: 0;
+  overflow: hidden;
+  font: 600 16px/1.4 var(--rounded);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.videoTicket.episode .playDisc {
+  inset: auto auto 7px 7px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto;
+  place-content: center;
+  gap: 0;
+}
+.videoTicket.episode .playDisc span {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seasonNote,
+  .episodeRow > * {
+    animation: episodeIn 0.38s var(--ease) backwards;
+  }
+  .episodeRow > :nth-child(n + 3) {
+    animation-delay: 0.05s;
+  }
+  .episodeRow > :nth-child(n + 5) {
+    animation-delay: 0.1s;
+  }
+}
+@keyframes episodeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* The photo sits beside the name, except on the narrow card of a tablet. */
+@media (min-width: 1001px), (max-width: 700px) {
+  .cardFace {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 14px;
+    text-align: left;
+  }
+  .cardFace img {
+    flex: none;
+    width: 146px;
+    margin: 0;
+  }
+}
+@media (max-width: 1000px) and (min-width: 701px) {
+  .series {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .episodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .series {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cardFace img {
+    width: 118px;
+    margin: 0;
+  }
+  .studentCard dl {
+    font-size: 14px;
+  }
+  /* The note stays put and the episodes swipe sideways, the next one peeking in. */
+  .episodes {
+    display: block;
+  }
+  .seasonNote {
+    padding: 0 4px 14px;
+  }
+  .episodeRow {
+    display: flex;
+    gap: 12px;
+    margin-inline: -5.5vw;
+    padding: 0 5.5vw 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 5.5vw;
+    scrollbar-width: none;
+  }
+  .episodeRow > * {
+    flex: 0 0 68%;
+    scroll-snap-align: start;
+  }
+}

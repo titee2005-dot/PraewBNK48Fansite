@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
-import { usePraew } from "./usePraew";
+import { LocalTrain } from "./TrainArt";
+import { dateText, useSchedule } from "./useSchedule";
 import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowLeft,
@@ -14,73 +15,33 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   Maximize2,
 } from "lucide-react";
-import { events as fixed, type Station } from "@/content/events";
+import type { Station } from "@/content/events";
 import { useStationScroll } from "./useStationScroll";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import "./departures.css";
 
-function cutoff(e: Station) {
-  const date = e.endDate ?? e.date;
+// The whole poster shows inside a 4:5 frame. A soft copy of it fills the space beside other shapes.
+function FramedPoster({ event }: { event: Station }) {
   return (
-    Date.parse(date + "T" + (e.endTime ?? "00:00") + ":00+07:00") +
-    (e.endTime ? 0 : 86400000)
+    <div className="posterFrame">
+      <Poster event={event} />
+      <Poster event={event} />
+    </div>
   );
-}
-function useSchedule() {
-  const { extra } = usePraew();
-  const events = [...extra, ...fixed];
-  const [now, set] = useState<number | null>(null);
-  useEffect(() => {
-    let timer: number;
-    const update = () => {
-      clearTimeout(timer);
-      const time = Date.now();
-      set(time);
-      const remaining = [...fixed, ...extra]
-        .map(cutoff)
-        .filter((t) => t > time)
-        .map((t) => t - time);
-      timer = window.setTimeout(update, Math.min(60000, ...remaining));
-    };
-    update();
-    document.addEventListener("visibilitychange", update);
-    window.addEventListener("pageshow", update);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", update);
-      window.removeEventListener("pageshow", update);
-    };
-  }, [extra]);
-  const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
-  return {
-    events,
-    ready: now !== null,
-    next: sorted.filter((e) => now !== null && cutoff(e) > now),
-    past: events
-      .filter((e) => now !== null && cutoff(e) <= now)
-      .sort((a, b) => b.date.localeCompare(a.date)),
-  };
-}
-const format = new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Bangkok",
-});
-function dateText(e: Station) {
-  return e.endDate
-    ? format.formatRange(new Date(e.date), new Date(e.endDate))
-    : format.format(new Date(e.date));
 }
 function Poster({ event, large = false }: { event: Station; large?: boolean }) {
   return (
     <Image
-      unoptimized
       src={event.image ?? "/events/" + event.id + ".webp"}
       width={640}
       height={640}
+      sizes={
+        large
+          ? "(max-width: 800px) 90vw, 640px"
+          : "(max-width: 760px) 34vw, 360px"
+      }
       alt={large ? "โปสเตอร์ " + event.title : ""}
       draggable={false}
     />
@@ -110,7 +71,7 @@ function EventPoster({ event, close }: { event: Station; close: () => void }) {
           <X />
         </button>
         {event.source && (
-          <a href={event.source} target="_blank" rel="noopener">
+          <a href={event.source} target="_blank" rel="noopener noreferrer">
             ดูประกาศ <ArrowUpRight size={16} />
           </a>
         )}
@@ -120,22 +81,29 @@ function EventPoster({ event, close }: { event: Station; close: () => void }) {
 }
 export function Schedule({ compact = false }: { compact?: boolean }) {
   const { events, ready, next, past } = useSchedule();
-  const [filter, set] = useState("");
+  const [filter, setFilter] = useState("");
   const reduced = useReducedMotion();
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
   return (
     <div className="departures">
       {!compact && (
         <div className="departHead">
-          <h1>Schedule</h1>
+          <h1 lang="en">Schedule</h1>
           <CategoryPicker
             value={filter}
-            change={set}
+            change={setFilter}
             options={[
               "",
               ...Array.from(new Set(events.map((e) => e.category))).sort(),
             ]}
           />
+        </div>
+      )}
+      {!next.length && (
+        <div className="noTrips" role="status">
+          <LocalTrain />
+          <strong>ยังไม่มีขบวนถัดไป</strong>
+          <p>รถไฟจอดพักที่สถานี รอประกาศกิจกรรมใหม่ของแพรว</p>
         </div>
       )}
       {[next, past].map((group, i) => {
@@ -148,28 +116,6 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
             )}
             <DepartureStrip key={filter} slide={!i || compact}>
               {rows.map((e, index) => {
-                const content = (
-                  <>
-                    <Poster event={e} />
-                    <div>
-                      <time dateTime={e.date}>
-                        <CalendarDays size={15} />
-                        {dateText(e)}
-                      </time>
-                      <h4>{e.title}</h4>
-                      <p>
-                        <MapPin size={14} />
-                        {e.venue}
-                      </p>
-                      {e.hours && (
-                        <p>
-                          <Clock3 size={14} />
-                          {e.hours}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                );
                 return (
                   <motion.div
                     key={e.id}
@@ -184,8 +130,26 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {content}
-                      <ArrowUpRight className="eventArrow" size={17} />
+                      <FramedPoster event={e} />
+                      <div className="tripInfo">
+                        <h4>{e.title}</h4>
+                        <p>
+                          <MapPin size={14} aria-hidden />
+                          {e.venue}
+                        </p>
+                        {e.hours && (
+                          <p>
+                            <Clock3 size={14} aria-hidden />
+                            {e.hours}
+                          </p>
+                        )}
+                      </div>
+                      <div className="tripStub">
+                        <time dateTime={e.date}>{dateText(e)}</time>
+                        <span>
+                          ดูประกาศ <ArrowUpRight size={15} aria-hidden />
+                        </span>
+                      </div>
                     </a>
                   </motion.div>
                 );
@@ -200,12 +164,12 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
 
 export function StationTimeline() {
   const { past, ready } = useSchedule();
-  const [year, filter] = useState("");
-  const [id, start] = useState<string | null>(null);
+  const [year, setYear] = useState("");
+  const [id, setId] = useState<string | null>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
     const value = new URLSearchParams(location.search).get("station");
-    queueMicrotask(() => start(value));
+    queueMicrotask(() => setId(value));
   }, []);
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
   if (!past.length) return <p>ยังไม่มีกิจกรรมที่ผ่านมา</p>;
@@ -223,8 +187,8 @@ export function StationTimeline() {
             aria-pressed={year === y}
             onClick={() => {
               if (y !== year) {
-                start(null);
-                filter(y);
+                setId(null);
+                setYear(y);
                 history.replaceState(null, "", location.pathname);
               }
             }}
@@ -255,9 +219,9 @@ function WindowGallery({
   rows: Station[];
   initial: number;
 }) {
-  const [zoom, show] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const reduced = useReducedMotion();
-  const [active, select] = useState(initial);
+  const [active, setActive] = useState(initial);
   const [direction, setDirection] = useState(1);
   const [ref, api] = useEmblaCarousel({
     startIndex: initial,
@@ -273,7 +237,7 @@ function WindowGallery({
       setDirection(
         api.selectedScrollSnap() > api.previousScrollSnap() ? 1 : -1,
       );
-      select(api.selectedScrollSnap());
+      setActive(api.selectedScrollSnap());
     };
     api.on("select", change);
     return () => {
@@ -360,12 +324,12 @@ function WindowGallery({
         </div>
         <button
           className="fullPoster"
-          onClick={() => show(true)}
+          onClick={() => setZoom(true)}
           aria-label="ขยายโปสเตอร์"
         >
           <Maximize2 size={17} />
         </button>
-        {zoom && <EventPoster event={current} close={() => show(false)} />}
+        {zoom && <EventPoster event={current} close={() => setZoom(false)} />}
         <div className="windowCaption" aria-live="polite">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div

@@ -1,0 +1,233 @@
+/* Events as train tickets: poster, details, then a stub torn along the dashes. */
+.departures {
+  max-width: 1100px;
+  margin: auto;
+}
+.departures section + section {
+  margin-top: 34px;
+}
+.departures h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--blue);
+}
+.departHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.departHead h1 {
+  font: 600 clamp(29px, 3vw, 42px)/1.15 var(--rounded);
+}
+.departure {
+  --notch: 9px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 8px 24px #254a7012;
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s;
+}
+.posterFrame {
+  position: relative;
+  aspect-ratio: 4/5;
+  margin: 10px 10px 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--soft);
+}
+.posterFrame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.posterFrame img:first-child {
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1);
+  scale: 1.2;
+  opacity: 0.75;
+}
+.tripInfo {
+  padding: 12px 18px 14px;
+  min-width: 0;
+}
+.departure h4 {
+  font: 600 20px/1.4 var(--rounded);
+  margin: 0 0 5px;
+}
+.departure p {
+  display: flex;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.departure p svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--blue);
+}
+.tripStub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  padding: 11px 18px 12px;
+  border-top: 2px dashed var(--line);
+}
+/* Punched holes at both ends of the tear line. */
+.tripStub:before,
+.tripStub:after {
+  content: "";
+  position: absolute;
+  top: calc(var(--notch) * -1 - 1px);
+  left: calc(var(--notch) * -1 - 1px);
+  width: calc(var(--notch) * 2);
+  height: calc(var(--notch) * 2);
+  border-radius: 50%;
+  background: var(--tone, var(--paper));
+  border: 1px solid var(--line);
+  clip-path: inset(-1px -1px -1px 50%);
+}
+.tripStub:after {
+  left: auto;
+  right: calc(var(--notch) * -1 - 1px);
+  rotate: 180deg;
+}
+.departure time {
+  font: 600 17px/1.5 var(--rounded);
+  letter-spacing: 0;
+  color: var(--blue);
+}
+.tripStub span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.tripStub svg {
+  transition: translate 0.28s;
+}
+.departure:hover .tripStub svg {
+  translate: 2px -2px;
+}
+.departure:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px #4a9bd838;
+}
+.stripViewport {
+  overflow: hidden;
+  margin: -8px -12px;
+  padding: 12px 12px 26px;
+}
+.tripTrack {
+  display: flex;
+  gap: 20px;
+  touch-action: pan-y pinch-zoom;
+}
+.tripTrack > div {
+  min-width: 0;
+  flex: 0 0 calc((100% - 40px) / 3);
+}
+.tripTrack:has(> div:only-child),
+.tripTrack:has(> div:nth-child(2):last-child) {
+  justify-content: center;
+}
+.departureRows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.noTrips {
+  display: grid;
+  justify-items: center;
+  max-width: 520px;
+  margin: 0 auto 30px;
+  padding: 26px 20px 24px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 26px;
+  background: var(--soft);
+}
+.noTrips svg {
+  width: 150px;
+  padding-bottom: 5px;
+  margin-bottom: 12px;
+  border-bottom: 3px solid var(--sky);
+}
+.noTrips strong {
+  font: 600 20px/1.5 var(--rounded);
+}
+.noTrips p {
+  font-size: 14px;
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .departureRows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tripTrack {
+    gap: 12px;
+  }
+  /* The next ticket shows at the edge. */
+  .tripTrack > div {
+    flex-basis: 84%;
+  }
+  .tripTrack > div:only-child {
+    flex-basis: 100%;
+  }
+  .departureRows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .departure {
+    grid-template-columns: 34% minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    border-radius: 20px;
+  }
+  .posterFrame {
+    align-self: center;
+    margin: 10px 0 10px 10px;
+    border-radius: 13px;
+  }
+  .tripInfo {
+    padding: 12px 12px 10px 10px;
+    align-self: center;
+  }
+  .departure h4 {
+    font-size: 17px;
+    margin-bottom: 3px;
+  }
+  .departure p {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .departure p svg {
+    margin-top: 3px;
+  }
+  .tripStub {
+    grid-column: 1/-1;
+    padding: 7px 16px 8px;
+  }
+  .departure time {
+    font-size: 15px;
+  }
+}

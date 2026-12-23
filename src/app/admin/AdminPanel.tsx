@@ -1,0 +1,574 @@
+"use client";
+import Image from "next/image";
+import {
+  useActionState,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
+import {
+  CalendarPlus,
+  Eye,
+  EyeOff,
+  ImagePlus,
+  LogOut,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import { dateText } from "@/components/useSchedule";
+import type { Station } from "@/content/events";
+import { photoCategories, type Photo } from "@/content/site";
+import * as actions from "./actions";
+import type { Result } from "./actions";
+import { largest, shrink } from "./shrink";
+
+type EventRow = {
+  event: Station;
+  origin: "added" | "auto" | "built";
+  edited: boolean;
+  hidden: boolean;
+};
+type PhotoRow = { photo: Photo; added: boolean; hidden: boolean };
+const origins = { added: "เพิ่มเอง", auto: "ดึงอัตโนมัติ", built: "มากับเว็บ" };
+const imageTypes = "image/jpeg,image/png,image/webp,image/avif";
+
+const tooLarge = (file: File): Result => ({
+  ok: false,
+  message: file.name + " ใหญ่เกินไป บันทึกเป็น JPG หรือ PNG แล้วลองใหม่",
+});
+
+export function LoginForm() {
+  const [result, submit, busy] = useActionState(actions.login, null);
+  return (
+    <form action={submit}>
+      <label>
+        รหัสผ่าน
+        <input
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+        />
+      </label>
+      <button className="btn" disabled={busy}>
+        {busy ? "กำลังตรวจ…" : "เข้าสู่ระบบ"}
+      </button>
+      <p role="alert">{result?.message}</p>
+    </form>
+  );
+}
+
+function useRunner() {
+  const [busy, start] = useTransition();
+  const [result, setResult] = useState<Result | null>(null);
+  function run(work: () => Promise<Result>, done?: () => void) {
+    start(async () => {
+      let next: Result;
+      try {
+        next = await work();
+      } catch {
+        next = { ok: false, message: "ส่งข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ตหรือขนาดภาพ" };
+      }
+      setResult(next);
+      if (next.ok) done?.();
+    });
+  }
+  return { busy, result, run };
+}
+type Runner = ReturnType<typeof useRunner>;
+
+function EventForm({
+  editing,
+  categories,
+  runner,
+  close,
+}: {
+  editing?: Station;
+  categories: string[];
+  runner: Runner;
+  close: () => void;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const start = editing?.hours?.match(/^(?:เริ่ม )?(\d\d:\d\d)/)?.[1];
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const file = data.get("image");
+    runner.run(
+      async () => {
+        if (file instanceof File && file.size) {
+          const small = await shrink(file);
+          if (small.size > largest) return tooLarge(file);
+          data.set("image", small);
+        }
+        return actions.saveEvent(data);
+      },
+      () => {
+        form.current?.reset();
+        close();
+      },
+    );
+  }
+  return (
+    <form className="adminCard adminForm" onSubmit={submit} ref={form}>
+      <h2>
+        <CalendarPlus aria-hidden />
+        {editing ? "แก้ไขงาน" : "เพิ่มงาน"}
+      </h2>
+      <input
+        type="hidden"
+        name="id"
+        value={editing ? String(editing.id) : ""}
+      />
+      <label className="wide">
+        ชื่องาน
+        <input
+          name="title"
+          required
+          maxLength={160}
+          defaultValue={editing?.title}
+        />
+      </label>
+      <label>
+        วันที่เริ่ม
+        <input type="date" name="date" required defaultValue={editing?.date} />
+      </label>
+      <label>
+        วันสุดท้าย (ถ้ามีหลายวัน)
+        <input type="date" name="endDate" defaultValue={editing?.endDate} />
+      </label>
+      <label>
+        เวลาเริ่ม
+        <input type="time" name="startTime" defaultValue={start} />
+      </label>
+      <label>
+        เวลาจบ
+        <input type="time" name="endTime" defaultValue={editing?.endTime} />
+      </label>
+      <label>
+        สถานที่
+        <input
+          name="venue"
+          required
+          maxLength={160}
+          defaultValue={editing?.venue}
+        />
+      </label>
+      <label>
+        หมวด
+        <input
+          name="category"
+          required
+          maxLength={40}
+          list="event-categories"
+          defaultValue={editing?.category}
+        />
+        <datalist id="event-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      <label className="wide">
+        ลิงก์ประกาศ
+        <input
+          type="url"
+          name="source"
+          placeholder="https://"
+          defaultValue={editing?.source}
+        />
+      </label>
+      <label className="wide">
+        โปสเตอร์ {editing && "(ไม่เลือก = ใช้ภาพเดิม)"}
+        <input
+          type="file"
+          name="image"
+          accept={imageTypes}
+          required={!editing}
+        />
+      </label>
+      <div className="adminButtons wide">
+        <button className="btn" disabled={runner.busy}>
+          {runner.busy ? "กำลังบันทึก…" : "บันทึก"}
+        </button>
+        {editing && (
+          <button type="button" className="btn pale" onClick={close}>
+            ยกเลิก
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function PhotoForm({
+  editing,
+  categories,
+  runner,
+  close,
+}: {
+  editing?: Photo;
+  categories: string[];
+  runner: Runner;
+  close: () => void;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const [progress, setProgress] = useState("");
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const files = data.getAll("image") as File[];
+    runner.run(
+      async () => {
+        if (editing) return actions.editPhoto(data);
+        // One picture per request. The last chosen goes first so the wall keeps their order.
+        for (const [i, file] of [...files].reverse().entries()) {
+          setProgress(i + 1 + "/" + files.length);
+          const small = await shrink(file);
+          data.set("image", small);
+          const result =
+            small.size > largest
+              ? tooLarge(file)
+              : await actions.addPhoto(data);
+          if (!result.ok)
+            return {
+              ok: false,
+              message:
+                file.name +
+                ": " +
+                result.message +
+                (i ? ` (เพิ่มแล้ว ${i} ภาพ)` : ""),
+            };
+        }
+        return { ok: true, message: "เพิ่มแล้ว " + files.length + " ภาพ" };
+      },
+      () => {
+        form.current?.reset();
+        close();
+      },
+    );
+  }
+  return (
+    <form className="adminCard adminForm" onSubmit={submit} ref={form}>
+      <h2>
+        <ImagePlus aria-hidden />
+        {editing ? "แก้ไขข้อมูลภาพ" : "เพิ่มภาพในแกลเลอรี"}
+      </h2>
+      {editing ? (
+        <input type="hidden" name="src" value={editing.src} />
+      ) : (
+        <label className="wide">
+          ภาพ (เลือกได้หลายภาพจากโพสต์เดียวกัน)
+          <input
+            type="file"
+            name="image"
+            accept={imageTypes}
+            multiple
+            required
+          />
+        </label>
+      )}
+      <label>
+        ชื่อภาพ
+        <input
+          name="name"
+          required
+          maxLength={80}
+          defaultValue={editing?.name}
+        />
+      </label>
+      <label>
+        วันที่ถ่าย
+        <input type="date" name="date" defaultValue={editing?.date} />
+      </label>
+      <label>
+        เครดิต (ชื่อเพจ)
+        <input
+          name="credit"
+          required
+          maxLength={80}
+          defaultValue={editing?.credit}
+        />
+      </label>
+      <label>
+        ลิงก์โพสต์
+        <input
+          type="url"
+          name="source"
+          required
+          placeholder="https://"
+          defaultValue={editing?.source}
+        />
+      </label>
+      <label>
+        หมวดในแกลเลอรี
+        <input
+          name="category"
+          maxLength={40}
+          list="photo-categories"
+          placeholder="เลือกหรือพิมพ์หมวดใหม่"
+          defaultValue={editing?.category}
+        />
+        <datalist id="photo-categories">
+          {categories.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </label>
+      <label className="adminCheck">
+        <input
+          type="checkbox"
+          name="cover"
+          defaultChecked={Boolean(editing?.cover)}
+        />
+        ใช้สุ่มขึ้นหน้าปกได้ (ภาพแนวนอน)
+      </label>
+      <label className="wide">
+        คำบรรยายภาพ (ไม่ใส่ก็ได้)
+        <input name="alt" maxLength={240} defaultValue={editing?.alt} />
+      </label>
+      <div className="adminButtons wide">
+        <button className="btn" disabled={runner.busy}>
+          {runner.busy ? "กำลังบันทึก… " + progress : "บันทึก"}
+        </button>
+        {editing && (
+          <button type="button" className="btn pale" onClick={close}>
+            ยกเลิก
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function HideButton({
+  id,
+  name,
+  hidden,
+  runner,
+}: {
+  id: string;
+  name: string;
+  hidden: boolean;
+  runner: Runner;
+}) {
+  return (
+    <button
+      disabled={runner.busy}
+      aria-label={(hidden ? "แสดง " : "ซ่อน ") + name}
+      title={hidden ? "แสดงบนเว็บ" : "ซ่อนจากเว็บ"}
+      onClick={() => runner.run(() => actions.setHidden(id, !hidden))}
+    >
+      {hidden ? <EyeOff /> : <Eye />}
+    </button>
+  );
+}
+
+export function AdminPanel({
+  rows,
+  photos,
+}: {
+  rows: EventRow[];
+  photos: PhotoRow[];
+}) {
+  const [tab, setTab] = useState<"events" | "photos">("events");
+  const [event, setEvent] = useState<Station>();
+  const [photo, setPhoto] = useState<Photo>();
+  const runner = useRunner();
+  const { busy, result, run } = runner;
+  const toForm = () =>
+    document.querySelector(".adminTabs")?.scrollIntoView({ block: "start" });
+  return (
+    <>
+      <div className="adminHead">
+        <h1>จัดการเว็บ</h1>
+        <form action={actions.logout}>
+          <button>
+            <LogOut size={17} aria-hidden /> ออกจากระบบ
+          </button>
+        </form>
+      </div>
+      <div className="adminTabs">
+        <button
+          aria-pressed={tab === "events"}
+          onClick={() => setTab("events")}
+        >
+          กิจกรรม
+        </button>
+        <button
+          aria-pressed={tab === "photos"}
+          onClick={() => setTab("photos")}
+        >
+          รูปภาพ
+        </button>
+      </div>
+      <p className="adminStatus" role="status" data-ok={result?.ok}>
+        {result?.message}
+      </p>
+      {tab === "events" ? (
+        <>
+          <EventForm
+            key={event ? String(event.id) : "new"}
+            editing={event}
+            categories={[...new Set(rows.map((r) => r.event.category))].sort()}
+            runner={runner}
+            close={() => setEvent(undefined)}
+          />
+          <div className="adminListHead">
+            <h2>งานทั้งหมด {rows.length}</h2>
+            <button
+              className="btn pale"
+              disabled={busy}
+              onClick={() => run(actions.fetchEvents)}
+            >
+              <RefreshCw size={17} aria-hidden /> ดึงงานใหม่ตอนนี้
+            </button>
+          </div>
+          <ul className="adminList">
+            {rows.map(({ event: e, origin, edited, hidden }) => {
+              const id = String(e.id);
+              return (
+                <li key={id} data-hidden={hidden}>
+                  <Image
+                    src={e.image ?? "/events/" + id + ".webp"}
+                    alt=""
+                    width={64}
+                    height={80}
+                  />
+                  <div>
+                    <strong>{e.title}</strong>
+                    <span>
+                      {dateText(e)} · {e.venue}
+                    </span>
+                    <small data-origin={origin}>
+                      {origins[origin]}
+                      {edited && origin !== "added" && " · แก้ไขแล้ว"}
+                      {hidden && " · ซ่อนอยู่"}
+                    </small>
+                  </div>
+                  <div className="adminTools">
+                    <button
+                      disabled={busy}
+                      aria-label={"แก้ไข " + e.title}
+                      title="แก้ไข"
+                      onClick={() => {
+                        setEvent(e);
+                        toForm();
+                      }}
+                    >
+                      <Pencil />
+                    </button>
+                    <HideButton
+                      id={id}
+                      name={e.title}
+                      hidden={hidden}
+                      runner={runner}
+                    />
+                    {edited && (
+                      <button
+                        disabled={busy}
+                        aria-label={
+                          (origin === "added" ? "ลบ " : "คืนข้อมูลเดิม ") + e.title
+                        }
+                        title={origin === "added" ? "ลบ" : "คืนข้อมูลเดิม"}
+                        onClick={() => {
+                          const ask =
+                            origin === "added"
+                              ? `ลบ “${e.title}” ถาวร?`
+                              : `ยกเลิกการแก้ไข “${e.title}”?`;
+                          if (confirm(ask))
+                            run(
+                              () => actions.deleteEvent(id),
+                              () => setEvent(undefined),
+                            );
+                        }}
+                      >
+                        {origin === "added" ? <Trash2 /> : <Undo2 />}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <>
+          <PhotoForm
+            key={photo?.src ?? "new"}
+            editing={photo}
+            categories={[
+              ...new Set([
+                ...photoCategories,
+                ...photos.flatMap((r) => r.photo.category ?? []),
+              ]),
+            ]}
+            runner={runner}
+            close={() => setPhoto(undefined)}
+          />
+          <div className="adminListHead">
+            <h2>ภาพทั้งหมด {photos.length}</h2>
+          </div>
+          <ul className="adminList">
+            {photos.map(({ photo: p, added, hidden }) => (
+              <li key={p.src} data-hidden={hidden}>
+                <Image src={p.src} alt="" width={64} height={80} />
+                <div>
+                  <strong>{p.name}</strong>
+                  <span>
+                    {p.category ?? "ไม่มีหมวด"} · © {p.credit}
+                  </span>
+                  <small data-origin={added ? "added" : "built"}>
+                    {origins[added ? "added" : "built"]}
+                    {p.cover && " · ขึ้นปกได้"}
+                    {hidden && " · ซ่อนอยู่"}
+                  </small>
+                </div>
+                <div className="adminTools">
+                  {added && (
+                    <button
+                      disabled={busy}
+                      aria-label={"แก้ไข " + p.name}
+                      title="แก้ไข"
+                      onClick={() => {
+                        setPhoto(p);
+                        toForm();
+                      }}
+                    >
+                      <Pencil />
+                    </button>
+                  )}
+                  <HideButton
+                    id={p.src}
+                    name={p.name}
+                    hidden={hidden}
+                    runner={runner}
+                  />
+                  {added && (
+                    <button
+                      disabled={busy}
+                      aria-label={"ลบ " + p.name}
+                      title="ลบ"
+                      onClick={() => {
+                        if (confirm(`ลบภาพ “${p.name}” ถาวร?`))
+                          run(
+                            () => actions.deletePhoto(p.src),
+                            () => setPhoto(undefined),
+                          );
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}

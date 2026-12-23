@@ -11,6 +11,14 @@ export type Station = {
   venue: string;
   source?: string;
 };
+// Corrections for announcements read by /api/praew, keyed by the bnk48ota.com event slug.
+// The index lists one day only. Remove an entry once its event has passed.
+export const overrides: Record<string, Partial<Station>> = {
+  "bnk48-childrens-day-event-2027": {
+    title: "BNK48 Children’s Day",
+    endDate: "2027-01-10",
+  },
+};
 export const events: Station[] = [
   {
     id: 25,

@@ -1,0 +1,80 @@
+import { events } from "@/content/events";
+import { photos } from "@/content/site";
+import { mergeEvents } from "@/lib/content";
+import { adminReady, isAdmin, minimumPassword } from "@/lib/session";
+import { storageReady } from "@/lib/storage";
+import { readContent } from "@/lib/store";
+import { AdminPanel, LoginForm } from "./AdminPanel";
+import "../subpages.css";
+import "./admin.css";
+
+export const metadata = {
+  title: "จัดการเว็บ",
+  robots: { index: false, follow: false },
+};
+export default async function Admin() {
+  // Reading the cookie first keeps this page out of the static build.
+  const signedIn = await isAdmin();
+  if (!signedIn)
+    return (
+      <div className="inner admin">
+        <section className="adminCard adminDoor">
+          <h1>จัดการเว็บ</h1>
+          {adminReady() ? (
+            <LoginForm />
+          ) : (
+            <p>
+              ยังไม่ได้ตั้งรหัสผ่าน เพิ่มบรรทัด <code>ADMIN_PASSWORD=รหัสของคุณ</code>{" "}
+              (อย่างน้อย {minimumPassword} ตัวอักษร) ใน Environment Variables ของ
+              Vercel หรือไฟล์ <code>.env.local</code> แล้ว Redeploy
+              หรือเปิดเซิร์ฟเวอร์ใหม่
+            </p>
+          )}
+        </section>
+      </div>
+    );
+  if (!storageReady)
+    return (
+      <div className="inner admin">
+        <section className="adminCard adminDoor">
+          <h1>ยังไม่มีที่เก็บข้อมูล</h1>
+          <p>
+            ใน Vercel เปิดโปรเจกต์นี้ ไปที่ Storage สร้าง Blob แบบ Private
+            แล้วเชื่อมกับโปรเจกต์ จากนั้น Redeploy
+          </p>
+        </section>
+      </div>
+    );
+  const content = await readContent();
+  const added = new Set(content.events.map((e) => String(e.id)));
+  const automatic = new Set(content.auto.map((e) => String(e.id)));
+  const rows = mergeEvents([], content.events, content.auto, events)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((event) => {
+      const id = String(event.id);
+      return {
+        event,
+        origin: id.startsWith("add-")
+          ? ("added" as const)
+          : automatic.has(id)
+            ? ("auto" as const)
+            : ("built" as const),
+        edited: added.has(id),
+        hidden: content.hidden.includes(id),
+      };
+    });
+  return (
+    <div className="inner admin">
+      <AdminPanel
+        rows={rows}
+        photos={[
+          ...content.photos.map((photo) => ({ photo, added: true })),
+          ...photos.map((photo) => ({ photo, added: false })),
+        ].map((row) => ({
+          ...row,
+          hidden: content.hidden.includes(row.photo.src),
+        }))}
+      />
+    </div>
+  );
+}

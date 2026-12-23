@@ -5,4 +5,8 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 checks/
+data/
 out/
+
+# Source footage. Only the finished cut in public/ belongs to the site.
+/*.mp4

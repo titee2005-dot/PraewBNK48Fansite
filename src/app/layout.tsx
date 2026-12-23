@@ -1,5 +1,9 @@
 import localFont from "next/font/local";
-import { Header, Effects, Rail } from "@/components/Shell";
+import { SmoothScroll } from "@/components/Effects";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { SiteContent } from "@/components/SiteContent";
+import { readContent } from "@/lib/store";
 import { base } from "@/content/site";
 import "./style.css";
 import "./journey.css";
@@ -8,44 +12,56 @@ import "./express.css";
 import "./community.css";
 import "./cinema.css";
 import "./social.css";
-import "./subpages.css";
 import "./directory.css";
 import "./stations.css";
+import "./line.css";
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2",
   variable: "--display",
+  display: "swap",
+  preload: false,
   weight: "300 700",
 });
 const script = localFont({
   src: "../../node_modules/@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2",
   variable: "--script",
+  display: "swap",
+  preload: false,
   weight: "400 700",
 });
 const body = localFont({
   src: "../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2",
   variable: "--body",
+  display: "swap",
   weight: "200 1000",
 });
 const thai = localFont({
   src: "../../node_modules/@fontsource-variable/noto-sans-thai/files/noto-sans-thai-thai-wght-normal.woff2",
   variable: "--thai",
+  display: "swap",
 });
 export const metadata = {
   metadataBase: new URL(base),
   title: {
-    default: "Somewhere with Praew. | Praew BNK48 Fansite",
+    default: "All the way Beside Praew. | Praew BNK48 Fansite",
     template: "%s | Praew BNK48 Fansite",
   },
   description:
     "ออกเดินทางไปกับแพรว BNK48 ผ่านผลงานเพลง ตารางกิจกรรม และความทรงจำของแฟนคลับ",
-  alternates: { canonical: "/" },
+  twitter: { card: "summary_large_image" },
   openGraph: {
-    images: ["/images/praew/bow.jpg"],
+    siteName: "All the way Beside Praew.",
+    images: ["/images/praew/share.jpg"],
     locale: "th_TH",
     type: "website",
   },
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const content = await readContent();
   return (
     <html
       lang="th"
@@ -66,17 +82,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           ข้ามไปเนื้อหา
         </a>
-        <Header />
-        <Effects />
-        <main id="main">{children}</main>
-        <footer>
-          <Rail />
-          <p>
-            Somewhere with Praew. · Unofficial fansite
-            <br />
-            เว็บไซต์แฟนคลับเพื่อสนับสนุนแพรว ไม่มีส่วนเกี่ยวข้องกับ BNK48 หรือ iAM
-          </p>
-        </footer>
+        <SmoothScroll>
+          <Header />
+          <main id="main">
+            <SiteContent value={content}>{children}</SiteContent>
+          </main>
+        </SmoothScroll>
+        <Footer />
       </body>
     </html>
   );

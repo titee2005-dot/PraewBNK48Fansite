@@ -1,13 +1,8 @@
-.departures,
 .stationBook,
 .memberPass {
   max-width: 980px;
   margin: auto;
 }
-.departHead,
-.departHead a,
-.departure p,
-.departures h3,
 .memberPass dt,
 .windowInfo p,
 .windowFooter,
@@ -17,52 +12,12 @@
   align-items: center;
   gap: 7px;
 }
-.departHead {
-  justify-content: space-between;
-  font-weight: 750;
-  color: var(--blue);
-  font-size: 14px;
-}
-.departHead a,
 .windowFooter a {
   min-height: 42px;
 }
-.departHead a:hover,
 .windowFooter a:hover {
   text-decoration: underline;
 }
-.departHead select {
-  padding: 7px 14px;
-  border-radius: 22px;
-  background: var(--soft);
-}
-.departures h3 {
-  font-size: 17px;
-  margin: 6px 0 13px;
-}
-.departureRows {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-.departureRows > div:only-child {
-  grid-column: 1/-1;
-  width: min(100%, 540px);
-  justify-self: center;
-}
-.departures section + section {
-  margin-top: 30px;
-}
-.departures h3 {
-  justify-content: center;
-  margin: 0 0 18px;
-  font-weight: 650;
-  color: var(--blue);
-}
-.departHead {
-  margin-bottom: 14px;
-}
-.departure,
 .memberPass,
 .stationCarriage {
   background: var(--paper);
@@ -72,96 +27,16 @@
     inset 0 1px 2px #ffffff65;
   border-radius: 28px;
 }
-.departure {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  text-align: left;
-  position: relative;
-  grid-template-columns: 38% minmax(0, 1fr);
-  align-items: center;
-  gap: 18px;
-  padding: 12px 18px 12px 12px;
-  overflow: hidden;
-  background: linear-gradient(
-    115deg,
-    var(--paper) 40%,
-    color-mix(in srgb, var(--soft) 70%, var(--paper))
-  );
-  transition:
-    transform 0.32s var(--ease),
-    box-shadow 0.32s;
-}
-.departure img {
-  width: 100%;
-  aspect-ratio: 4/5;
-  height: auto;
-  object-fit: contain;
-  border-radius: 18px;
-  background: var(--soft);
-  transition: transform 0.5s var(--ease);
-}
-.departure > div {
-  border-left: 1px dashed var(--sky);
-  padding: 7px 0 7px 16px;
-}
-.departure p + p {
-  margin-top: 6px;
-}
-.departure time,
-.departure span {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.departure span {
-  margin-top: 15px;
-  width: fit-content;
-  padding: 6px 14px;
-  border-radius: 24px;
-  background: var(--blue);
-  color: var(--paper);
-  font-size: 14px;
-  font-weight: 700;
-}
-.departure span svg {
-  transition: translate 0.35s;
-}
-.departure:is(:hover, :focus-visible) {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
-}
-.departure:hover img {
-  transform: scale(1.035) rotate(-1deg);
-}
-.departure:hover span svg {
-  translate: 2px -2px;
-}
-.pastTrips .departure img {
-  aspect-ratio: 1;
-}
-.pastTrips .departure span {
-  color: var(--blue);
-  background: var(--soft);
-  padding: 4px 0;
-}
-.departure time,
 .windowInfo small,
 .stationRail time {
   color: var(--blue);
   font-size: 14px;
   font-weight: 800;
 }
-.departure h4 {
-  font: 600 19px/1.3 var(--rounded);
-  margin: 4px 0 7px;
-}
-.departure p,
 .windowInfo p {
   font-size: 14px;
   line-height: 1.4;
 }
-.departure p svg,
 .windowInfo p svg {
   flex-shrink: 0;
 }
@@ -232,10 +107,6 @@
 .memberPass dt svg {
   width: 17px;
   height: 17px;
-}
-.memberPass .more {
-  margin: 0;
-  font-size: 15px;
 }
 .memberPass .videoTicket.introClip {
   display: grid;
@@ -394,35 +265,6 @@
   color: var(--blue);
 }
 @media (max-width: 800px) {
-  .departureRows {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .departure {
-    gap: 12px;
-    border-radius: 22px;
-    padding: 10px 12px 10px 10px;
-    grid-template-columns: 34% minmax(0, 1fr);
-  }
-  .departure img {
-    border-radius: 14px;
-  }
-  .departure > div {
-    padding: 2px 0 2px 12px;
-  }
-  .departure h4 {
-    font-size: 17px;
-    margin: 4px 0 6px;
-  }
-  .departure p,
-  .departure time,
-  .departure span {
-    font-size: 12px;
-  }
-  .departure span {
-    padding: 4px 10px;
-    margin-top: 9px;
-  }
   .stationLayout {
     display: flex;
     flex-direction: column;
@@ -483,58 +325,85 @@
 }
 @media (max-width: 700px) {
   .memberPass {
-    display: grid;
-    grid-template-columns: 30% minmax(0, 1fr);
-    gap: 0 10px;
-    align-items: center;
+    display: block;
+    padding: 12px 12px 14px;
   }
-  .memberPass > div {
-    display: contents;
-  }
-  .memberPass > div > :is(dl, .more, .introClip) {
-    grid-column: 1/-1;
-  }
-  .memberPass > div > .more {
-    justify-self: start;
-  }
-  .memberPass .memberTeam {
-    justify-self: start;
-    align-self: end;
-  }
-  .memberPass p[lang] {
-    align-self: start;
-  }
-
   .memberPass figure {
-    grid-row: 1/4;
-    width: 100%;
-    min-height: 0;
     height: auto;
-    aspect-ratio: 4/5;
+    min-height: 0;
+    aspect-ratio: 1/1.12;
     margin: 0;
-    border-radius: 36px 36px 15px 15px;
+    border-radius: 20px;
+  }
+  /* The name sits on the foot of the photo. */
+  .memberPass figure:after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, #0d2342a6 58%, #0d2342e0);
+  }
+  .memberPass figure img {
+    object-position: center 22%;
   }
   .memberPass figcaption {
-    font-size: 21px;
+    z-index: 1;
+    left: 18px;
+    bottom: 92px;
+    font-size: 40px;
+  }
+  .memberPass > div {
+    position: relative;
+    margin-top: -82px;
   }
   .memberPass > div > h3 {
-    font-size: 19px;
-    margin-top: 6px;
+    padding: 0 18px;
+    margin: 0;
+    color: #fff;
+    font-size: 23px;
+    line-height: 30px;
   }
-  .memberPass p[lang] {
-    font-size: 13px;
-    line-height: 1.35;
+  .memberPass > div > p[lang] {
+    padding: 0 18px;
+    color: #dcecff;
+    font-size: 14px;
+    line-height: 20px;
+    height: 32px;
   }
-  .memberTeam {
-    font-size: 11px;
-    padding: 4px 7px;
+  .memberPass .memberTeam {
+    position: absolute;
+    top: 94px;
+    left: 6px;
+    font-size: 12px;
+    padding: 5px 12px;
   }
   .memberPass dl {
-    grid-row: 4;
-    font-size: 14px;
+    margin: 62px 0 0;
+    padding: 0 6px;
+    font-size: 15px;
   }
   .memberPass dl div {
-    grid-template-columns: 94px 1fr;
+    display: block;
+    position: relative;
+    padding: 11px 0 11px 52px;
+  }
+  .memberPass dl div:first-child {
+    border-top: 0;
+  }
+  .memberPass dt {
+    font-size: 13px;
+  }
+  .memberPass dt svg {
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 38px;
+    height: 38px;
+    padding: 10px;
+    border-radius: 13px;
+    background: var(--soft);
+  }
+  .memberPass dd {
+    margin: 0;
   }
   .memberPass .introClip .screenInfo h3 {
     font-size: 15px;
@@ -548,28 +417,6 @@
   }
 }
 @media (max-width: 400px) {
-  .departure {
-    gap: 8px;
-  }
-  .departure > div {
-    padding-left: 8px;
-  }
-  .departure time svg {
-    display: none;
-  }
-  .departHead {
-    font-size: 12px;
-  }
-  .memberPass .memberTeam {
-    padding-inline: 4px;
-    line-height: 1.4;
-  }
-  .memberPass > div > h3 {
-    font-size: 16px;
-  }
-  .memberTeam {
-    font-size: 10px;
-  }
   .stationYears button {
     padding: 7px 14px;
   }
@@ -582,8 +429,7 @@
   }
 }
 
-.stationRail time,
-.departure time {
+.stationRail time {
   letter-spacing: normal;
   margin: 0;
   line-height: 1.5;
@@ -776,28 +622,6 @@ body:has(.eventPoster[open]) {
     transition: none;
   }
 }
-
-.departure img,
-.pastTrips .departure img {
-  aspect-ratio: auto;
-  object-fit: cover;
-  background: transparent;
-  height: auto;
-  max-height: 230px;
-}
-.departure .eventArrow {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  color: var(--blue);
-  transition: translate 0.28s;
-}
-.departure:hover .eventArrow {
-  translate: 2px -2px;
-}
-.departure time {
-  padding-right: 14px;
-}
 .iamPass {
   isolation: isolate;
   position: relative;
@@ -901,186 +725,9 @@ body:has(.eventPoster[open]) {
   .iamStats small {
     font-size: 11px;
   }
-  .railLandscape {
-    height: 145px;
-  }
-  .departure .eventArrow {
-    width: 14px;
-    right: 9px;
-    top: 10px;
-  }
 }
 
 /* One continuous photograph with soft edges on wide displays. */
-.hero#home {
-  min-height: clamp(550px, 100svh, 1120px);
-  padding: 0;
-  background: #aec6df;
-  align-items: end;
-}
-.hero#home:before {
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    180deg,
-    #142c4d12,
-    transparent 22%,
-    transparent 46%,
-    #17355033 59%,
-    #132b47c9 100%
-  );
-  pointer-events: none;
-}
-.coverStage,
-.coverFrame {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
-}
-.coverFrame {
-  background-size: cover;
-  background-position: 50% 30%;
-}
-.coverFrame:before {
-  content: "";
-  position: absolute;
-  inset: -55px;
-  background: inherit;
-  filter: blur(36px);
-  opacity: 1;
-}
-.coverFrame img {
-  object-fit: cover;
-  object-position: center top;
-  max-width: min(115svh, 100%);
-  margin-inline: auto;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 24%,
-    #000 76%,
-    transparent
-  );
-  user-select: none;
-}
-.hero#home .platform {
-  pointer-events: none;
-  position: relative;
-  z-index: 2;
-  justify-content: center;
-  margin: 0 auto clamp(66px, 9svh, 105px);
-  width: 100%;
-}
-.hero#home .heroCopy {
-  padding: 0;
-  max-width: 100%;
-  color: white;
-  text-shadow: 0 2px 15px #18355270;
-}
-.hero#home .hand {
-  color: #fff;
-  font-size: clamp(30px, 4.8svh, 52px);
-  transform: rotate(-4deg) translateX(-12%);
-  margin-bottom: -0.1em;
-}
-.hero#home .hand svg {
-  display: none;
-}
-.hero#home .praewName {
-  font-size: clamp(76px, 12svh, 138px);
-  color: white;
-  -webkit-text-stroke: 0;
-  filter: none;
-  letter-spacing: -0.04em;
-  padding: 0 0.06em 0.05em 0;
-}
-.hero#home .praewName svg {
-  width: 14%;
-  right: -10%;
-  top: 6%;
-}
-.hero#home .coverSignature {
-  font: 600 clamp(16px, 2.4svh, 22px)/1.35 var(--body);
-  color: #fff;
-  margin: 2px auto 9px;
-  letter-spacing: 0.015em;
-}
-.coverLine {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font: 800 12px/1.3 var(--body);
-  letter-spacing: 0.17em;
-  color: #ffebef;
-}
-.coverLine span {
-  height: 1px;
-  width: 38px;
-  background: #ffdbe4;
-  position: relative;
-}
-.coverLine span:after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -2px;
-  width: 5px;
-  height: 5px;
-  background: #ffdbe4;
-  border-radius: 50%;
-}
-.coverLine span:last-child {
-  rotate: 180deg;
-}
-.coverControls {
-  position: absolute;
-  z-index: 3;
-  bottom: clamp(12px, 2.6svh, 38px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-}
-.coverDot {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-}
-.coverDot span {
-  background: #ffffff80;
-  width: 9px;
-  height: 9px;
-  border-radius: 22px;
-  transition:
-    width 0.42s var(--ease),
-    background 0.3s;
-  box-shadow: 0 1px 5px #162e4540;
-}
-.coverDot[aria-pressed="true"] span {
-  width: 32px;
-  background: white;
-}
-@media (max-aspect-ratio: 23/20) {
-  .coverFrame img {
-    mask-image: none;
-  }
-}
-@media (max-width: 700px) {
-  .coverFrame img {
-    object-position: 50% 0%;
-    mask-image: linear-gradient(transparent, #000 7%);
-    top: 24px !important;
-  }
-  .hero#home .praewName {
-    font-size: clamp(76px, 11svh, 102px);
-  }
-  .hero#home .hand {
-    font-size: 34px;
-  }
-}
 .stripButtons {
   display: flex;
   align-items: center;
@@ -1164,30 +811,6 @@ body:has(.eventPoster[open]) {
   margin: auto;
   min-width: 0;
 }
-.stripViewport {
-  overflow: hidden;
-  margin: -8px;
-  padding: 10px 8px 16px;
-}
-.tripTrack {
-  display: flex;
-  gap: 18px;
-  touch-action: pan-y pinch-zoom;
-}
-.tripTrack > div {
-  min-width: 0;
-  flex: 0 0 calc((100% - 36px) / 3);
-}
-.tripTrack > div:only-child {
-  flex-basis: 100%;
-}
-.tripTrack > div:only-child .departure {
-  max-width: 520px;
-  margin: auto;
-}
-.tripTrack:has(> div:nth-child(2):last-child) > div {
-  flex-basis: calc((100% - 18px) / 2);
-}
 .stripButtons {
   margin: 12px auto 0;
   background: var(--soft);
@@ -1202,50 +825,6 @@ body:has(.eventPoster[open]) {
 }
 .stripButtons button:disabled {
   opacity: 0.34;
-}
-@media (min-width: 761px) {
-  .tripTrack:has(> div:nth-child(3)) .departure {
-    grid-template-columns: 1fr;
-    align-content: start;
-    gap: 10px;
-    padding: 12px;
-    background: linear-gradient(155deg, var(--soft), var(--paper) 65%);
-  }
-  .tripTrack:has(> div:nth-child(3)) img {
-    max-height: none;
-    aspect-ratio: 1.38;
-    object-fit: cover;
-    border-radius: 18px;
-  }
-  .tripTrack:has(> div:nth-child(3)) .departure > div {
-    border: 0;
-    padding: 4px 7px;
-  }
-  .tripTrack:has(> div:nth-child(3)) .eventArrow {
-    top: 20px;
-    right: 20px;
-    width: 30px;
-    height: 30px;
-    padding: 6px;
-    background: #fffd;
-    color: #245277;
-    border-radius: 50%;
-  }
-  .band-schedule .departures {
-    max-width: 1100px;
-  }
-}
-@media (max-width: 760px) {
-  .tripTrack {
-    gap: 12px;
-  }
-  .tripTrack > div,
-  .tripTrack:has(> div:nth-child(2):last-child) > div {
-    flex-basis: 94%;
-  }
-  .tripTrack .departure {
-    gap: 10px;
-  }
 }
 .iamPass {
   gap: 3%;
@@ -1310,73 +889,10 @@ body:has(.eventPoster[open]) {
 .inner[data-page="schedule"] {
   --page-width: 1100px;
 }
-.departures {
-  max-width: 1100px;
-}
-.departHead {
-  margin: 12px 0 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-.departHead h1 {
-  font: 600 clamp(29px, 3vw, 42px)/1.15 var(--rounded);
-  color: var(--ink);
-}
 .categoryOptions {
   left: auto;
   right: 0;
   transform-origin: top right;
-}
-.departures h3 {
-  justify-content: flex-start;
-  margin-bottom: 12px;
-  font-size: 18px;
-}
-.departureRows {
-  gap: 14px;
-}
-.departureRows .departure,
-.tripTrack:not(:has(> div:nth-child(3))) .departure {
-  grid-template-columns: 34% minmax(0, 1fr);
-  padding: 10px;
-  gap: 14px;
-}
-.departureRows .departure img,
-.tripTrack:not(:has(> div:nth-child(3))) .departure img {
-  width: 100%;
-  aspect-ratio: 1.24;
-  object-fit: cover;
-  max-height: none;
-  object-position: 50% 40%;
-}
-.departureRows .departure > div,
-.tripTrack:not(:has(> div:nth-child(3))) .departure > div {
-  padding: 4px;
-  border: 0;
-}
-.departure .eventArrow {
-  background: none;
-  box-shadow: none;
-}
-.tripTrack:has(> div:nth-child(3)) .departure .eventArrow {
-  background: none;
-  position: static;
-  padding: 0;
-  width: 17px;
-  height: 17px;
-  color: var(--blue);
-  align-self: start;
-  margin-top: 4px;
-  display: none;
-}
-.departure h4 {
-  font-size: clamp(17px, 1.5vw, 21px);
-}
-.tripTrack:has(> div:nth-child(3)) .departure img {
-  object-position: 50% 40%;
-}
-.departure p {
-  font-size: 14px;
 }
 .stationCarriage .windowInfo {
   animation: none;
@@ -1416,48 +932,10 @@ body:has(.eventPoster[open]) {
   .windowCaption {
     min-height: 120px;
   }
-  .departures h3 {
-    font-size: 16px;
-  }
-  .departHead {
-    margin: 6px 0 18px;
-    padding-bottom: 12px;
-  }
   .categoryPicker > button {
     min-width: 0;
     gap: 8px;
     padding-inline: 12px;
     font-size: 13px;
-  }
-  .departure p {
-    font-size: 12px;
-  }
-  .departureRows .departure,
-  .tripTrack .departure {
-    gap: 10px;
-  }
-}
-@media (max-width: 760px) {
-  .tripTrack .departure img,
-  .tripTrack:not(:has(> div:nth-child(3))) .departure img,
-  .departureRows .departure img {
-    aspect-ratio: 1;
-    max-height: none;
-    object-fit: cover;
-  }
-  .tripTrack .departure,
-  .departureRows .departure,
-  .tripTrack:not(:has(> div:nth-child(3))) .departure {
-    grid-template-columns: 33% minmax(0, 1fr);
-    gap: 10px;
-    padding: 9px;
-  }
-  .tripTrack .departure > div,
-  .departureRows .departure > div {
-    padding: 3px 0;
-    border: 0;
-  }
-  .departure h4 {
-    font-size: 16px;
   }
 }
