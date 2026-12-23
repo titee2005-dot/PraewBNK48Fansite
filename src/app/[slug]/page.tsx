@@ -23,6 +23,7 @@ import {
   TrainFront,
 } from "lucide-react";
 import { Souvenir } from "@/components/Travel";
+import { Passport } from "@/components/passport/Passport";
 import { Profile } from "@/components/Profile";
 import { Social } from "@/components/Social";
 import { Birthday, Projects } from "@/components/Projects";
@@ -92,7 +93,7 @@ export default async function PageView({ params }: Props) {
     ),
     birthday: <Birthday />,
     schedule: <Schedule />,
-    passport: <Souvenir mode="passport" />,
+    passport: <Passport />,
     ticket: <Souvenir mode="ticket" />,
     guestbook: <Souvenir mode="guestbook" />,
     special: (

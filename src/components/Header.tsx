@@ -15,6 +15,7 @@ import {
   Zap,
   Moon,
   Sun,
+  BookHeart,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { nav, openPages, pages } from "@/content/site";
@@ -57,7 +58,9 @@ const shortcuts = {
 const quickLinks = { ...nav, follow: "Follow", fanprojects: "Fan Club" };
 const stops = Object.keys(nav);
 // Pages the bar and the shortcuts do not already reach.
-const extras = openPages.filter((slug) => !(slug in nav) && slug !== "special");
+const extras = openPages.filter(
+  (slug) => !(slug in nav) && slug !== "special" && slug !== "passport",
+);
 export function Header() {
   const path = usePathname(),
     reduce = useReducedMotion(),
@@ -186,6 +189,15 @@ export function Header() {
               <span>{label}</span>
             </SectionLink>
           ))}
+          <Link
+            className="navPassport"
+            lang="en"
+            href="/passport"
+            aria-current={current === "passport" ? "page" : undefined}
+          >
+            <BookHeart size={17} aria-hidden />
+            <span>Passport</span>
+          </Link>
         </nav>
         <div className="tools">
           <SectionLink
@@ -277,6 +289,16 @@ export function Header() {
                 </div>
               </>
             )}
+            <Link
+              className="menuPassport"
+              lang="en"
+              href="/passport"
+              aria-current={current === "passport" ? "page" : undefined}
+              onClick={closeMenu}
+            >
+              <BookHeart size={18} aria-hidden />
+              My Passport
+            </Link>
           </div>
         </dialog>
       </motion.header>

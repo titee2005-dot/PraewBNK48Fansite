@@ -1,0 +1,139 @@
+/* The way into the passport: the bar, the menu, a ticket's stub and the front page. */
+header nav .navPassport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding-inline: 13px 15px;
+  border-radius: 30px;
+  background: linear-gradient(120deg, #f7a8bb, #e8839b);
+  color: #4d1529;
+  box-shadow: 0 4px 12px #d6557a40;
+}
+/* It is a page of its own, not a stop on the line below the bar. */
+header nav .navPassport:before,
+header nav .navPassport:after {
+  content: none;
+}
+header nav .navPassport svg {
+  transition: rotate 0.35s var(--ease);
+}
+header nav .navPassport:hover svg {
+  rotate: -12deg;
+}
+header nav .navPassport[aria-current] {
+  background: #cf4d74;
+  color: #fff;
+}
+.directory .menuPassport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0 2px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #f7a8bb, #e8839b);
+  color: #4d1529;
+  font: 600 16px/1.2 var(--rounded);
+}
+.trip {
+  display: flex;
+  flex-direction: column;
+}
+.trip .departure {
+  flex: 1;
+  height: auto;
+}
+.checkIn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1.5px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--blue);
+  font:
+    650 15.5px var(--body),
+    var(--thai);
+}
+.checkIn:hover {
+  border-style: solid;
+  transform: none;
+}
+.checkIn[data-stamped] {
+  justify-content: flex-start;
+  padding-left: 8px;
+  border: 0;
+  background: #fffaf0;
+  color: #24476b;
+  box-shadow: 0 4px 14px #1d45691f;
+}
+.checkIn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 13.5px;
+  color: #2f6698;
+}
+.stampMark {
+  width: 132px;
+  aspect-ratio: 1;
+}
+.checkIn .stampMark {
+  width: 42px;
+}
+.passInvite {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 760px;
+  margin: 26px auto 0;
+  padding: 12px 22px;
+  border-radius: 24px;
+  background: linear-gradient(105deg, #fff3ee, #ffe3ea);
+  color: #6b2b42;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 8px 24px -8px #c9587a40;
+}
+.passInvite > svg {
+  flex: none;
+  color: #cf4d74;
+}
+.passInvite strong {
+  display: block;
+  font: 600 20px/1.3 var(--rounded);
+  color: #a8345a;
+}
+.inviteStamps {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+.inviteStamps .stampMark {
+  width: 62px;
+  margin-left: -12px;
+}
+@media (max-width: 1180px) {
+  header nav .navPassport {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .passInvite {
+    gap: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+  }
+  .inviteStamps .stampMark:not(:first-child) {
+    display: none;
+  }
+}

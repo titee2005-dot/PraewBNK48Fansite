@@ -26,7 +26,7 @@ jobs:
           npm start &
           timeout 60 sh -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 1; done'
           # The end of a failed test's output goes to the run's summary page.
-          for test in smoke admin; do
+          for test in smoke admin passport; do
             npm run test:$test 2>&1 | tee /tmp/$test.log || {
               echo "::error title=$test::$(tail -n 40 /tmp/$test.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
               exit 1

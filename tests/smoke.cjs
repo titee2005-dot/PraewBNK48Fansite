@@ -123,8 +123,13 @@ require("node:fs").mkdirSync("checks", { recursive: true });
         await btn("2025").click();
         const stops = p.locator(".stationRail button");
         assert.equal(await stops.count(), 2);
-        await stops.first().press("ArrowRight");
-        await stops.last().and(p.locator('[aria-current="step"]')).waitFor();
+        // The carousel starts a moment after the rail shows, and misses a key before that.
+        const last = stops.last().and(p.locator('[aria-current="step"]'));
+        for (let i = 0; i < 10 && !(await last.count()); i++) {
+          await stops.first().press("ArrowRight");
+          await p.waitForTimeout(500);
+        }
+        await last.waitFor();
         await btn("สถานีก่อนหน้า").click();
         await stops.first().and(p.locator('[aria-current="step"]')).waitFor();
         await btn("ทุกปี").click();

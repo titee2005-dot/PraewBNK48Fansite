@@ -1,0 +1,520 @@
+/* The book: a blue cover, then cream pages that stay cream at night, like the prints. */
+.inner[data-page="passport"] {
+  --page-width: 1080px;
+}
+.passport {
+  display: grid;
+  gap: 22px;
+}
+.passCover {
+  position: relative;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 12% 0%, #6ea6d6, transparent 55%),
+    linear-gradient(135deg, #2f6698, #1f4569);
+  color: #fff6e6;
+  box-shadow: 0 18px 44px -14px #17395c80;
+}
+.passEmblem {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  border-right: 2px dashed #ffffff40;
+  color: #ffe2ad;
+}
+.passEmblem svg {
+  width: 104px;
+  height: auto;
+}
+.passEmblem span {
+  font: 600 22px/1 var(--rounded);
+  letter-spacing: 0.08em;
+}
+.passHolder {
+  display: grid;
+  gap: 16px;
+  padding: 28px 34px 30px;
+}
+.passHolder small {
+  display: block;
+  font-size: 13.5px;
+  opacity: 0.86;
+}
+.passHolder input {
+  width: 100%;
+  padding: 2px 0 5px;
+  border: 0;
+  border-bottom: 1.5px solid #ffffff52;
+  background: none;
+  color: inherit;
+  font: 600 27px/1.4 var(--rounded);
+}
+.passHolder input::placeholder {
+  color: #ffffff8c;
+}
+.passCount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font: 600 24px/1.1 var(--rounded);
+}
+.passCount strong {
+  font-size: 52px;
+  color: #ffc3d0;
+}
+.passCount span {
+  margin-left: 6px;
+  font:
+    550 15px var(--body),
+    var(--thai);
+}
+.passTrack {
+  height: 8px;
+  border-radius: 8px;
+  background: #ffffff2e;
+}
+.passTrack i {
+  display: block;
+  min-width: 8px;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ffd9a0, #ff9fb8);
+  transition: width 0.6s var(--ease);
+}
+.passActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.passActions button {
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 30px;
+  background: #ffffff24;
+  font:
+    650 15.5px var(--body),
+    var(--thai);
+}
+.passActions button:first-child {
+  background: #ffc3d0;
+  color: #5b1c33;
+}
+.passActions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+.passNote {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #ffe3e3;
+  color: #7c2330;
+}
+.passHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 4px;
+  font-size: 16px;
+}
+.shapeTabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 30px;
+  background: var(--soft);
+}
+.shapeTabs button {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 30px;
+  color: var(--blue);
+  font:
+    650 14.5px var(--body),
+    var(--thai);
+}
+.shapeTabs button:hover {
+  transform: none;
+}
+.shapeTabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: var(--paper);
+}
+.passBook {
+  display: grid;
+  gap: 30px;
+  padding: 30px 32px 36px;
+  border-radius: 28px;
+  background:
+    repeating-radial-gradient(
+      circle at 50% -30%,
+      transparent 0 21px,
+      #2f669812 21px 22px
+    ),
+    #fffaf0;
+  color: #24476b;
+  box-shadow: 0 10px 30px -10px #1d456933;
+}
+[data-theme="night"] .passBook {
+  background-color: #ece7f0;
+}
+.passBook h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #2f669833;
+  color: inherit;
+  font: 600 20px/1.4 var(--rounded);
+}
+.passBook h2 small {
+  font-size: 14px;
+  color: #56728d;
+}
+.passBook ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 18px 12px;
+}
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  border-radius: 18px;
+  text-align: center;
+}
+.slot:hover {
+  transform: none;
+}
+.slotInk {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 146px;
+  margin-bottom: 4px;
+}
+.slotEmpty {
+  display: grid;
+  place-content: center;
+  width: 122px;
+  height: 122px;
+  border: 2px dashed #2f669866;
+  border-radius: 50%;
+  color: #4d6b88;
+  font-size: 12.5px;
+  line-height: 1.4;
+  transition:
+    background 0.25s,
+    scale 0.25s var(--ease);
+}
+.slotEmpty b {
+  font: 600 34px/1.1 var(--rounded);
+  opacity: 0.6;
+}
+.slot:hover .slotEmpty {
+  background: #2f669814;
+  scale: 1.04;
+}
+.slot .stampMark {
+  width: 142px;
+  animation: stampDown 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@keyframes stampDown {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(9deg);
+  }
+}
+.slotInk img {
+  width: 122px;
+  height: 138px;
+  padding: 5px 5px 14px;
+  object-fit: cover;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 5px 14px #1d456933;
+  rotate: -4deg;
+}
+.slotInk[data-photo="true"] .stampMark {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  width: 84px;
+  border-radius: 50%;
+  background: #fffaf0e6;
+}
+.slot strong {
+  font: 600 15.5px/1.4 var(--rounded);
+}
+.slot time {
+  letter-spacing: 0;
+  font-size: 13px;
+  color: #56728d;
+}
+.passNext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  border: 1.5px dashed var(--line);
+  border-radius: 22px;
+  background: var(--soft);
+  color: var(--blue);
+  font-weight: 650;
+}
+.passNext small {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  opacity: 0.85;
+}
+.passKeep {
+  padding: 4px 8px;
+  font-size: 14.5px;
+}
+.passKeep summary {
+  display: list-item;
+  padding: 10px 0;
+  color: var(--blue);
+  font-weight: 600;
+}
+.passKeep p {
+  max-width: 68ch;
+  margin-bottom: 12px;
+}
+.passKeep p[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.sheetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.inkButton,
+.lineButton,
+.plainButton {
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 30px;
+  font:
+    650 15.5px var(--body),
+    var(--thai);
+}
+.inkButton {
+  background: var(--blue);
+  color: var(--paper);
+}
+.lineButton {
+  border: 1.5px solid var(--line);
+  color: var(--blue);
+}
+.plainButton {
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+:is(.inkButton, .lineButton):disabled {
+  opacity: 0.5;
+}
+.passSheet {
+  inset: 0;
+  width: min(94vw, 430px);
+  height: fit-content;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden auto;
+}
+.passSheet[open] {
+  animation: sheetUp 0.32s var(--ease);
+}
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+.passSheet > div {
+  display: grid;
+  gap: 12px;
+  padding: 22px 22px 24px;
+}
+.passSheet button {
+  margin-left: 0;
+}
+.passSheet h2 {
+  padding-right: 50px;
+  font: 600 22px/1.35 var(--rounded);
+  color: var(--blue);
+}
+.passSheet .sheetClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--blue);
+}
+.sheetInfo {
+  margin-top: -8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.photoDrop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fffaf0;
+  cursor: pointer;
+}
+.photoDrop img {
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+}
+.photoDrop span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: #24476b;
+  color: #fff6e6;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.photoDrop[data-photo="true"] span {
+  position: absolute;
+  bottom: 0;
+}
+/* Out of sight but still reached by the keyboard. */
+.photoDrop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.photoDrop:focus-within {
+  outline: 3px solid #c45057;
+}
+.noteField {
+  font-size: 14px;
+  font-weight: 650;
+}
+.noteField textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 14px;
+  resize: none;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    500 16px/1.5 var(--body),
+    var(--thai);
+}
+.shareCard {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+}
+.sharePreview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(54dvh, 480px);
+}
+.sharePreview img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px #14324f40;
+}
+.shareButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .passport {
+    gap: 16px;
+  }
+  .passCover {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 24px;
+  }
+  .passEmblem {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+    padding: 13px 20px;
+    border: 0;
+    border-bottom: 2px dashed #ffffff40;
+  }
+  .passEmblem svg {
+    width: 44px;
+  }
+  .passEmblem span {
+    font-size: 19px;
+  }
+  .passHolder {
+    gap: 13px;
+    padding: 18px 20px 22px;
+  }
+  .passHolder input {
+    font-size: 23px;
+  }
+  .passActions button {
+    flex: 1;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .passBook {
+    gap: 24px;
+    padding: 20px 12px 26px;
+    border-radius: 24px;
+  }
+  .passBook h2 {
+    margin-inline: 6px;
+  }
+  .passBook ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 4px;
+  }
+  .slotInk {
+    width: 138px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot .stampMark,
+  .passSheet[open] {
+    animation: none;
+  }
+}

@@ -20,6 +20,7 @@ import {
 import type { Station } from "@/content/events";
 import { useStationScroll } from "./useStationScroll";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { CheckIn, PassportInvite } from "./passport/CheckIn";
 import "./departures.css";
 
 // The whole poster shows inside a 4:5 frame. A soft copy of it fills the space beside other shapes.
@@ -118,6 +119,7 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
               {rows.map((e, index) => {
                 return (
                   <motion.div
+                    className="trip"
                     key={e.id}
                     initial={reduced ? false : { opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -151,6 +153,7 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
                         </span>
                       </div>
                     </a>
+                    <CheckIn event={e} />
                   </motion.div>
                 );
               })}
@@ -158,6 +161,7 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
           </section>
         );
       })}
+      {compact && <PassportInvite />}
     </div>
   );
 }

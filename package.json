@@ -12,7 +12,8 @@
     "test": "npm run test:unit && npm run test:smoke",
     "test:unit": "node --test tests/praewFeed.test.mts tests/content.test.mts",
     "test:smoke": "node tests/smoke.cjs",
-    "test:admin": "node tests/admin.cjs"
+    "test:admin": "node tests/admin.cjs",
+    "test:passport": "node tests/passport.cjs"
   },
   "keywords": [],
   "author": "",

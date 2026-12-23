@@ -71,13 +71,9 @@
   header nav a[aria-current]:after {
     scale: 1.35;
   }
-  /* The bar already lists these sections. */
-  .directoryStops {
-    display: none;
-  }
   .directory {
     background-color: color-mix(in srgb, var(--paper) 90%, transparent);
-    width: 320px;
+    width: 370px;
   }
 }
 header,

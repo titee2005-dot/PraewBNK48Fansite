@@ -10,7 +10,7 @@ export const pages = {
   special: ["Travel Desk", "ของที่ระลึกและบันทึกการเดินทาง"],
   birthday: ["Happy Birthday, Praew.", "ฉลองวันเกิดแพรว"],
   guestbook: ["Postcards to Praew", "เขียนโปสการ์ดถึงแพรว"],
-  passport: ["My Passport", "สะสมตราประทับในสมุดเดินทาง"],
+  passport: ["My Passport", "สมุดตราประทับและ Recap ของแฟนคลับ"],
   ticket: ["Journey Ticket", "ออกแบบตั๋วเดินทางของคุณ"],
   privacy: ["Privacy & Credits", "ความเป็นส่วนตัวและเครดิต"],
 };
@@ -21,7 +21,6 @@ export const paused: Page[] = [
   "special",
   "birthday",
   "guestbook",
-  "passport",
   "ticket",
   "privacy",
 ];

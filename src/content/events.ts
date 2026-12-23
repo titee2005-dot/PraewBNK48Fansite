@@ -19,6 +19,8 @@ export const overrides: Record<string, Partial<Station>> = {
     endDate: "2027-01-10",
   },
 };
+// Nobody can be at these in person: a tour of the press and the weeks of voting.
+export const cannotVisit = new Set<Station["id"]>([16, 18]);
 export const events: Station[] = [
   {
     id: 25,

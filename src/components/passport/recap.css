@@ -1,0 +1,421 @@
+/* A year told in full-height pages, like a story. */
+.recap {
+  inset: 0;
+  display: none;
+  place-items: center;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+}
+.recap[open] {
+  display: grid;
+}
+.recap::backdrop {
+  background: #0d1b30d9;
+  backdrop-filter: blur(14px);
+}
+.recapFrame {
+  position: relative;
+  width: min(100vw, 54dvh);
+  height: min(100dvh, 940px);
+  min-width: min(100vw, 430px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(165deg, #cfe8f8, #fdf3ea 52%, #ffdfe3);
+  color: #24476b;
+  isolation: isolate;
+}
+.recapFrame[data-slide="ends"],
+.recapFrame[data-slide="snaps"] {
+  background: linear-gradient(165deg, #ffe3ea, #fff6ea 55%, #d5ebf8);
+}
+.recapFrame[data-slide="kind"] {
+  background: linear-gradient(165deg, #2f6698, #1f4569);
+  color: #fff6e6;
+}
+.recapFrame[data-slide="route"] {
+  background: linear-gradient(165deg, #243463, #4c4287 60%, #c57f9f);
+  color: #fff6e6;
+}
+.recapBack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.recapBack img {
+  object-fit: cover;
+  object-position: 50% 20%;
+  animation: recapDrift 9s ease-out both;
+}
+.recapFrame[data-photo="true"] {
+  color: #fff;
+}
+.recapFrame[data-photo="true"] .recapBack::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    #10244066,
+    transparent 24%,
+    transparent 42%,
+    #10244099 66%,
+    #102440eb
+  );
+}
+@keyframes recapDrift {
+  from {
+    scale: 1.09;
+  }
+}
+.recapBody {
+  position: absolute;
+  inset: 74px 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 26px 84px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.6;
+  /* The page can be turned by tapping either half behind the text. */
+  pointer-events: none;
+}
+.recapBody :is(button, ol) {
+  pointer-events: auto;
+}
+.recapFrame[data-photo="true"] .recapBody {
+  justify-content: flex-end;
+  text-shadow: 0 2px 14px #0d1b3080;
+}
+.recapBody > * {
+  animation: recapIn 0.5s var(--ease) backwards;
+}
+.recapBody > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.recapBody > :nth-child(n + 3) {
+  animation-delay: 0.2s;
+}
+@keyframes recapIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+.recapBody :is(h2, time) {
+  color: inherit;
+  letter-spacing: 0;
+}
+.recapBody h2 {
+  font: 600 clamp(27px, 3.9dvh, 36px)/1.35 var(--rounded);
+}
+.recapBody small {
+  font-size: 13.5px;
+  opacity: 0.88;
+}
+.recapBody .recapNumber {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: #cf4d74;
+  font-size: clamp(100px, 17dvh, 160px);
+  line-height: 0.95;
+}
+.recapNumber span {
+  font-size: 30px;
+}
+.recapStamps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 340px;
+  margin-bottom: 10px;
+}
+.recapStamps .stampMark {
+  width: clamp(66px, 11dvh, 104px);
+  margin: -3px;
+}
+.recapEnds {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+.recapEnds figure,
+.recapSnaps figure {
+  flex: 0 1 200px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 8px 12px;
+  border-radius: 8px;
+  background: #fffdf8;
+  box-shadow: 0 12px 28px #1d456930;
+  rotate: -2deg;
+}
+.recapEnds figure:nth-child(2) {
+  translate: 0 26px;
+  rotate: 2deg;
+}
+.recapEnds img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 4px;
+}
+.recapEnds figcaption {
+  display: grid;
+  gap: 1px;
+  padding-top: 7px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.recapEnds small {
+  font-weight: 700;
+  color: #b83e64;
+  opacity: 1;
+}
+.recapEnds strong {
+  font: 600 16px/1.35 var(--rounded);
+}
+.recapBody b {
+  font-weight: 700;
+}
+.recapBars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  width: 100%;
+  height: min(30dvh, 230px);
+  margin-top: 20px;
+}
+.recapBars span {
+  display: grid;
+  grid-template-rows: 22px minmax(0, 1fr) 22px;
+  align-items: end;
+  min-width: 0;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.recapBars i {
+  min-height: 4px;
+  border-radius: 6px;
+  background: #ffffff52;
+}
+.recapBars [data-top="true"] i {
+  background: #ff9fb8;
+}
+.recapBars b {
+  font-size: 14px;
+}
+.recapRoute {
+  position: relative;
+  max-height: 64dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 4px 6px;
+  text-align: left;
+}
+.recapRoute li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 32px;
+  padding-block: 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0.62;
+}
+.recapRoute time {
+  text-align: right;
+  white-space: nowrap;
+}
+/* The rail, then each stop on it. */
+.recapRoute li::before,
+.recapRoute li::after {
+  position: absolute;
+  content: "";
+}
+.recapRoute li::before {
+  top: 0;
+  bottom: 0;
+  left: 81px;
+  width: 2px;
+  background: #ffffff66;
+}
+.recapRoute li::after {
+  top: 8px;
+  left: 78px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a99fce;
+}
+.recapRoute li[data-went="true"] {
+  font-size: 15.5px;
+  font-weight: 650;
+  opacity: 1;
+}
+.recapRoute li[data-went="true"]::after {
+  top: 6px;
+  left: 74px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff6e6;
+  background: #ff86a6;
+}
+.recapSnaps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.recapSnaps figure {
+  flex: 0 0 calc(50% - 8px);
+  padding-bottom: 6px;
+}
+.recapSnaps[data-count="1"] figure {
+  flex-basis: 82%;
+}
+.recapSnaps:is([data-count="4"], [data-count="5"]) figure {
+  flex-basis: calc(42% - 8px);
+}
+.recapSnaps figure:nth-child(even) {
+  rotate: 2.5deg;
+}
+.recapSnaps img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.recapSnaps figcaption {
+  font-size: 13px;
+}
+.recapSongs {
+  display: grid;
+  gap: 2px;
+  font: 600 18px/1.5 var(--rounded);
+}
+.recapBody .shareCard {
+  width: 100%;
+  pointer-events: auto;
+}
+.recapBody .sharePreview {
+  height: min(48dvh, 440px);
+}
+.recapFrame[data-slide="end"] .recapBody {
+  gap: 10px;
+  inset-block-start: 60px;
+  padding-bottom: 66px;
+}
+.recapFrame[data-slide="end"] h2 {
+  font-size: 22px;
+}
+.recapFrame .photoCredit {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  justify-content: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+.recapFrame .photoCredit a {
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font: inherit;
+  pointer-events: auto;
+}
+.recapTop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 0 20px;
+}
+.recapBarsTop {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.recapBarsTop i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity 0.3s;
+}
+.recapBarsTop i[data-done="true"] {
+  opacity: 0.95;
+}
+.recapTop button {
+  margin: 0;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+}
+.recapStep {
+  position: absolute;
+  inset: 60px auto 0 0;
+  z-index: 1;
+  width: 50%;
+  /* A button does not stretch between its insets by itself. */
+  height: calc(100% - 60px);
+  border-radius: 0;
+  background: none;
+  margin: 0;
+  padding: 0 14px 20px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.recapStep[data-side="next"] {
+  inset-inline: auto 0;
+  justify-content: flex-end;
+}
+.recapStep:hover {
+  transform: none;
+}
+.recapStep:focus-visible {
+  outline-offset: -6px;
+}
+.recapStep svg {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.recapStep:disabled {
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  .recapFrame {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recapBody > *,
+  .recapBack img {
+    animation: none;
+  }
+}
