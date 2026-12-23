@@ -73,9 +73,9 @@ export type Photo = {
 };
 // Order of the gallery's filter buttons. The admin page can add others.
 export const photoCategories = [
+  "จากช่างภาพ",
   "วันเกิด",
   "ภาพโปรโมต",
-  "จากช่างภาพ",
   "บนเวที",
   "แพรวโพสต์เอง",
   "กิจกรรม",

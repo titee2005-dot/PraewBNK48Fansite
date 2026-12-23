@@ -54,6 +54,17 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
       other,
     ]),
   ].filter((c) => counts.has(c));
+  function choose(name: string, tab: HTMLElement) {
+    setCategory(name);
+    // On a phone the tabs scroll sideways. Bring the chosen one to the middle.
+    const box = tab.parentElement!;
+    box.scrollTo({
+      left: tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2,
+    });
+    // The tabs follow down the page. A new kind starts from its first photo.
+    const wall = root.current;
+    if (wall && wall.getBoundingClientRect().top < 0) wall.scrollIntoView();
+  }
   useEffect(() => {
     let dispose = () => {},
       gone = false;
@@ -102,7 +113,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
             <button
               key={name}
               aria-pressed={category === name}
-              onClick={() => setCategory(name)}
+              onClick={(e) => choose(name, e.currentTarget)}
             >
               {name || "ทั้งหมด"}
               <small>{name ? counts.get(name) : all.length}</small>
@@ -111,7 +122,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       <div ref={root} className={compact ? "polaroids" : "photoWall"}>
-        {photos.map((photo) => (
+        {photos.map((photo, i) => (
           <figure
             key={photo.src}
             className={photo.height > photo.width ? "upright" : undefined}
@@ -129,7 +140,8 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
                 sizes={
                   compact
                     ? "(max-width: 700px) 45vw, 400px"
-                    : "(max-width: 700px) 46vw, 400px"
+                    : // On a phone every 11th print is as wide as the wall. See gallery.css.
+                      `(max-width: 700px) ${i % 11 ? 46 : 90}vw, 400px`
                 }
                 alt={photo.alt || photo.name}
               />
