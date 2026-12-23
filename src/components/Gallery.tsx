@@ -61,9 +61,6 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
     box.scrollTo({
       left: tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2,
     });
-    // The tabs follow down the page. A new kind starts from its first photo.
-    const wall = root.current;
-    if (wall && wall.getBoundingClientRect().top < 0) wall.scrollIntoView();
   }
   useEffect(() => {
     let dispose = () => {},

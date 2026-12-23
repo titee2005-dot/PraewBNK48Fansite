@@ -5,52 +5,80 @@
   gap: 22px;
   margin: 8px auto 0;
 }
-/* The tabs stay in reach under the header while the photos go by. */
+/* The kinds are stations on one line, and the chosen one is lit. */
 .photoTabs {
-  position: sticky;
-  top: 84px;
-  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin: 0 0 26px;
+  margin: 0 0 24px;
 }
 .photoTabs button {
+  position: relative;
   display: inline-flex;
   flex: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 8px 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: var(--paper);
-  color: var(--blue);
-  box-shadow: 0 4px 12px #1d45691a;
+  align-items: baseline;
+  gap: 5px;
+  padding: 11px 18px 27px;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--blue) 78%, transparent);
+  transform: none;
   font:
-    700 15px var(--body),
+    650 16px/1.4 var(--body),
     var(--thai);
-  transition:
-    background 0.25s,
-    color 0.25s;
+  transition: color 0.25s;
 }
 .photoTabs small {
-  min-width: 28px;
-  padding: 3px 8px;
-  border-radius: 20px;
-  background: color-mix(in srgb, currentColor 11%, transparent);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+/* The line, then the station on it. */
+.photoTabs button::before,
+.photoTabs button::after {
+  position: absolute;
+  content: "";
+}
+.photoTabs button::before {
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+}
+.photoTabs button:first-child::before {
+  left: 50%;
+}
+.photoTabs button:last-child::before {
+  right: 50%;
+}
+.photoTabs button::after {
+  bottom: 7px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  transition:
+    width 0.3s var(--ease),
+    left 0.3s var(--ease),
+    background 0.25s,
+    border-color 0.25s;
+}
+.photoTabs button:hover {
+  color: var(--blue);
+}
+.photoTabs button:hover::after {
+  border-color: var(--blue);
 }
 .photoTabs button[aria-pressed="true"] {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: var(--paper);
+  color: var(--blue);
+  font-weight: 800;
 }
-.photoTabs button[aria-pressed="true"] small {
-  background: color-mix(in srgb, currentColor 22%, transparent);
+.photoTabs button[aria-pressed="true"]::after {
+  left: calc(50% - 15px);
+  width: 30px;
+  border-color: var(--blue);
+  background: var(--blue);
 }
 .photoWall figure {
   animation: printIn 0.45s var(--ease) both;
@@ -67,7 +95,6 @@
   }
 }
 .photoWall {
-  scroll-margin-top: 150px;
   columns: 6 270px;
   column-gap: 18px;
 }
@@ -184,21 +211,14 @@ figcaption strong {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (max-width: 700px) {
-  .polaroids {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 10px;
-  }
-  .polaroids figure {
-    padding: 6px 6px 0;
-  }
+@media (max-width: 900px) {
   /* One row that scrolls sideways. The next kind peeks in at the edge. */
   .photoTabs {
-    top: 72px;
-    flex-wrap: nowrap;
+    /* The page's side margin. */
+    --edge: 3vw;
     justify-content: flex-start;
-    margin: 0 -5vw 8px;
-    padding: 6px 5vw 14px;
+    margin: 0 calc(-1 * var(--edge)) 8px;
+    padding: 0 calc(var(--edge) - 14px);
     scroll-behavior: smooth;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -207,10 +227,24 @@ figcaption strong {
   .photoTabs::-webkit-scrollbar {
     display: none;
   }
+  .photoTabs button {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .photoTabs {
+    --edge: 5vw;
+  }
+  .polaroids {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+  .polaroids figure {
+    padding: 6px 6px 0;
+  }
   /* Two to a row at uneven heights, and every 11th print is as wide as the wall. The heights add
      up to the same on both sides, so there are no holes. A grid row here is a step of height. */
   .photoWall {
-    scroll-margin-top: 136px;
     columns: auto;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
