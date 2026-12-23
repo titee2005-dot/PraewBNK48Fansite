@@ -282,26 +282,6 @@
   font-weight: 550;
   opacity: 0.85;
 }
-.passKeep {
-  padding: 4px 8px;
-  font-size: 14.5px;
-}
-.passKeep summary {
-  display: list-item;
-  padding: 10px 0;
-  color: var(--blue);
-  font-weight: 600;
-}
-.passKeep p {
-  max-width: 68ch;
-  margin-bottom: 12px;
-}
-.passKeep p[role="status"] {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-}
 .sheetRow {
   display: flex;
   flex-wrap: wrap;

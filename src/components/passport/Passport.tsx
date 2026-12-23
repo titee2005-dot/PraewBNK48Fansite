@@ -1,28 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Camera,
-  Check,
-  Download,
-  Play,
-  Share2,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowRight, Camera, Play, Share2, Trash2 } from "lucide-react";
 import type { Station } from "@/content/events";
 import { Rail } from "../TrainArt";
 import { dateText } from "../useSchedule";
 import { bookCard, tripCard } from "./draw";
 import { StampMark } from "./StampMark";
-import { save, ShareCard, Sheet } from "./ShareSheet";
+import { ShareCard, Sheet } from "./ShareSheet";
 import { Recap } from "./Recap";
 import {
   addStamp,
-  backup,
   removeStamp,
-  restore,
   setName,
   setNote,
   setPhoto,
@@ -185,7 +174,6 @@ export function Passport() {
           <ArrowRight size={18} aria-hidden />
         </Link>
       )}
-      <Keep />
       {open && book.stamps[String(open.id)] && (
         <TripSheet event={open} close={() => setOpen(null)} />
       )}
@@ -300,53 +288,5 @@ function TripSheet({ event, close }: { event: Station; close: () => void }) {
         </>
       )}
     </Sheet>
-  );
-}
-function Keep() {
-  const input = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState("");
-  return (
-    <details className="passKeep">
-      <summary>ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น · สำรองหรือย้ายเครื่อง</summary>
-      <p>
-        ชื่อ รูป และโน้ตไม่ถูกส่งออกไปไหน แต่จะหายถ้าล้างข้อมูลเบราว์เซอร์ บันทึกไฟล์สำรองไว้
-        แล้วเปิดไฟล์นั้นในเครื่องใหม่ได้
-      </p>
-      <div className="sheetRow">
-        <button
-          className="lineButton"
-          onClick={async () => {
-            save(await backup(), "praew-passport.json");
-            setMessage("บันทึกไฟล์สำรองแล้ว");
-          }}
-        >
-          <Download size={17} aria-hidden /> บันทึกไฟล์สำรอง
-        </button>
-        <button className="lineButton" onClick={() => input.current?.click()}>
-          <Upload size={17} aria-hidden /> เปิดไฟล์สำรอง
-        </button>
-      </div>
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept="application/json,.json"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          try {
-            setMessage("นำเข้าแล้ว " + (await restore(file)) + " งาน");
-          } catch {
-            setMessage("เปิดไฟล์นี้ไม่ได้ ต้องเป็นไฟล์สำรองจากหน้านี้");
-          }
-        }}
-      />
-      {message && (
-        <p role="status">
-          <Check size={16} aria-hidden /> {message}
-        </p>
-      )}
-    </details>
   );
 }

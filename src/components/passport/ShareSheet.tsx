@@ -7,7 +7,7 @@ const shapes = [
   ["story", "สตอรี่ 9:16", 1920],
   ["post", "โพสต์ 4:5", 1350],
 ] as const;
-export function save(blob: Blob, file: string) {
+function save(blob: Blob, file: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = file;

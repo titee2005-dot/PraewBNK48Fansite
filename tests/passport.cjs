@@ -1,7 +1,7 @@
 const { chromium } = require("playwright"),
   sharp = require("sharp"),
   assert = require("node:assert/strict");
-// The stamp book: check in, keep, share, back up and the year's recap.
+// The stamp book: check in, keep, share and the year's recap.
 (async () => {
   const b = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "msedge",
@@ -80,9 +80,7 @@ const { chromium } = require("playwright"),
     }
     await p.locator(".sheetClose").click();
 
-    // The backup opens on another device.
-    await p.locator(".passKeep summary").click();
-    const file = await saved(p, "บันทึกไฟล์สำรอง");
+    // Someone else starts with an empty book.
     const other = await open(375, "/passport");
     await other.locator(".slot").first().waitFor();
     await noOverflow(other);
@@ -94,16 +92,8 @@ const { chromium } = require("playwright"),
       await next.locator("svg").click();
     assert.equal(await other.locator(".recap .shareCard").count(), 0);
     await button(other, "กลับไปเก็บตรา").click();
-    await other.locator(".passKeep summary").click();
-    await other.locator(".passKeep input").setInputFiles(file);
-    await other.locator(".slotInk img").waitFor();
+    for (const n of [0, 1]) await other.locator(".slot").nth(n).click();
     assert.equal(await count(other), "2");
-    await other.locator(".passKeep input").setInputFiles({
-      name: "wrong.json",
-      mimeType: "application/json",
-      buffer: Buffer.from("[]"),
-    });
-    await other.getByText("เปิดไฟล์นี้ไม่ได้").waitFor();
 
     // The recap ends on a card, and Escape leaves it.
     await button(other, /ดู Recap/).click();

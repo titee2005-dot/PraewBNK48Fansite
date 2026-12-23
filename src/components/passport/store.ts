@@ -177,38 +177,6 @@ export async function shrink(file: Blob) {
   );
 }
 
-const asText = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1]);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-export async function backup() {
-  const photos: Record<string, string> = {};
-  for (const [id, { blob }] of state.photos) photos[id] = await asText(blob);
-  return new Blob([JSON.stringify({ ...state.book, photos })], {
-    type: "application/json",
-  });
-}
-// Adds what the file has to what is here. Nothing already in the book is lost.
-export async function restore(file: Blob) {
-  const data = JSON.parse(await file.text());
-  const book = clean(data);
-  if (!data?.stamps) throw Error("not a passport");
-  write({
-    name: state.book.name || book.name,
-    stamps: { ...book.stamps, ...state.book.stamps },
-  });
-  for (const [id, text] of Object.entries(data.photos ?? {})) {
-    if (!state.book.stamps[id] || state.photos.has(id)) continue;
-    const bytes = Uint8Array.from(atob(String(text)), (c) => c.charCodeAt(0));
-    // Redrawing the photo also proves that it is one.
-    await setPhoto(id, await shrink(new Blob([bytes])));
-  }
-  return Object.keys(book.stamps).length;
-}
-
 export const canVisit = (event: Station, today: string) =>
   !!today && event.date <= today && !cannotVisit.has(event.id);
 // Everything a fan could have been at up to today, oldest first.
