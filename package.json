@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint src",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write src tests",
     "test": "npm run test:unit && npm run test:smoke",
     "test:unit": "node --test tests/praewFeed.test.mts tests/content.test.mts",

@@ -49,12 +49,6 @@
   background: var(--blue);
   color: var(--paper);
 }
-[data-theme="night"] .band-discography {
-  --tone: #142b45;
-}
-[data-theme="night"] .band-fanprojects {
-  --tone: #11263c;
-}
 
 /* The bar doubles as a line map: stops fill in as the page moves past them. */
 @media (min-width: 941px) {
@@ -91,7 +85,7 @@ header.top {
   background-color: color-mix(in srgb, var(--paper) 74%, transparent);
 }
 [data-theme="night"] header {
-  background-color: #0c2039c4;
+  background-color: #161c3fc4;
 }
 .directoryTop {
   padding: 12px 10px 6px;
@@ -150,7 +144,7 @@ header.top {
   overflow: hidden;
 }
 @media (max-width: 700px) {
-  /* Three stations fit the card. Swiping the card moves the map along. */
+  /* Three stations fit the card. The rest are a swipe of the map away. */
   .mapScroll {
     overflow-x: auto;
     scrollbar-width: none;
@@ -308,6 +302,12 @@ footer p {
     transform: translateY(-3px);
     box-shadow: 0 14px 30px #4a9bd833;
   }
+  /* Smaller on a phone, so the edge of the sideways strip does not cut it. */
+  @media (max-width: 700px) {
+    .chapterBand .videoGrid .videoTicket:hover {
+      box-shadow: 0 8px 18px -8px #4a9bd880;
+    }
+  }
   .thumb:is(:hover, :focus-visible) .playDisc:after {
     content: "";
     position: absolute;
@@ -316,24 +316,12 @@ footer p {
     border: 2px solid #ffdce5;
     animation: ripple 1.5s ease-out infinite;
   }
-  @supports (animation-timeline: view()) {
-    .stopTitle h2 {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
 }
 @keyframes ripple {
   to {
     transform: scale(1.35, 1.7);
     opacity: 0;
   }
-}
-[data-theme="night"] .iamPass {
-  border-color: var(--line);
-  background: linear-gradient(125deg, #2b3352, var(--soft) 60%);
-  box-shadow: 0 6px 22px #04122a40;
 }
 /* A station takes the focus when a link jumps to it. It is not a control, so no ring. */
 .chapter[tabindex="-1"]:focus-visible {

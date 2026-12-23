@@ -1,0 +1,70 @@
+/* Each station rolls in as the page reaches it. See Arrivals.tsx. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-arrive="wait"]:not(.stopTitle, .express),
+  .stopTitle[data-arrive="wait"] > *,
+  .express[data-arrive="wait"] {
+    opacity: 0;
+  }
+  [data-arrive="in"]:not(.stopTitle) {
+    animation: pullIn 0.7s var(--ease) var(--wait, 0ms) backwards;
+  }
+  /* The rails are laid from the sign outwards, then the name comes up. */
+  .stopTitle[data-arrive="in"] p:before,
+  .stopTitle[data-arrive="in"] p:after {
+    transform-origin: right;
+    animation: layRail 0.8s var(--ease) 0.12s backwards;
+  }
+  .stopTitle[data-arrive="in"] p:after {
+    transform-origin: left;
+  }
+  .stopTitle[data-arrive="in"] p span {
+    animation: signUp 0.55s var(--ease) backwards;
+  }
+  .stopTitle[data-arrive="in"] h2 {
+    animation: pullIn 0.65s var(--ease) 0.14s backwards;
+  }
+  .memberPass > figure[data-arrive="in"],
+  .studentCard[data-arrive="in"] {
+    --from: -26px 0;
+  }
+  .seriesShelf[data-arrive="in"] {
+    --from: 26px 0;
+  }
+  /* Prints land on the table. */
+  .polaroids figure[data-arrive="in"] {
+    animation-name: dropPrint;
+  }
+  .express[data-arrive="in"] .trainPosition {
+    animation: trainIn 1.5s var(--ease) 0.2s backwards;
+  }
+}
+@keyframes pullIn {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 26px);
+  }
+}
+@keyframes layRail {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes signUp {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+@keyframes dropPrint {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    rotate: 5deg;
+    scale: 1.07;
+  }
+}
+@keyframes trainIn {
+  from {
+    translate: -45vw 0;
+  }
+}

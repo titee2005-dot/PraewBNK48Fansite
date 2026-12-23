@@ -342,7 +342,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--tone, var(--paper));
+  background: var(--tone, var(--page));
   box-shadow: inset -1px 0 var(--line);
 }
 .videoGrid .screenInfo:after {

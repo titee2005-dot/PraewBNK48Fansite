@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
+// The mouse wheel steps through the stations. A finger always scrolls the page.
 export function useStationScroll(
   root: RefObject<HTMLDivElement | null>,
   active: number,
   count: number,
   select: (i: number) => void,
-  swipe = false,
 ) {
   const canStep = useEffectEvent(
     (direction: number) =>
@@ -58,51 +58,7 @@ export function useStationScroll(
         sum = 0;
       }
     }
-    let start: Touch | undefined;
-    function begin(event: TouchEvent) {
-      start =
-        event.touches.length === 1 &&
-        !(event.target as Element).closest("dialog")
-          ? event.touches[0]
-          : undefined;
-    }
-    function swipeDelta(finger: Touch) {
-      if (!start) return 0;
-      const dx = start.clientX - finger.clientX;
-      const dy = start.clientY - finger.clientY;
-      return Math.abs(dx) > Math.abs(dy) ? dx : dy;
-    }
-    function drag(event: TouchEvent) {
-      if (event.touches.length !== 1) {
-        start = undefined;
-        return;
-      }
-      if (!start || !event.cancelable) return;
-      const sign = Math.sign(swipeDelta(event.touches[0]));
-      if (!sign) return;
-      if (!canStep(sign)) {
-        start = undefined;
-        return;
-      }
-      event.preventDefault();
-    }
-    // Keep the touched thumbnail mounted until the finger lifts.
-    function end(event: TouchEvent) {
-      const delta = swipeDelta(event.changedTouches[0]);
-      start = undefined;
-      if (Math.abs(delta) >= 36 && canStep(Math.sign(delta)))
-        step(Math.sign(delta));
-    }
     window.addEventListener("wheel", wheel, { passive: false, capture: true });
-    if (!swipe) return () => window.removeEventListener("wheel", wheel, true);
-    card.addEventListener("touchstart", begin, { passive: true });
-    card.addEventListener("touchmove", drag, { passive: false });
-    card.addEventListener("touchend", end, { passive: true });
-    return () => {
-      window.removeEventListener("wheel", wheel, true);
-      card.removeEventListener("touchstart", begin);
-      card.removeEventListener("touchmove", drag);
-      card.removeEventListener("touchend", end);
-    };
-  }, [count, root, swipe]);
+    return () => window.removeEventListener("wheel", wheel, true);
+  }, [root]);
 }

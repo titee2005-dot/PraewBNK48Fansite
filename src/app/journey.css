@@ -16,12 +16,9 @@
 [data-theme="night"] {
   --lens-light: #e1f7ff99;
   --lens-line: #ddf7ff52;
-  --lens-edge: #051d388c;
-  --lens-tint: #143256a6;
   --lens-text: #effaff;
   --lens-depth:
     0 8px 20px #001b3542, inset 0 1px 3px #e8faff85, inset 0 -3px 6px #0f213b7a;
-  --bar-tint: #102741db;
   --sky-glow:
     radial-gradient(ellipse at 65% 0%, #6086cd70, transparent 56%),
     linear-gradient(#06193471, transparent 70%);
@@ -67,7 +64,7 @@ header.top {
   background-color: color-mix(in srgb, var(--paper) 28%, transparent);
 }
 [data-theme="night"] header {
-  background-color: #0c2039a8;
+  background-color: #161c3fa8;
 }
 header:before {
   content: "";

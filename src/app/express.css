@@ -26,12 +26,6 @@
     transform: translateX(42px);
   }
 }
-[data-theme="night"] .mapSky {
-  background: linear-gradient(#20406a, #d8a4be);
-}
-[data-theme="night"] .railCoast {
-  filter: brightness(0.68) hue-rotate(19deg);
-}
 .trainPosition {
   position: absolute;
   bottom: 9%;

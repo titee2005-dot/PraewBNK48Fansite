@@ -204,7 +204,7 @@ header:has(.directory[open]) + .directoryShade {
     border-radius: 28px;
   }
   [data-theme="night"] header:has(.directory[open]) {
-    background-color: #0c2039c9;
+    background-color: #161c3fc9;
   }
   header .directory {
     position: static;

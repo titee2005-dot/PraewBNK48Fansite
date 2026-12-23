@@ -22,9 +22,6 @@
 .band-series .chapter {
   position: relative;
 }
-[data-theme="night"] .band-series {
-  --shock: #ff8fce;
-}
 .series {
   display: grid;
   grid-template-columns: 310px minmax(0, 1fr);

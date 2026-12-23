@@ -604,14 +604,6 @@ body:has(.eventPoster[open]) {
   .memberPass dl div:hover svg {
     transform: rotate(-12deg) scale(1.16);
   }
-  @supports (animation-timeline: view()) {
-    .memberPass,
-    .memberPass dl div {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 25%;
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .stationLayout,

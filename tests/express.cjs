@@ -37,7 +37,8 @@ const base = process.env.TEST_URL || "http://localhost:3000";
       };
       const center = async () => {
         await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
-        await page.waitForTimeout(500);
+        // Long enough for the card to finish rolling in.
+        await page.waitForTimeout(1300);
       };
       async function scroll(x, dy, dx = 0) {
         if (mobile) {
@@ -67,13 +68,26 @@ const base = process.env.TEST_URL || "http://localhost:3000";
       await center();
       const initial = await y();
       const cardTop = (await card.boundingBox()).y;
-      await scroll(width / 2, 130);
-      await check(1);
-      await scroll(width / 2, 130);
-      await check(2);
-      await scroll(width / 2, -130);
-      await check(1);
-      assert.ok(Math.abs((await card.boundingBox()).y - cardTop) < 4);
+      if (mobile) {
+        // A finger scrolls the page. Only the buttons move the train.
+        await scroll(width / 2, 180);
+        await check(0);
+        assert.ok((await y()) > initial + 100);
+        await center();
+        await scroll(width * 0.7, 0, 115);
+        await check(0);
+        await card.getByRole("button", { name: "สถานีถัดไป" }).click();
+        await page.waitForTimeout(800);
+        await check(1);
+      } else {
+        await scroll(width / 2, 130);
+        await check(1);
+        await scroll(width / 2, 130);
+        await check(2);
+        await scroll(width / 2, -130);
+        await check(1);
+        assert.ok(Math.abs((await card.boundingBox()).y - cardTop) < 4);
+      }
       await scroll(9, 180);
       await check(1);
       assert.ok((await y()) > initial + 50);
@@ -85,10 +99,6 @@ const base = process.env.TEST_URL || "http://localhost:3000";
         await check(1);
       }
       await center();
-      if (mobile) {
-        await scroll(width * 0.7, 0, 115);
-        await check(2);
-      }
       const last = (await stops.count()) - 1;
       await stops.last().click();
       await check(last);

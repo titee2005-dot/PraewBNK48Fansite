@@ -1,13 +1,29 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { photoCategories, photos as fixed } from "@/content/site";
+import { photoCategories, photos as fixed, type Photo } from "@/content/site";
 import { PhotoCredit } from "./PhotoCredit";
 import { useSiteContent } from "./SiteContent";
 import "photoswipe/style.css";
 import "./gallery.css";
 
 const other = "อื่นๆ";
+const day = new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Bangkok",
+});
+// The id of a post on X holds the time it was posted. Other sources give the date we have.
+function posted({ source, date }: Photo) {
+  const id = source.match(
+    /^https:\/\/(?:x|twitter)\.com\/\w+\/status\/(\d+)/,
+  )?.[1];
+  return id
+    ? "โพสต์เมื่อ " +
+        day.format(Number((BigInt(id) >> BigInt(22)) + BigInt(1288834974657)))
+    : date;
+}
 export function Gallery({ compact = false }: { compact?: boolean }) {
   const { photos: added, hidden } = useSiteContent();
   const root = useRef<HTMLDivElement>(null);
@@ -60,13 +76,9 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
               link.href = photo.source;
               link.target = "_blank";
               link.rel = "noopener noreferrer";
-              link.textContent = "© " + photo.credit + " ↗";
-              el.replaceChildren(
-                [photo.alt || photo.name, photo.date]
-                  .filter(Boolean)
-                  .join(" · ") + " · ",
-                link,
-              );
+              link.textContent = "© " + photo.credit;
+              const date = posted(photo);
+              el.replaceChildren(date ? date + " · " : "", link);
             });
           },
         });

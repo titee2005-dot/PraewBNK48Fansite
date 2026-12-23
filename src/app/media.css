@@ -1,6 +1,6 @@
 /* Each station has one heading, one content area and one onward link. */
 .chapterBand {
-  --tone: var(--paper);
+  --tone: var(--page);
   background: var(--tone);
 }
 .band-about,
@@ -316,7 +316,7 @@
   height: 18px;
   left: -10px;
   top: -19px;
-  background: var(--tone, var(--paper));
+  background: var(--tone, var(--page));
   border-radius: 50%;
   box-shadow: inset 0 -1px var(--line);
 }

@@ -1,5 +1,7 @@
 /* Full-bleed cover: a loop from the music video, or photographs. */
 .hero {
+  /* The shade behind the name, as red green blue. */
+  --dusk: 13 35 66;
   --cover-ink: #fff;
   --cover-soft: #fff;
   --cover-edge: transparent;
@@ -10,9 +12,6 @@
   display: flex;
   align-items: flex-end;
   background: #24384a;
-}
-[data-theme="night"] .hero {
-  background: #0f2444;
 }
 .coverStage,
 .coverFrame,
@@ -88,20 +87,18 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(#0d234252, transparent 20%),
-    linear-gradient(78deg, #0d2342d1, #0d234273 30%, transparent 56%),
-    linear-gradient(transparent 62%, #0d234280);
+    linear-gradient(rgb(var(--dusk) / 32%), transparent 20%),
+    linear-gradient(
+      78deg,
+      rgb(var(--dusk) / 82%),
+      rgb(var(--dusk) / 45%) 30%,
+      transparent 56%
+    ),
+    linear-gradient(transparent 62%, rgb(var(--dusk) / 50%));
 }
 [data-theme="night"] {
-  & .heroTicket {
-    background: #1c3d61;
-    box-shadow:
-      inset 0 0 0 1px #7fb0d85c,
-      0 10px 28px #04122a80;
-  }
   & .heroTicketStub {
     color: #ff9db8;
-    border-color: #5d83a8;
   }
   & :is(.coverPhoto img, .coverVideo video) {
     filter: brightness(0.86) saturate(0.95);
@@ -273,7 +270,7 @@
   display: flex;
   align-items: center;
   color: #fff;
-  filter: drop-shadow(0 1px 3px #0d2342b3);
+  filter: drop-shadow(0 1px 3px rgb(var(--dusk) / 70%));
 }
 .coverControls :is(button, a) {
   min-width: 32px;
@@ -320,7 +317,7 @@
   inset: auto 0 -1px;
   width: 100%;
   height: clamp(20px, 3.4svh, 36px);
-  fill: var(--paper);
+  fill: var(--page);
   pointer-events: none;
 }
 /* Portrait screens: the photo fills the top and the name rests on a soft fade. */
@@ -337,7 +334,7 @@
     mask-image: linear-gradient(#000 56%, transparent 84%);
   }
   .coverStage {
-    background: #0d2342;
+    background: rgb(var(--dusk));
   }
   .coverVideo {
     /* A lower frame crops the face less. */
@@ -347,11 +344,11 @@
   .coverFrame:after,
   .coverVideo:after {
     background: linear-gradient(
-      #0d23423d,
+      rgb(var(--dusk) / 24%),
       transparent 18%,
       transparent 44%,
-      #0d2342b8 72%,
-      #0d2342e6
+      rgb(var(--dusk) / 72%) 72%,
+      rgb(var(--dusk) / 90%)
     );
   }
   .heroCopy {

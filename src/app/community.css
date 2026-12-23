@@ -46,7 +46,7 @@ header nav a .navLens {
   pointer-events: none;
 }
 [data-theme="night"] header nav a .navLens {
-  background: linear-gradient(140deg, #ffffff26, transparent), #4e8bba52;
+  background: linear-gradient(140deg, #ffffff26, transparent), #8c97f04d;
 }
 header nav a[aria-current] {
   color: var(--lens-text);

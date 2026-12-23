@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 :root {
+  /* The page itself. Cards on it are --paper. At night the two differ, see night.css. */
+  --page: #fffdf9;
   --paper: #fffdf9;
   --ink: #304f70;
   --blue: #326697;
@@ -16,18 +18,10 @@
   --fast: 220ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-[data-theme="night"] {
-  --paper: #0e2032;
-  --ink: #fff5e5;
-  --soft: #19344c;
-  --blue: #acdafa;
-  --line: #436078;
-  color-scheme: dark;
-}
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--page);
   font:
     500 16px/1.7 var(--body),
     var(--thai),

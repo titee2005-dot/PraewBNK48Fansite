@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { Arrivals } from "@/components/Arrivals";
 import { Community } from "@/components/Community";
 import { Gallery } from "@/components/Gallery";
 import { Hero } from "@/components/Hero";
@@ -9,6 +10,7 @@ import { Profile } from "@/components/Profile";
 import { Series } from "@/components/Series";
 import { Social } from "@/components/Social";
 import { Schedule } from "@/components/Stations";
+import "@/components/arrivals.css";
 import { channels, member } from "@/content/archive";
 import { base, sections } from "@/content/site";
 
@@ -107,6 +109,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <Hero />
+      <Arrivals />
       {chapters.map(({ section, title, label, link, href, content }, i) => (
         <section
           className={"chapterBand band-" + section}

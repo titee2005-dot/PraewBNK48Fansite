@@ -35,7 +35,7 @@
   border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--paper);
-  box-shadow: 0 8px 24px #254a7012;
+  box-shadow: 0 8px 24px -8px #254a701f;
   transition:
     transform 0.32s var(--ease),
     box-shadow 0.32s;
@@ -100,7 +100,7 @@
   width: calc(var(--notch) * 2);
   height: calc(var(--notch) * 2);
   border-radius: 50%;
-  background: var(--tone, var(--paper));
+  background: var(--tone, var(--page));
   border: 1px solid var(--line);
   clip-path: inset(-1px -1px -1px 50%);
 }
@@ -130,12 +130,13 @@
 }
 .departure:is(:hover, :focus-visible) {
   transform: translateY(-4px);
-  box-shadow: 0 14px 30px #4a9bd838;
+  box-shadow: 0 14px 30px -10px #4a9bd870;
 }
 .stripViewport {
+  /* Room for the glow of a ticket: 20px beside it, the gap between two, and 34px below. */
   overflow: hidden;
-  margin: -8px -12px;
-  padding: 12px 12px 26px;
+  margin: -8px -20px -16px;
+  padding: 12px 20px 34px;
 }
 .tripTrack {
   display: flex;
@@ -184,6 +185,10 @@
   }
 }
 @media (max-width: 760px) {
+  .stripViewport {
+    margin-inline: -15px;
+    padding-inline: 15px;
+  }
   .tripTrack {
     gap: 12px;
   }
@@ -197,6 +202,9 @@
   .departureRows {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  .departure:is(:hover, :focus-visible) {
+    box-shadow: 0 12px 24px -10px #4a9bd870;
   }
   .departure {
     grid-template-columns: 34% minmax(0, 1fr);

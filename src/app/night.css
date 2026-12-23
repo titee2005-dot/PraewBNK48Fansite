@@ -1,0 +1,86 @@
+/* The night train: an indigo sky, cards a step lighter than the page, and pink lamps. */
+[data-theme="night"] {
+  --page: #0f142c;
+  --paper: #1a2146;
+  --soft: #262e5c;
+  --line: #3d4779;
+  --ink: #f4f1fb;
+  --blue: #b4d0ff;
+  --sky: #8fb2ee;
+  --coral: #ff9fb8;
+  --blush: #ffbdd0;
+  --shadow: 0 12px 40px #05081a80;
+  --lens-edge: #070b2090;
+  --lens-tint: #232c5ca6;
+  --bar-tint: #161c3fdb;
+  color-scheme: dark;
+
+  & .band-about,
+  & .band-videos {
+    --tone: #151b3a;
+  }
+  & .band-discography,
+  & .band-fanprojects {
+    --tone: #1b1838;
+  }
+  & .band-series {
+    --shock: #ff94d0;
+    --tone: #2a1739;
+  }
+  & .stopTitle p b {
+    background: var(--blush);
+    color: #43183a;
+  }
+  & .stopTitle h2,
+  & .mast h1 {
+    color: #dbe6ff;
+  }
+  & .sayings {
+    --bubble: #35275a;
+  }
+  & .studentCard dl div {
+    background: #3a2150;
+  }
+  & .studentCard {
+    box-shadow: 0 12px 34px #0a051a80;
+  }
+  /* Dusk over the sea, with the sun turned into a moon. */
+  & .mapSky {
+    background: linear-gradient(#1b2358, #6c5aa3 62%, #f2a9c0);
+  }
+  & .railCoast {
+    filter: brightness(0.66) saturate(0.9) hue-rotate(22deg);
+  }
+  & .iamPass {
+    border-color: var(--line);
+    background: linear-gradient(125deg, #43295c, var(--paper) 62%);
+    box-shadow: 0 8px 26px #05081a66;
+  }
+  /* White prints would glare on a dark page. */
+  & :is(.polaroids, .photoWall) figure {
+    background: #ece7f0;
+    box-shadow: 0 10px 26px #05081a80;
+  }
+  & :is(.polaroids, .photoWall) figure:is(:hover, :focus-within) {
+    box-shadow: 0 16px 34px #05081ab3;
+  }
+  & .departure {
+    box-shadow: 0 8px 24px -8px #05081a99;
+  }
+  & .departure:is(:hover, :focus-visible) {
+    box-shadow: 0 14px 30px -10px #86a8ff80;
+  }
+  & .hero {
+    --dusk: 15 20 50;
+    background: #121a3a;
+  }
+  & .heroTicket {
+    background: #202a59;
+    box-shadow:
+      inset 0 0 0 1px #8fa6e85c,
+      0 10px 28px #05081a80;
+  }
+  & .heroTicketStub {
+    border-color: #6474ad;
+  }
+}

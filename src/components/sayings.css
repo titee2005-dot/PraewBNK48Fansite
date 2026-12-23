@@ -4,7 +4,8 @@
   margin: 14px 0 0;
   padding: 14px 18px 4px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--coral) 13%, var(--paper));
+  --bubble: color-mix(in srgb, var(--coral) 13%, var(--paper));
+  background: var(--bubble);
 }
 .sayings:before {
   content: "";
@@ -13,7 +14,7 @@
   top: 26px;
   border: solid transparent;
   border-width: 8px 10px 8px 0;
-  border-right-color: color-mix(in srgb, var(--coral) 13%, var(--paper));
+  border-right-color: var(--bubble);
 }
 .sayingsText {
   display: grid;

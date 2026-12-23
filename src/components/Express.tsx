@@ -97,7 +97,7 @@ export function Express({
     });
   }, [active, list.length]);
   const current = list[active];
-  useStationScroll(root, active, list.length, select, true);
+  useStationScroll(root, active, list.length, select);
   if (!current) return <p>ยังไม่มีบันทึกในปีนี้</p>;
   const location = ((active + 0.5) * 100) / list.length + "%";
   function move(next: number, focus = false) {

@@ -15,6 +15,7 @@ import "./social.css";
 import "./directory.css";
 import "./stations.css";
 import "./line.css";
+import "./night.css";
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2",
   variable: "--display",
