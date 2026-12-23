@@ -21,11 +21,17 @@ jobs:
       - run: npm run test:unit
       - run: npm run build
       - name: Smoke test
+        shell: bash
         run: |
           npm start &
           timeout 60 sh -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 1; done'
-          npm run test:smoke
-          npm run test:admin
+          # The end of a failed test's output goes to the run's summary page.
+          for test in smoke admin; do
+            npm run test:$test 2>&1 | tee /tmp/$test.log || {
+              echo "::error title=$test::$(tail -n 40 /tmp/$test.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+              exit 1
+            }
+          done
         env:
           ADMIN_PASSWORD: ci-only-password
           CONTENT_DIR: /tmp/praew-content
