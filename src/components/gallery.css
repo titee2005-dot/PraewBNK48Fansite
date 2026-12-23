@@ -143,6 +143,23 @@ figcaption strong {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+@media (min-width: 701px) {
+  /* Nearly every upright photo is 2:3. Trimming some gives the prints different heights. */
+  .photoWall .upright img {
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .photoWall .upright:nth-child(7n + 2) img,
+  .photoWall .upright:nth-child(7n + 6) img {
+    aspect-ratio: 4/5;
+  }
+  .photoWall .upright:nth-child(7n + 4) img {
+    aspect-ratio: 1;
+  }
+  .photoWall .upright:nth-child(7n + 7) img {
+    aspect-ratio: 8/9;
+  }
+}
 @media (min-width: 1000px) {
   /* Wide enough for one more column, and the count still fills both rows. */
   .polaroids {
@@ -157,29 +174,83 @@ figcaption strong {
   .polaroids figure {
     padding: 6px 6px 0;
   }
-  /* Three to a row. The name and credit show once a photo is opened. */
+  /* Prints of four sizes. Every 17 of them fill the width with no holes, so the wall looks
+     scattered but its edges stay straight. A row is a step of height, not a line of prints. */
   .photoWall {
     columns: auto;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 11.6vw;
+    grid-auto-flow: dense;
+    gap: 0 9px;
   }
   .photoWall figure {
-    display: block;
-    margin: 0;
-    padding: 0;
-    border-radius: 10px;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    grid-column: span 2;
+    grid-row: span 4;
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 5px 5px 0;
+    border-radius: 5px;
+    rotate: -0.7deg;
   }
-  .photoWall figcaption {
-    display: none;
+  .photoWall figure:nth-child(17n + 1),
+  .photoWall figure:nth-child(17n + 12) {
+    grid-column: span 4;
+    grid-row: span 8;
+    padding: 8px 8px 0;
+  }
+  .photoWall figure:nth-child(17n + 12) {
+    grid-column: 3 / span 4;
+  }
+  .photoWall figure:is(:nth-child(17n + 4), :nth-child(17n + 6)),
+  .photoWall figure:is(:nth-child(17n + 15), :nth-child(17n + 16)) {
+    grid-column: span 3;
+    grid-row: span 7;
+  }
+  .photoWall figure:is(:nth-child(17n + 5), :nth-child(17n + 7)),
+  .photoWall figure:is(:nth-child(17n + 14), :nth-child(17n + 17)) {
+    grid-column: span 3;
+    grid-row: span 5;
+  }
+  /* A large print left alone at the end takes the whole width. */
+  .photoWall figure:nth-child(17n + 1):last-child {
+    grid-column: span 6;
+    grid-row: span 11;
+  }
+  .photoWall figure:nth-child(3n + 2) {
+    rotate: 0.9deg;
+  }
+  .photoWall figure:nth-child(5n + 3) {
+    rotate: -1.3deg;
+  }
+  .photoWall figure:nth-child(7n + 5) {
+    rotate: 1.5deg;
+  }
+  .photoWall .photoOpen {
+    flex: 1;
+    min-height: 0;
+    border-radius: 3px;
   }
   .photoWall img {
-    aspect-ratio: 4/5;
+    height: 100%;
     object-fit: cover;
     object-position: 50% 18%;
   }
+  .photoWall figcaption {
+    padding: 3px 2px 4px;
+  }
+  .photoWall .photoCredit {
+    font-size: 10.5px;
+  }
+  .photoWall .photoCredit svg {
+    display: none;
+  }
   figcaption strong {
     font-size: 18px;
+  }
+  .photoWall figcaption strong {
+    font-size: 15px;
   }
 }

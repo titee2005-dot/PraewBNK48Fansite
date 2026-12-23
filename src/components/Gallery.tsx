@@ -112,7 +112,10 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
       )}
       <div ref={root} className={compact ? "polaroids" : "photoWall"}>
         {photos.map((photo) => (
-          <figure key={photo.src}>
+          <figure
+            key={photo.src}
+            className={photo.height > photo.width ? "upright" : undefined}
+          >
             <a
               className="photoOpen"
               href={photo.src}
@@ -126,7 +129,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
                 sizes={
                   compact
                     ? "(max-width: 700px) 45vw, 400px"
-                    : "(max-width: 700px) 31vw, 400px"
+                    : "(max-width: 700px) 46vw, 400px"
                 }
                 alt={photo.alt || photo.name}
               />
