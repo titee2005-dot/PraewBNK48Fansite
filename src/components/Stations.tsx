@@ -11,8 +11,6 @@ import {
   MapPin,
   X,
   Clock3,
-  Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -20,6 +18,7 @@ import {
 import type { Station } from "@/content/events";
 import { useStationScroll } from "./useStationScroll";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { Dropdown } from "./Dropdown";
 import { CheckIn, PassportInvite } from "./passport/CheckIn";
 import "./departures.css";
 
@@ -90,7 +89,11 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div className="departHead">
           <h1 lang="en">Schedule</h1>
-          <CategoryPicker
+          <Dropdown
+            label="กิจกรรม"
+            className="categoryPicker"
+            align="right"
+            name={(option) => option || "ทุกกิจกรรม"}
             value={filter}
             change={setFilter}
             options={[
@@ -379,105 +382,6 @@ function WindowGallery({
           </a>
         </div>
       </div>
-    </div>
-  );
-}
-
-function CategoryPicker({
-  value,
-  options,
-  change,
-}: {
-  value: string;
-  options: string[];
-  change: (s: string) => void;
-}) {
-  const [open, toggle] = useState(false);
-  const root = useRef<HTMLDivElement>(null),
-    trigger = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!open) return;
-    function outside(e: PointerEvent) {
-      if (!root.current?.contains(e.target as Node)) toggle(false);
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
-  return (
-    <div
-      className="categoryPicker"
-      ref={root}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          toggle(false);
-          trigger.current?.focus();
-        }
-        if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
-          e.preventDefault();
-          if (!open) {
-            toggle(true);
-            return;
-          }
-          const items = Array.from(
-            root.current!.querySelectorAll<HTMLButtonElement>(
-              ".categoryOptions button",
-            ),
-          );
-          const i = items.indexOf(document.activeElement as HTMLButtonElement);
-          items[
-            e.key === "Home"
-              ? 0
-              : e.key === "End"
-                ? items.length - 1
-                : i < 0
-                  ? options.indexOf(value)
-                  : (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
-                    items.length
-          ]?.focus();
-        }
-      }}
-    >
-      <button
-        ref={trigger}
-        aria-expanded={open}
-        aria-controls="event-options"
-        onClick={() => toggle(!open)}
-      >
-        {value || "ทุกกิจกรรม"}
-        <ChevronDown size={17} />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="event-options"
-            className="categoryOptions"
-            data-lenis-prevent
-            initial={{ opacity: 0, scale: 0.96, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -5 }}
-            transition={{ duration: reduced ? 0 : 0.2 }}
-          >
-            {options.map((option) => (
-              <button
-                key={option}
-                aria-pressed={option === value}
-                onClick={() => {
-                  change(option);
-                  trigger.current?.focus();
-                  toggle(false);
-                }}
-              >
-                {option || "ทุกกิจกรรม"}
-                {option === value && <Check size={16} />}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

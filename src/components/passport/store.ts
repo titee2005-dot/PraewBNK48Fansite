@@ -163,6 +163,18 @@ export async function setPhoto(id: string, blob: Blob | null) {
   set({ photos });
   if (old) URL.revokeObjectURL(old.url);
 }
+// Pictures a fan brings only for the cards. They belong to no event.
+const extra = "share-";
+export const extrasOf = (photos: State["photos"]) =>
+  [...photos]
+    .filter(([id]) => id.startsWith(extra))
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([id, { url }]) => ({ id, url }));
+export async function addExtra(blob: Blob) {
+  const id = extra + Date.now() + "-" + crypto.randomUUID().slice(0, 8);
+  await setPhoto(id, blob);
+  return state.photos.get(id)!.url;
+}
 // Camera files are far larger than a card needs.
 export async function shrink(file: Blob) {
   const image = await createImageBitmap(file);

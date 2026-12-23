@@ -354,7 +354,6 @@
     gap: 10px;
     padding: 14px;
   }
-  .plan label:has(select),
   .plan label:has([name="title"], [name="date"], [name="note"]),
   .plan .btn {
     grid-column: 1/-1;
@@ -386,4 +385,14 @@
 }
 .inner[data-page] .birthday {
   background: linear-gradient(135deg, #2b679d, #4a5fa3 58%, #a5507e);
+}
+
+.souvenirDesign {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  font-weight: 650;
+}
+.souvenirDesign .dropdown {
+  width: 100%;
 }

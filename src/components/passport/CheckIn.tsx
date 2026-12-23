@@ -4,7 +4,7 @@ import { ArrowRight, BookHeart, Stamp } from "lucide-react";
 import type { Station } from "@/content/events";
 import { useToday } from "../useToday";
 import { addStamp, canVisit, usePassport, useTrips } from "./store";
-import { StampMark } from "./StampMark";
+import { StickerMark } from "./StickerMark";
 import "./checkin.css";
 
 // Under a ticket once its day has come.
@@ -14,7 +14,7 @@ export function CheckIn({ event }: { event: Station }) {
   if (!canVisit(event, today)) return null;
   return book.stamps[String(event.id)] ? (
     <Link className="checkIn" data-stamped href="/passport">
-      <StampMark event={event} size={44} />
+      <StickerMark event={event} brief className="stampMark" />
       ไปมาแล้ว
       <span>
         เปิดสมุด <ArrowRight size={15} aria-hidden />
@@ -45,7 +45,7 @@ export function PassportInvite() {
       </span>
       <span className="inviteStamps" aria-hidden>
         {(mine.length ? mine : trips).slice(-3).map((e) => (
-          <StampMark key={e.id} event={e} size={62} />
+          <StickerMark key={e.id} event={e} brief className="stampMark" />
         ))}
       </span>
       <ArrowRight size={19} aria-hidden />

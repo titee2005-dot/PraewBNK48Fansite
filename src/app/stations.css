@@ -740,64 +740,7 @@ body:has(.eventPoster[open]) {
   background: var(--line);
 }
 .categoryPicker {
-  position: relative;
-  z-index: 5;
-}
-.categoryPicker button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: 43px;
-  padding: 0 16px;
-  border-radius: 24px;
-  font-size: 14px;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.categoryPicker > button {
-  background: var(--soft);
-  border: 1px solid var(--line);
   min-width: 162px;
-  box-shadow: inset 0 2px 4px #ffffff80;
-}
-.categoryPicker > button svg {
-  transition: rotate 0.28s;
-}
-.categoryPicker > button[aria-expanded="true"] svg {
-  rotate: 180deg;
-}
-.categoryOptions {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: min(220px, 80vw);
-  padding: 7px;
-  border-radius: 24px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 83%, transparent);
-  backdrop-filter: blur(24px) saturate(155%);
-  box-shadow:
-    inset 0 1px 3px #fff9,
-    0 12px 35px #1c47642b;
-  max-height: min(42dvh, 360px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  transform-origin: top left;
-}
-.categoryOptions button {
-  width: 100%;
-  min-height: 40px;
-}
-.categoryOptions button:hover,
-.categoryOptions button:focus-visible {
-  background: var(--soft);
-}
-.categoryOptions button[aria-pressed="true"] {
-  background: var(--blue);
-  color: var(--paper);
 }
 .eventStrip {
   margin: auto;
@@ -881,11 +824,6 @@ body:has(.eventPoster[open]) {
 .inner[data-page="schedule"] {
   --page-width: 1100px;
 }
-.categoryOptions {
-  left: auto;
-  right: 0;
-  transform-origin: top right;
-}
 .stationCarriage .windowInfo {
   animation: none;
 }
@@ -924,10 +862,12 @@ body:has(.eventPoster[open]) {
   .windowCaption {
     min-height: 120px;
   }
-  .categoryPicker > button {
+  .categoryPicker {
     min-width: 0;
+  }
+  .categoryPicker button {
     gap: 8px;
-    padding-inline: 12px;
-    font-size: 13px;
+    padding-inline: 13px;
+    font-size: 13.5px;
   }
 }

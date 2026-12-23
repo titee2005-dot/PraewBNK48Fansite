@@ -1,108 +1,915 @@
-/* The book: a blue cover, then cream pages that stay cream at night, like the prints. */
+/* The passport is a scrapbook in a pink cover: prints and stickers on the first page, and
+   a photo for every trip that gets its colours back once it is stamped. */
 .inner[data-page="passport"] {
-  --page-width: 1080px;
+  --page-width: 1120px;
 }
 .passport {
-  display: grid;
-  gap: 22px;
-}
-.passCover {
   position: relative;
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  overflow: hidden;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 12% 0%, #6ea6d6, transparent 55%),
-    linear-gradient(135deg, #2f6698, #1f4569);
-  color: #fff6e6;
-  box-shadow: 0 18px 44px -14px #17395c80;
+  gap: 20px;
 }
-.passEmblem {
+.bookWrap {
+  --cover: 15px;
+  width: min(
+    100%,
+    calc(clamp(470px, 100svh - 380px, 720px) / 1.28 * 2 + var(--cover) * 2)
+  );
+  min-width: 0;
+  margin-inline: auto;
+}
+/* Index tabs that stick out above the pages. */
+.bookTabs {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  padding: 6px 30px 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.bookTabs button {
+  flex: none;
+  min-height: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 20px 4px;
+  border-radius: 13px 13px 0 0;
+  background: #cfe3f3;
+  color: #2a5f8f;
+  white-space: nowrap;
+  translate: 0 5px;
+  transition:
+    translate 0.3s var(--ease),
+    background 0.3s,
+    color 0.3s;
+  font: 600 15px/1 var(--rounded);
+}
+.bookTabs button:nth-child(5n + 2) {
+  background: #ffd3de;
+  color: #a02f55;
+}
+.bookTabs button:nth-child(5n + 3) {
+  background: #ffe3b3;
+  color: #7a4c0e;
+}
+.bookTabs button:nth-child(5n + 4) {
+  background: #d9d3f3;
+  color: #503f94;
+}
+.bookTabs button:nth-child(5n + 5) {
+  background: #c9ebdc;
+  color: #1d5a41;
+}
+.bookTabs button:hover {
+  transform: none;
+  translate: 0 1px;
+}
+.bookTabs button[aria-current] {
+  background: #cf4d74;
+  color: #fff;
+  translate: none;
+}
+.book {
+  position: relative;
+  padding: var(--cover);
+  border-radius: 22px;
+  /* Gingham cloth. */
+  background:
+    linear-gradient(90deg, #ffffff47 50%, transparent 0) 0 0 / 28px 28px,
+    linear-gradient(#ffffff47 50%, transparent 0) 0 0 / 28px 28px,
+    #ee8fab;
+  box-shadow:
+    0 30px 54px -26px #17395ca6,
+    0 8px 18px -8px #17395c59;
+}
+/* The stitches that hold it. */
+.book::before {
+  position: absolute;
+  inset: 5px;
+  content: "";
+  border: 2px dashed #fff;
+  border-radius: 17px;
+  pointer-events: none;
+}
+.bookPages {
+  position: relative;
+  display: flex;
+  overflow: auto hidden;
+  border-radius: 11px;
+  outline-offset: 3px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  container-type: inline-size;
+  aspect-ratio: 2/1.28;
+  background: #fffcf4;
+}
+.bookPages::-webkit-scrollbar,
+.bookTabs::-webkit-scrollbar {
+  display: none;
+}
+.bookPage {
+  /* A hundredth of the page. */
+  --u: 0.5cqw;
+  position: relative;
+  flex: 0 0 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(#bcd5e8 1.1px, transparent 1.5px) 0 0 / calc(var(--u) * 3.4)
+      calc(var(--u) * 3.4),
+    #fffcf4;
+  color: #24476b;
+  font-family: var(--rounded);
+}
+.bookPage[data-side="left"] {
+  scroll-snap-align: start;
+}
+.bookPage p {
+  margin: 0;
+  color: inherit;
+}
+/* The pages sink into the fold, and the edges of those below show outside. */
+.bookPage::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #7a5a3a42, #7a5a3a17 3%, transparent 11%),
+    repeating-linear-gradient(270deg, #cdb58c 0 1px, #fff8e8 1px 3px) right /
+      6px 100% no-repeat;
+}
+.bookPage[data-side="left"]::after {
+  background:
+    linear-gradient(270deg, #7a5a3a42, #7a5a3a17 3%, transparent 11%),
+    repeating-linear-gradient(90deg, #cdb58c 0 1px, #fff8e8 1px 3px) left / 6px
+      100% no-repeat;
+}
+
+.tape {
+  position: absolute;
+  width: calc(var(--u) * 17);
+  height: calc(var(--u) * 5);
+  background:
+    repeating-linear-gradient(45deg, #ffffff70 0 5px, transparent 5px 10px),
+    #ffb7c9;
+  opacity: 0.9;
+}
+.tape[data-at="left"] {
+  top: -2%;
+  left: -10%;
+  rotate: -34deg;
+}
+.tape[data-at="right"] {
+  top: -2%;
+  right: -10%;
+  background-color: #a9d5f3;
+  rotate: 38deg;
+}
+.tape[data-at="top"] {
+  top: calc(var(--u) * -2.4);
+  left: calc(50% - var(--u) * 8.5);
+  background-color: #f59ab3;
+  rotate: -3deg;
+}
+.praewPrint {
+  position: absolute;
+  top: calc(var(--u) * 11);
+  left: calc(var(--u) * 9);
+  width: calc(var(--u) * 50);
+  margin: 0;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.2) 0;
+  background: #fff;
+  rotate: -4deg;
+  box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) #24314a4d;
+}
+.praewPrint img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 0.86;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.praewPrint figcaption {
+  color: #cf4d74;
+  text-align: center;
+  font: 700 calc(var(--u) * 8) / 1.35 var(--script);
+}
+.countNote {
+  position: absolute;
+  top: calc(var(--u) * 22);
+  left: calc(var(--u) * 10);
+  width: calc(var(--u) * 54);
+  padding: calc(var(--u) * 6) 0 calc(var(--u) * 5);
+  background: linear-gradient(#fff3c9, #ffedb0);
+  text-align: center;
+  rotate: 1.5deg;
+  box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) #24314a33;
+  font: 600 calc(var(--u) * 4.6) / 1.4 var(--rounded);
+}
+.passCount strong {
+  display: block;
+  color: #cf4d74;
+  font: 700 calc(var(--u) * 31) / 1 var(--rounded);
+  animation: countPop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes countPop {
+  from {
+    scale: 1.3;
+    rotate: -7deg;
+  }
+}
+/* A name label like those on school notebooks: a double frame with a ribbon over it. */
+.nameLabel {
+  position: absolute;
+  right: calc(var(--u) * 9);
+  bottom: calc(var(--u) * 7.5);
+  left: calc(var(--u) * 9);
+  display: grid;
+  justify-items: center;
+  padding: calc(var(--u) * 4.6) calc(var(--u) * 7) calc(var(--u) * 4.4);
+  border-radius: calc(var(--u) * 3.4);
+  background: #fff;
+  color: #4d6b88;
+  text-align: center;
+  rotate: -1.2deg;
+  cursor: text;
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.55) #ef8fab inset,
+    0 0 0 calc(var(--u) * 1.3) #fff inset,
+    0 0 0 calc(var(--u) * 1.6) #f6bccb inset,
+    0 calc(var(--u) * 1.1) calc(var(--u) * 3) #24314a33;
+}
+.nameLabel > b {
+  position: absolute;
+  top: calc(var(--u) * -2.7);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 7);
+  background: linear-gradient(100deg, #e2688c, #cf4d74);
+  color: #fff;
+  letter-spacing: 0.14em;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--u) * 2.4) 50%,
+    100% 100%,
+    0 100%,
+    calc(var(--u) * 2.4) 50%
+  );
+  font: 700 calc(var(--u) * 3.1) / 1.2 var(--rounded);
+}
+.nameLabel small {
+  font: 600 calc(var(--u) * 3) / 1.5 var(--rounded);
+}
+.nameLabel > span {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  width: 100%;
+  color: #ef8fab;
+}
+.nameLabel svg {
+  flex: none;
+  width: calc(var(--u) * 3.4);
+  height: auto;
+}
+.inner .passport .nameLabel input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  /* The ruled line to write on. */
+  border-bottom: 2px dotted #ef8fab;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: #cf4d74;
+  text-align: center;
+  text-overflow: ellipsis;
+  font:
+    700 calc(var(--u) * 8.6) / 1.55 var(--script),
+    var(--hand),
+    var(--thai);
+}
+.inner .passport .nameLabel input:focus {
+  border-bottom: 2px solid #cf4d74;
+}
+.nameLabel input::placeholder {
+  color: #cf4d7470;
+}
+.heartCard {
+  position: absolute;
+  right: calc(var(--u) * 9);
+  bottom: calc(var(--u) * 10);
+  left: calc(var(--u) * 10);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  border: 2px solid #9cc3e2;
+  border-radius: calc(var(--u) * 3);
+  background: #fff;
+  text-align: center;
+  rotate: -1deg;
+  font: 600 calc(var(--u) * 4) / 1.4 var(--rounded);
+}
+.heartCard b {
+  color: #cf4d74;
+}
+.heartCard > div {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: calc(var(--u) * 1.3);
+  margin-top: calc(var(--u) * 1.8);
+}
+.heartCard i {
+  aspect-ratio: 1;
+  border: 1.6px dashed #9cc3e2;
+  border-radius: 50%;
+}
+.heartCard i[data-full="true"] {
+  border: 0;
+  background: #ef7f9f
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 18s-6-3.6-6-7.5A3.200 3.200 0 0 1 12 9a3.200 3.200 0 0 1 6 1.500C18 14.400 12 18 12 18Z'/%3E%3C/svg%3E")
+    center / 100%;
+  animation: heartIn 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes heartIn {
+  from {
+    scale: 0;
+  }
+}
+.cardTrain {
+  position: absolute;
+  right: calc(var(--u) * 12);
+  bottom: calc(var(--u) * 35);
+  width: calc(var(--u) * 21);
+  animation: trainIn 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cardTrain svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes trainIn {
+  from {
+    translate: calc(var(--u) * -45) 0;
+  }
+}
+/* The newest stamps, all of one size, down the free side of each page. */
+.stuck {
+  position: absolute;
+  top: calc(var(--u) * 9);
+  right: calc(var(--u) * 6);
+  width: calc(var(--u) * 25);
+  rotate: 7deg;
+  transition: scale 0.3s var(--ease);
+}
+.stuck:hover {
+  scale: 1.08;
+}
+.stuck[data-at="1"] {
+  top: calc(var(--u) * 37);
+  right: calc(var(--u) * 9);
+  rotate: -6deg;
+}
+.stuck[data-at="2"] {
+  top: calc(var(--u) * 65);
+  right: calc(var(--u) * 6);
+  rotate: 5deg;
+}
+.stuck[data-at="3"] {
+  top: calc(var(--u) * 24);
+  right: calc(var(--u) * 5);
+  rotate: 6deg;
+}
+.stuck[data-at="4"] {
+  top: calc(var(--u) * 52);
+  right: calc(var(--u) * 8);
+  rotate: -7deg;
+}
+/* Where a sticker will go. */
+.stuck > i {
+  display: block;
+  width: 76%;
+  margin: 12% auto;
+  aspect-ratio: 1;
+  border: 2px dashed #a9c6de;
+  border-radius: 50%;
+}
+.stickerMark {
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+.stickerMark:not(.stampMark) {
+  width: 100%;
+}
+.stickerMark[data-ready="true"] {
+  opacity: 1;
+  animation: stickOn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes stickOn {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+.bookPage[data-page="sum"] .shapeTabs {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * 5);
+  right: calc(var(--u) * 7);
+}
+
+.bookPage[data-page="sheet"] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 4.4) calc(var(--u) * 5) calc(var(--u) * 5);
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheetTop h2 {
+  margin: 0;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 4.5);
+  background:
+    repeating-linear-gradient(45deg, #ffffff59 0 5px, transparent 5px 10px),
+    #ffe08f;
+  color: #5d4416;
+  letter-spacing: 0;
+  rotate: -2deg;
+  /* Torn ends. */
+  clip-path: polygon(
+    0 0,
+    2% 18%,
+    0 36%,
+    2% 54%,
+    0 72%,
+    2% 100%,
+    98% 100%,
+    100% 82%,
+    98% 64%,
+    100% 46%,
+    98% 28%,
+    100% 0
+  );
+  font: 600 calc(var(--u) * 4.6) / 1.4 var(--rounded);
+}
+.sheetTop h2[data-turn="1"] {
+  background-color: #bfe6d4;
+  color: #1f5a45;
+}
+.sheetTop h2[data-turn="2"] {
+  background-color: #cfe3f7;
+  color: #24507c;
+}
+.sheetTop h2[data-turn="3"] {
+  background-color: #ffd0dc;
+  color: #93294e;
+}
+.sheetTop p {
+  display: flex;
+  align-items: baseline;
+  color: #4d6b88;
+  font: 600 calc(var(--u) * 3.6) / 1 var(--rounded);
+}
+.sheetTop b {
+  margin-left: calc(var(--u) * 1.8);
+  color: #cf4d74;
+  font-size: calc(var(--u) * 6);
+}
+.sheetTop svg {
+  align-self: center;
+  width: calc(var(--u) * 13);
+  height: auto;
+}
+/* Two columns of prints whose edges never line up. */
+.slots {
+  display: grid;
+  grid-template: repeat(32, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0 calc(var(--u) * 2.6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slots li {
+  min-height: 0;
+  padding-bottom: calc(var(--u) * 2.6);
+}
+.slots li:nth-child(1) {
+  grid-area: 1/1/11/2;
+}
+.slots li:nth-child(2) {
+  grid-area: 1/2/13/3;
+}
+.slots li:nth-child(3) {
+  grid-area: 11/1/22/2;
+}
+.slots li:nth-child(4) {
+  grid-area: 13/2/23/3;
+}
+.slots li:nth-child(5) {
+  grid-area: 22/1/33/2;
+  padding-bottom: 0;
+}
+.slots li:nth-child(6) {
+  grid-area: 23/2/33/3;
+  padding-bottom: 0;
+}
+.slots[data-turn="1"] li:nth-child(1) {
+  grid-row: 1/13;
+}
+.slots[data-turn="1"] li:nth-child(2) {
+  grid-row: 1/11;
+}
+.slots[data-turn="1"] li:nth-child(3) {
+  grid-row: 13/23;
+}
+.slots[data-turn="1"] li:nth-child(4) {
+  grid-row: 11/22;
+}
+.slots[data-turn="1"] li:nth-child(5) {
+  grid-row: 23/33;
+}
+.slots[data-turn="1"] li:nth-child(6) {
+  grid-row: 22/33;
+}
+.slots .slotsEnd {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 12px;
-  border-right: 2px dashed #ffffff40;
-  color: #ffe2ad;
+  gap: calc(var(--u) * 2);
+  padding: 0;
+  color: #4d6b88;
+  font: 600 calc(var(--u) * 4.4) / 1.4 var(--rounded);
 }
-.passEmblem svg {
-  width: 104px;
+.slots .slotsEnd[data-rows="1"] {
+  grid-area: 24/1/33/3;
+}
+.slots .slotsEnd[data-rows="2"] {
+  grid-area: 14/1/33/3;
+}
+.slotsEnd svg {
+  width: calc(var(--u) * 34);
   height: auto;
 }
-.passEmblem span {
-  font: 600 22px/1 var(--rounded);
-  letter-spacing: 0.08em;
-}
-.passHolder {
-  display: grid;
-  gap: 16px;
-  padding: 28px 34px 30px;
-}
-.passHolder small {
+.slot {
+  position: relative;
   display: block;
-  font-size: 13.5px;
-  opacity: 0.86;
-}
-.passHolder input {
   width: 100%;
-  padding: 2px 0 5px;
-  border: 0;
-  border-bottom: 1.5px solid #ffffff52;
-  background: none;
-  color: inherit;
-  font: 600 27px/1.4 var(--rounded);
-}
-.passHolder input::placeholder {
-  color: #ffffff8c;
-}
-.passCount {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-  font: 600 24px/1.1 var(--rounded);
-}
-.passCount strong {
-  font-size: 52px;
-  color: #ffc3d0;
-}
-.passCount span {
-  margin-left: 6px;
-  font:
-    550 15px var(--body),
-    var(--thai);
-}
-.passTrack {
-  height: 8px;
-  border-radius: 8px;
-  background: #ffffff2e;
-}
-.passTrack i {
-  display: block;
-  min-width: 8px;
   height: 100%;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #ffd9a0, #ff9fb8);
-  transition: width 0.6s var(--ease);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: calc(var(--u) * 0.9) solid #fff;
+  border-radius: calc(var(--u) * 2.2);
+  background: #dfe8f0;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 calc(var(--u) * 0.9) calc(var(--u) * 2.6) #24314a57;
+  transition:
+    scale 0.3s var(--ease),
+    rotate 0.3s var(--ease);
 }
+.slot:hover {
+  z-index: 1;
+  transform: none;
+  scale: 1.025;
+  rotate: -0.8deg;
+}
+.slot > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--u) * 1.4);
+  object-fit: cover;
+  object-position: 50% 30%;
+  transition:
+    filter 0.9s 0.1s,
+    opacity 0.7s 0.1s;
+}
+/* Not been there yet: a pale print under the paper, waiting in a dashed frame. */
+.slot[data-stamped="false"] {
+  border: 2px dashed #9dbcd6;
+  background: #fffcf4;
+  color: #24476b;
+  box-shadow: none;
+}
+.slot[data-stamped="false"] > img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.slot[data-stamped="false"]:hover > img {
+  filter: grayscale(0.3);
+  opacity: 0.7;
+}
+.slot::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  border-radius: calc(var(--u) * 1.4);
+  background: linear-gradient(transparent 48%, #3b1630cc);
+}
+.slot[data-stamped="false"]::before {
+  background: linear-gradient(transparent 30%, #fffcf4e6 72%);
+}
+.slotText {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * 18);
+  bottom: calc(var(--u) * 1.6);
+  left: calc(var(--u) * 2.4);
+  text-shadow: 0 1px 4px #0007;
+}
+.slot[data-stamped="false"] .slotText {
+  text-shadow: 0 0 5px #fffcf4;
+}
+.slotText strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 600 calc(var(--u) * 3.1) / 1.32 var(--rounded);
+}
+.slotText time {
+  display: block;
+  color: inherit;
+  letter-spacing: 0;
+  font: 600 calc(var(--u) * 2.8) / 1.4 var(--rounded);
+}
+.slotMark {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * 1.2);
+  bottom: calc(var(--u) * 1.2);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 16);
+  aspect-ratio: 1;
+}
+/* A postmark on the dark foot of the print, beside the name and clear of the face. */
+.slot[data-stamped="true"] .slotMark {
+  right: calc(var(--u) * 1.2);
+  bottom: calc(var(--u) * 1.4);
+  width: calc(var(--u) * 12.8);
+  rotate: 8deg;
+}
+.slots li:nth-child(even) .slot[data-stamped="true"] .slotMark {
+  rotate: -11deg;
+}
+.slot[data-stamped="true"] .slotText {
+  right: calc(var(--u) * 14.2);
+}
+.slotMark .stampMark {
+  width: 100%;
+  height: 100%;
+}
+.slotMark > svg {
+  width: calc(var(--u) * 11.5);
+  height: calc(var(--u) * 11.5);
+  padding: calc(var(--u) * 2.8);
+  border: 2px dashed #cf4d74;
+  border-radius: 50%;
+  background: #fff;
+  color: #cf4d74;
+  transition:
+    background 0.25s,
+    scale 0.25s var(--ease);
+}
+.slot:hover .slotMark > svg {
+  background: #cf4d74;
+  color: #fff;
+  scale: 1.1;
+}
+.slot[data-fresh="true"] {
+  animation: slotHit 0.5s 0.12s;
+}
+.slot[data-fresh="true"] .slotMark {
+  animation: slotInk 0.42s cubic-bezier(0.5, 0, 0.7, 1.3) both;
+}
+@keyframes slotInk {
+  from {
+    opacity: 0;
+    scale: 2.6;
+    rotate: 24deg;
+  }
+}
+@keyframes slotHit {
+  40% {
+    transform: scale(0.965) rotate(0.6deg);
+  }
+}
+.slotHearts i {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--u) * 7);
+  bottom: calc(var(--u) * 9);
+  width: calc(var(--u) * 5);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff7ea3' stroke='%23fff' stroke-width='1.5' d='M12 21S3 15 3 8.500A5 5 0 0 1 12 6a5 5 0 0 1 9 2.500C21 15 12 21 12 21Z'/%3E%3C/svg%3E")
+    center / contain;
+  opacity: 0;
+  animation: heartUp 0.95s 0.26s ease-out;
+}
+.slotHearts i:nth-child(2) {
+  --x: -16;
+  --y: -20;
+  animation-delay: 0.3s;
+}
+.slotHearts i:nth-child(3) {
+  --x: 5;
+  --y: -30;
+  animation-delay: 0.36s;
+}
+.slotHearts i:nth-child(4) {
+  --x: -26;
+  --y: -10;
+}
+.slotHearts i:nth-child(5) {
+  --x: -9;
+  --y: -34;
+  animation-delay: 0.42s;
+}
+.slotHearts i:nth-child(6) {
+  --x: -20;
+  --y: -31;
+  animation-delay: 0.33s;
+}
+@keyframes heartUp {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--u) * var(--x, -3)) calc(var(--u) * var(--y, -26));
+    scale: 1.15;
+  }
+}
+
+.bookPage[data-page="next"] {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  font: 600 calc(var(--u) * 4.2) / 1.5 var(--rounded);
+}
+.nextPoster {
+  position: relative;
+  width: calc(var(--u) * 52);
+  margin: 0 0 calc(var(--u) * 5.4);
+  padding: calc(var(--u) * 2.2);
+  background: #fff;
+  rotate: -2.5deg;
+  box-shadow: 0 calc(var(--u) * 1.6) calc(var(--u) * 4.4) #24314a47;
+}
+.nextPoster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.nextPoster .tape[data-at="left"] {
+  background-color: #ffd98c;
+}
+.nextPoster .tape[data-at="right"] {
+  background-color: #bfe6d4;
+}
+.nextPoster b {
+  position: absolute;
+  right: calc(var(--u) * -8);
+  bottom: calc(var(--u) * -4);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 23);
+  aspect-ratio: 1;
+  border: calc(var(--u) * 1.1) solid #fff;
+  border-radius: 50%;
+  background: #cf4d74;
+  color: #fff;
+  rotate: 10deg;
+  box-shadow: 0 4px 12px #24314a40;
+  font: 600 calc(var(--u) * 4.6) / 1.2 var(--rounded);
+}
+.bookPage[data-page="next"] h2 {
+  margin: 0;
+  color: inherit;
+  letter-spacing: 0;
+  font: 600 calc(var(--u) * 7) / 1.35 var(--rounded);
+}
+.bookPage[data-page="next"] a {
+  color: #c03f67;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bookPage[data-page="last"] .praewPrint {
+  top: calc(var(--u) * 14);
+  left: calc(var(--u) * 24);
+  padding-bottom: calc(var(--u) * 7);
+  rotate: 3deg;
+}
+.bookPage[data-page="last"] p {
+  position: absolute;
+  inset: auto 0 calc(var(--u) * 13);
+  color: #cf4d74;
+  text-align: center;
+  font: 700 calc(var(--u) * 10) / 1.1 var(--script);
+}
+
+.bookTurn {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--blue);
+  box-shadow: 0 8px 20px -6px #17395c99;
+  transition:
+    opacity 0.3s,
+    background 0.2s,
+    color 0.2s;
+}
+.bookTurn[data-side="back"] {
+  left: -26px;
+}
+.bookTurn[data-side="next"] {
+  right: -26px;
+}
+.bookTurn:hover {
+  background: #cf4d74;
+  color: #fff;
+}
+.bookTurn:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* One bar of glass, with the recap as its only loud button. */
 .passActions {
+  /* Above the shadow of the book. */
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  gap: 4px;
+  width: fit-content;
+  margin: 14px auto 0;
+  padding: 6px;
+  border-radius: 40px;
+  border: 1px solid var(--lens-line);
+  background:
+    linear-gradient(
+      140deg,
+      #ffffff40,
+      transparent 38%,
+      #b8e6ff2b 76%,
+      #ffffff33
+    ),
+    color-mix(in srgb, var(--paper) 52%, transparent);
+  box-shadow:
+    inset 0 2px 2px var(--lens-light),
+    inset 0 -2px 4px var(--lens-edge),
+    0 8px 24px #163c6124;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
 }
 .passActions button {
   gap: 8px;
-  padding: 0 20px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 22px;
   border-radius: 30px;
-  background: #ffffff24;
+  background: none;
+  color: var(--blue);
+  white-space: nowrap;
   font:
-    650 15.5px var(--body),
+    650 16px var(--body),
     var(--thai);
 }
-.passActions button:first-child {
-  background: #ffc3d0;
-  color: #5b1c33;
+.passActions button:hover {
+  transform: none;
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.passActions button:nth-child(2) {
+  padding-inline: 26px;
+  background: linear-gradient(100deg, #e2688c, #cf4d74);
+  color: #fff;
+}
+.passActions button:nth-child(2):hover {
+  filter: brightness(1.06);
 }
 .passActions button:disabled {
   opacity: 0.5;
@@ -115,25 +922,20 @@
   background: #ffe3e3;
   color: #7c2330;
 }
-.passHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-inline: 4px;
-  font-size: 16px;
-}
+
 .shapeTabs {
   display: inline-flex;
+  width: fit-content;
   padding: 4px;
   border-radius: 30px;
   background: var(--soft);
 }
 .shapeTabs button {
   min-height: 40px;
+  margin: 0;
   padding: 0 17px;
   border-radius: 30px;
+  background: none;
   color: var(--blue);
   font:
     650 14.5px var(--body),
@@ -146,249 +948,430 @@
   background: var(--blue);
   color: var(--paper);
 }
-.passBook {
-  display: grid;
-  gap: 30px;
-  padding: 30px 32px 36px;
-  border-radius: 28px;
-  background:
-    repeating-radial-gradient(
-      circle at 50% -30%,
-      transparent 0 21px,
-      #2f669812 21px 22px
-    ),
-    #fffaf0;
-  color: #24476b;
-  box-shadow: 0 10px 30px -10px #1d456933;
+
+/* The paper stays light at night, and so does what lies on it. */
+.bookPage .shapeTabs {
+  background: #dfecf7;
 }
-[data-theme="night"] .passBook {
-  background-color: #ece7f0;
+.bookPage .shapeTabs button {
+  color: #2f6698;
 }
-.passBook h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  margin: 0 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 2px dashed #2f669833;
-  color: inherit;
-  font: 600 20px/1.4 var(--rounded);
+.bookPage .shapeTabs button[aria-pressed="true"] {
+  background: #2f6698;
+  color: #fff;
 }
-.passBook h2 small {
-  font-size: 14px;
-  color: #56728d;
+[data-theme="night"] .bookPages {
+  filter: brightness(0.93);
 }
-.passBook ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 18px 12px;
-}
-.slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  width: 100%;
-  height: 100%;
-  padding: 4px;
-  border-radius: 18px;
-  text-align: center;
-}
-.slot:hover {
-  transform: none;
-}
-.slotInk {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 150px;
-  height: 146px;
-  margin-bottom: 4px;
-}
-.slotEmpty {
-  display: grid;
-  place-content: center;
-  width: 122px;
-  height: 122px;
-  border: 2px dashed #2f669866;
-  border-radius: 50%;
-  color: #4d6b88;
-  font-size: 12.5px;
-  line-height: 1.4;
-  transition:
-    background 0.25s,
-    scale 0.25s var(--ease);
-}
-.slotEmpty b {
-  font: 600 34px/1.1 var(--rounded);
-  opacity: 0.6;
-}
-.slot:hover .slotEmpty {
-  background: #2f669814;
-  scale: 1.04;
-}
-.slot .stampMark {
-  width: 142px;
-  animation: stampDown 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
-}
-@keyframes stampDown {
-  from {
-    opacity: 0;
-    transform: scale(1.7) rotate(9deg);
+
+@media (max-width: 760px) {
+  /* The book gets the room of the heading. */
+  .inner.inner[data-page="passport"] {
+    width: min(94%, 460px);
+    padding-top: 88px;
+  }
+  .inner.inner[data-page="passport"] .mast {
+    min-height: 44px;
+    margin-bottom: 6px;
+    padding: 0 60px;
+  }
+  .inner.inner[data-page="passport"] .mast .label,
+  .inner.inner[data-page="passport"] .mastTrain {
+    display: none;
+  }
+  .inner.inner[data-page="passport"] .mast h1 {
+    font-size: 26px;
+  }
+  .inner.inner[data-page="passport"] .backHome {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: 0;
+    translate: 0 -50%;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .passport {
+    display: block;
+  }
+  .passport .passYear {
+    position: absolute;
+    top: -54px;
+    right: 0;
+  }
+  .passport .passYear button {
+    gap: 8px;
+    font: 600 16px/1 var(--rounded);
+  }
+  .bookWrap {
+    --cover: 9px;
+    width: auto;
+  }
+  .bookTabs {
+    gap: 4px;
+    padding: 4px 16px 0;
+  }
+  .bookTabs button {
+    height: 38px;
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+  .book {
+    border-radius: 19px;
+    background-size:
+      20px 20px,
+      20px 20px,
+      auto;
+  }
+  .book::before {
+    inset: 3px;
+    border-width: 1.5px;
+    border-radius: 16px;
+  }
+  .bookPages {
+    height: clamp(560px, calc(100svh - 286px), 660px);
+    aspect-ratio: auto;
+  }
+  .bookPage {
+    --u: 1cqw;
+    flex-basis: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .bookPage[data-side="left"]::after {
+    background: linear-gradient(270deg, #7a5a3a26, transparent 6%);
+  }
+  /* Everything of the first two pages on one. */
+  .bookPage[data-page="all"] {
+    display: grid;
+    align-content: space-evenly;
+    gap: calc(var(--u) * 1.6);
+    padding: calc(var(--u) * 2.5) calc(var(--u) * 4.5) calc(var(--u) * 3);
+  }
+  .collage {
+    position: relative;
+    height: calc(var(--u) * 60);
+  }
+  .collage .praewPrint {
+    top: calc(var(--u) * 1);
+    left: calc(var(--u) * 5);
+    width: calc(var(--u) * 42);
+  }
+  .collage .countNote {
+    top: calc(var(--u) * 11);
+    right: calc(var(--u) * 4);
+    left: auto;
+    width: calc(var(--u) * 33);
+    padding: calc(var(--u) * 5) 0 calc(var(--u) * 3.4);
+    rotate: 3deg;
+    font-size: calc(var(--u) * 3.8);
+  }
+  .collage .passCount strong {
+    font-size: calc(var(--u) * 19);
+  }
+  /* The newest stamps side by side, none over another. */
+  .stickerRow {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: calc(var(--u) * 1);
+  }
+  .stickerRow .stuck {
+    position: static;
+    width: calc(var(--u) * 16.8);
+    rotate: -5deg;
+  }
+  .stickerRow .stuck:nth-child(even) {
+    rotate: 5deg;
+  }
+  .bookPage[data-page="all"] :is(.nameLabel, .heartCard) {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin-inline: calc(var(--u) * 4);
+  }
+  .nameLabel {
+    margin-top: calc(var(--u) * 2);
+  }
+  .nameLabel small {
+    font-size: calc(var(--u) * 3.7);
+  }
+  .nameLabel > b {
+    font-size: calc(var(--u) * 3.5);
+  }
+  .heartCard {
+    padding: calc(var(--u) * 2.4) calc(var(--u) * 6) calc(var(--u) * 3);
+    border-width: 1.5px;
+    font-size: calc(var(--u) * 4);
+  }
+  .bookPage[data-page="sheet"] {
+    gap: calc(var(--u) * 4);
+    padding: calc(var(--u) * 5) calc(var(--u) * 5.5) calc(var(--u) * 5.5);
+  }
+  .sheetTop h2 {
+    font-size: calc(var(--u) * 5);
+  }
+  .sheetTop p {
+    font-size: calc(var(--u) * 4.2);
+  }
+  .slots {
+    column-gap: calc(var(--u) * 4);
+  }
+  .slots li:nth-child(-n + 4) {
+    padding-bottom: calc(var(--u) * 4);
+  }
+  .slotMark {
+    width: calc(var(--u) * 14.5);
+  }
+  .slotMark > svg {
+    width: calc(var(--u) * 10.5);
+    height: calc(var(--u) * 10.5);
+    padding: calc(var(--u) * 2.5);
+  }
+  .slotText {
+    right: calc(var(--u) * 16);
+  }
+  .slotText strong {
+    font-size: calc(var(--u) * 3.6);
+  }
+  .slotText time {
+    font-size: calc(var(--u) * 3.3);
+  }
+  .bookPage[data-page="next"] {
+    padding-bottom: 46px;
+    font-size: calc(var(--u) * 4.8);
+  }
+  .nextPoster {
+    width: calc(var(--u) * 62);
+  }
+  /* A finger swipes. The buttons would cover the photos. */
+  .bookTurn {
+    display: none;
+  }
+  .passActions {
+    width: auto;
+    margin-top: 14px;
+  }
+  .passActions button {
+    width: 50px;
+    min-height: 48px;
+    padding: 0;
+  }
+  .passActions button:nth-child(2) {
+    flex: 1;
+  }
+  /* Still read out, only not shown. */
+  .passActions span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .passNote {
+    margin-top: 16px;
   }
 }
-.slotInk img {
-  width: 122px;
-  height: 138px;
-  padding: 5px 5px 14px;
-  object-fit: cover;
-  background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 5px 14px #1d456933;
-  rotate: -4deg;
-}
-.slotInk[data-photo="true"] .stampMark {
-  position: absolute;
-  right: -6px;
-  bottom: -8px;
-  width: 84px;
-  border-radius: 50%;
-  background: #fffaf0e6;
-}
-.slot strong {
-  font: 600 15.5px/1.4 var(--rounded);
-}
-.slot time {
-  letter-spacing: 0;
-  font-size: 13px;
-  color: #56728d;
-}
-.passNext {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 14px 22px;
-  border: 1.5px dashed var(--line);
-  border-radius: 22px;
-  background: var(--soft);
-  color: var(--blue);
-  font-weight: 650;
-}
-.passNext small {
-  display: block;
-  font-size: 13px;
-  font-weight: 550;
-  opacity: 0.85;
-}
+
 .sheetRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 4px 10px;
 }
 .inkButton,
 .lineButton,
 .plainButton {
   gap: 8px;
-  padding: 0 20px;
+  min-height: 48px;
+  padding: 0 22px;
   border-radius: 30px;
   font:
-    650 15.5px var(--body),
+    650 16px var(--body),
     var(--thai);
 }
-.inkButton {
-  background: var(--blue);
-  color: var(--paper);
+.inkButton,
+dialog .inkButton {
+  background: linear-gradient(100deg, #e2688c, #cf4d74);
+  color: #fff;
 }
 .lineButton {
   border: 1.5px solid var(--line);
   color: var(--blue);
 }
-.plainButton {
-  padding: 0 10px;
+.plainButton,
+dialog .plainButton {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
   color: var(--ink);
   font-size: 14px;
 }
 :is(.inkButton, .lineButton):disabled {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 .passSheet {
   inset: 0;
-  width: min(94vw, 430px);
+  width: min(94vw, 440px);
   height: fit-content;
-  max-height: 94dvh;
+  max-height: 96dvh;
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 28px;
+  border-radius: 30px;
   overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.passSheet::backdrop {
+  background: #14294680;
+  backdrop-filter: blur(6px);
+  animation: sheetFade 0.3s;
 }
 .passSheet[open] {
-  animation: sheetUp 0.32s var(--ease);
+  animation: sheetUp 0.45s cubic-bezier(0.18, 0.89, 0.3, 1.06);
+}
+.passSheet[data-leaving="true"] {
+  animation: sheetUp 0.24s ease-in reverse forwards;
+}
+.passSheet[data-leaving="true"]::backdrop {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+@keyframes sheetFade {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes sheetUp {
   from {
     opacity: 0;
-    translate: 0 24px;
+    transform: translateY(60px) scale(0.97);
   }
 }
 .passSheet > div {
   display: grid;
-  gap: 12px;
-  padding: 22px 22px 24px;
+  gap: 13px;
+  padding: 22px 22px 20px;
 }
 .passSheet button {
   margin-left: 0;
 }
 .passSheet h2 {
-  padding-right: 50px;
+  padding-right: 52px;
   font: 600 22px/1.35 var(--rounded);
   color: var(--blue);
 }
 .passSheet .sheetClose {
   position: absolute;
+  z-index: 2;
   top: 14px;
   right: 14px;
   border-radius: 50%;
   background: var(--soft);
   color: var(--blue);
 }
+/* Asks before a stamp is taken back. */
+.askSheet {
+  width: min(88vw, 340px);
+  border: 7px solid #f7b3c6;
+  outline: 2px dashed #fff;
+  outline-offset: -5px;
+}
+.askSheet > div {
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 20px 20px;
+  text-align: center;
+}
+.askSheet .sheetClose {
+  display: none;
+}
+.askSheet .stampMark {
+  animation: stampLoose 1.1s 0.25s both;
+}
+@keyframes stampLoose {
+  0%,
+  100% {
+    rotate: -8deg;
+  }
+  25% {
+    rotate: 5deg;
+  }
+  50% {
+    rotate: -13deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+}
+.passSheet.askSheet h2 {
+  margin: 4px 0 0;
+  padding: 0;
+}
+.askSheet p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.askRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+.askSheet .askRow button {
+  padding: 0 10px;
+  border-radius: 30px;
+}
 .sheetInfo {
-  margin-top: -8px;
-  font-size: 14px;
+  margin-top: -9px;
+  font-size: 14.5px;
   line-height: 1.55;
+}
+/* The print keeps its white frame at night too. */
+.polaroidPad {
+  position: relative;
+  width: min(100%, 330px);
+  margin: 6px auto 8px;
+  padding: 14px 14px 10px;
+  border-radius: 8px;
+  background: #fffdf8;
+  box-shadow: 0 16px 36px -8px #1d456959;
+  rotate: -1.6deg;
 }
 .photoDrop {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 220px;
+  aspect-ratio: 1;
+  max-height: 44dvh;
+  width: 100%;
   overflow: hidden;
-  border-radius: 20px;
-  background: #fffaf0;
+  border-radius: 4px;
+  background: #e8f1f8;
   cursor: pointer;
 }
 .photoDrop img {
-  width: 100%;
-  max-height: 46dvh;
-  object-fit: contain;
-}
-.photoDrop span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 14px;
-  padding: 8px 16px;
-  border-radius: 30px;
-  background: #24476b;
-  color: #fff6e6;
-  font-size: 14.5px;
-  font-weight: 650;
-}
-.photoDrop[data-photo="true"] span {
   position: absolute;
-  bottom: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: photoDevelop 1.6s both;
+}
+@keyframes photoDevelop {
+  from {
+    filter: brightness(1.9) saturate(0) blur(6px);
+  }
+}
+.photoEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: #2f6698;
+  font-weight: 650;
 }
 /* Out of sight but still reached by the keyboard. */
 .photoDrop input {
@@ -398,103 +1381,674 @@
   cursor: pointer;
 }
 .photoDrop:focus-within {
-  outline: 3px solid #c45057;
+  outline: 3px solid #cf4d74;
 }
-.noteField {
-  font-size: 14px;
-  font-weight: 650;
-}
-.noteField textarea {
+.polaroidPad textarea {
   display: block;
-  width: 100%;
-  margin-top: 5px;
-  padding: 10px 14px;
+  width: 74%;
+  margin-top: 8px;
+  padding: 4px 6px;
   resize: none;
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  background: var(--page);
-  color: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #a8345a;
   font:
-    500 16px/1.5 var(--body),
+    700 21px/1.35 var(--script),
+    var(--hand),
     var(--thai);
+}
+.inner .passport .polaroidPad textarea:focus {
+  outline: 2px dashed #a8345a66;
+}
+.polaroidPad textarea::placeholder {
+  color: #a8345a8c;
+}
+.polaroidPad .stampMark {
+  position: absolute;
+  right: -14px;
+  bottom: -12px;
+  width: 132px;
+  pointer-events: none;
+}
+
+.shareSheet {
+  height: min(96dvh, 860px);
+}
+.shareSheet > div {
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 .shareCard {
   display: grid;
-  justify-items: center;
-  gap: 13px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 0;
 }
 .sharePreview {
+  container-type: size;
+  position: relative;
+  min-height: 190px;
+}
+/* As large as fits, so the stamps on it know where they are. */
+.shareStage {
+  position: absolute;
+  inset: 54px 0 0;
+  width: min(100cqw, (100cqh - 54px) * var(--ratio));
+  aspect-ratio: var(--ratio);
+  height: auto;
+  margin: auto;
+  animation: cardIn 0.5s cubic-bezier(0.18, 0.89, 0.3, 1.1);
+}
+.shareStage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px #14324f59;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(24deg) scale(0.93);
+  }
+}
+.placed {
+  position: absolute;
+  z-index: 1;
+  aspect-ratio: 1;
+  translate: -50% -49%;
+  touch-action: none;
+}
+.placed[data-active="true"] {
+  z-index: 2;
+}
+.shareStage .placedMark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 18%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  outline-offset: 1px;
+  transition: scale 0.25s var(--ease);
+}
+.shareStage .placedMark:hover {
+  transform: none;
+  scale: 1.04;
+}
+.placed[data-active="true"] .placedMark {
+  outline: 2px dashed #cf4d74;
+}
+.placed[data-held="true"] .placedMark {
+  scale: 1.07;
+  cursor: grabbing;
+}
+.shareStage .placedOff,
+.placedTurn {
+  position: absolute;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: min(54dvh, 480px);
-}
-.sharePreview img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
   min-height: 0;
-  border-radius: 14px;
-  box-shadow: 0 10px 28px #14324f40;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2b4d70;
+  color: #fff;
+  box-shadow: 0 2px 7px #24314a66;
+}
+.shareStage .placedOff {
+  top: -13px;
+  left: -13px;
+}
+.placedTurn {
+  right: -13px;
+  bottom: -13px;
+  background: #cf4d74;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+/* A finger needs more than the eye does. */
+:is(.placedOff, .placedTurn)::after {
+  position: absolute;
+  inset: -9px;
+  content: "";
+}
+.shareTools {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.shareStyles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.shareStyles button {
+  flex-direction: column;
+  gap: 5px;
+  min-height: 64px;
+  margin: 0;
+  padding: 8px 2px 7px;
+  border: 2px solid transparent;
+  border-radius: 17px;
+  background: var(--soft);
+  color: var(--blue);
+  font:
+    650 12px/1.3 var(--body),
+    var(--thai);
+}
+.shareStyles button:hover {
+  transform: none;
+  border-color: #f3b3c5;
+}
+.shareStyles button[aria-pressed="true"] {
+  border-color: #cf4d74;
+  background: #fff0f4;
+  color: #a8345a;
+}
+.shareStyles i {
+  width: 20px;
+  height: 27px;
+  border-radius: 4px;
+  background: conic-gradient(
+    from 40deg,
+    #ff9fc0,
+    #ffe08a,
+    #8fe3c4,
+    #8fc4ff,
+    #c7a6ff,
+    #ff9fc0
+  );
+  box-shadow: 0 2px 5px #1d456940;
+}
+.shareStyles i[data-style="ticket"] {
+  background:
+    radial-gradient(circle at 0 68%, var(--soft) 3px, transparent 3.5px),
+    radial-gradient(circle at 100% 68%, var(--soft) 3px, transparent 3.5px),
+    linear-gradient(#2f6698 22%, #ffafbf 22% 28%, #fff3da 28%);
+}
+.shareStyles i[data-style="booth"] {
+  background:
+    linear-gradient(#ef7f9f, #ef7f9f) 3px 3px / 6px 8px no-repeat,
+    linear-gradient(#7fb8e4, #7fb8e4) 11px 3px / 6px 8px no-repeat,
+    linear-gradient(#ffcf7d, #ffcf7d) 3px 13px / 6px 8px no-repeat,
+    linear-gradient(#9fd9bf, #9fd9bf) 11px 13px / 6px 8px no-repeat,
+    #fff;
+}
+.shareStyles i[data-style="spread"] {
+  width: 31px;
+  background:
+    linear-gradient(90deg, transparent 47%, #c9a98a 47% 53%, transparent 53%),
+    linear-gradient(#7fb8e4, #7fb8e4) 5px 7px / 8px 9px no-repeat,
+    linear-gradient(#fff0bd, #fff0bd) 18px 7px / 8px 8px no-repeat,
+    radial-gradient(#ef7f9f 1.4px, transparent 1.8px) 17px 17px / 5px 5px
+      repeat-x,
+    #fffcf4;
+  box-shadow: inset 0 0 0 2px #f08ea9;
+}
+.shareStyles i[data-style="book"] {
+  background:
+    linear-gradient(#fff0bd, #fff0bd) 11px 7px / 5px 6px no-repeat,
+    linear-gradient(#7fb8e4, #7fb8e4) 4px 6px / 6px 8px no-repeat,
+    radial-gradient(#ef7f9f 1.6px, transparent 2px) 2px 15px / 5px 6px repeat-x,
+    #fffcf4;
+  box-shadow: inset 0 0 0 2px #f08ea9;
+}
+.sharePhotos {
+  display: flex;
+  gap: 8px;
+  margin-inline: -22px;
+  padding: 3px 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sharePhotos :is(li > button:first-child, .addPhoto) {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 80px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--soft);
+  outline-offset: 2px;
+}
+.sharePhotos button:hover {
+  transform: none;
+}
+.sharePhotos li {
+  position: relative;
+  flex: none;
+  list-style: none;
+}
+/* The fan's own pictures go in here. */
+.sharePhotos li > .addPhoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 2px dashed #ef8fab;
+  background: #fff0f4;
+  color: #c03f67;
+  cursor: pointer;
+  font: 650 12px/1.2 var(--thai);
+}
+.sharePhotos li > .addPhoto:hover {
+  background: #ffe1ea;
+}
+.sharePhotos .addPhoto:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+}
+.sharePhotos .addPhoto input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.passSheet .sharePhotos .dropPhoto {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2b4d70;
+  color: #fff;
+}
+.shareTrouble {
+  margin: 0;
+  color: #b3264c;
+  font-size: 14px;
+}
+.sharePhotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.sharePhotos button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #cf4d74;
+}
+.sharePhotos button[aria-pressed] svg {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #cf4d74;
+  color: #fff;
+}
+/* The headings show where there is room for them. */
+.shareButtons .lineButton span[data-always="false"] {
+  display: none;
+}
+.shareShape i {
+  width: 9px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+.shareShape i[data-shape="post"] {
+  width: 11px;
+  height: 13px;
+}
+.shareTool {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+}
+.shareTool .shapeTabs button {
+  white-space: nowrap;
+  min-height: 34px;
+  padding: 0 20px;
+}
+.shareStage .cutSpot {
+  position: absolute;
+  z-index: 3;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 9px;
+  background: none;
+}
+.shareStage .cutSpot:hover {
+  transform: none;
+}
+.shareStage .cutSpot[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px #cf4d74,
+    0 0 0 6px #ffffffd9;
+}
+.cutSpot span {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #cf4d74;
+  color: #fff;
+  font: 650 11.5px/1.3 var(--thai);
+  white-space: nowrap;
+  translate: -50%;
+}
+[data-picking="true"] .placed {
+  pointer-events: none;
+}
+.shareTool p {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #cf4d74;
+  color: #fff;
+  font: 650 13px/1.5 var(--rounded);
+}
+.shareTool > div:last-child:not(.shapeTabs) {
+  display: flex;
+  gap: 2px;
+}
+.passSheet .tidy {
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 9px;
+  border-radius: 20px;
+  background: none;
+  color: var(--blue);
+  white-space: nowrap;
+  font: 650 13px/1 var(--thai);
+}
+.tidy:disabled {
+  opacity: 0.4;
+}
+.stampHint {
+  margin: -4px 0 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.sharePhotos li > .pickStamp:first-child {
+  height: 64px;
+  padding: 3px;
+  background: #fff6ec;
+}
+.sharePhotos .pickStamp[aria-pressed="false"] .stickerMark {
+  opacity: 0.45;
 }
 .shareButtons {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
 }
-@media (max-width: 700px) {
-  .passport {
-    gap: 16px;
+.shareButtons .inkButton {
+  flex: 1;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.shareButtons button:hover {
+  transform: none;
+}
+.shareButtons .lineButton {
+  width: 48px;
+  padding: 0;
+}
+.shareShape {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+}
+.shareShape button {
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+}
+.shareSheet {
+  background:
+    radial-gradient(70% 38% at 0 12%, #ffc9d9b3, transparent),
+    radial-gradient(80% 44% at 100% 46%, #bfe2fab3, transparent),
+    radial-gradient(80% 36% at 10% 100%, #dccffbb3, transparent), var(--paper);
+}
+/* The share button says it already. */
+.shareSheet h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.shareSheet :is(.shareTools, .shareShape, .sheetClose) {
+  border: 1px solid var(--lens-line);
+  background:
+    linear-gradient(
+      140deg,
+      #ffffff40,
+      transparent 38%,
+      #b8e6ff2b 76%,
+      #ffffff33
+    ),
+    color-mix(in srgb, var(--paper) 52%, transparent);
+  box-shadow:
+    inset 0 2px 2px var(--lens-light),
+    inset 0 -2px 4px var(--lens-edge),
+    0 8px 24px #163c6124;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+.shareSheet .shareTools {
+  border-radius: 30px;
+}
+/* The chosen one is a drop of clearer glass, so only the share button is loud. */
+.shareSheet .shareTool .shapeTabs {
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.shareSheet .shapeTabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  color: var(--blue);
+  box-shadow:
+    inset 0 1px 1px var(--lens-light),
+    0 2px 8px #163c6126;
+}
+.shareSheet .shapeTabs button[aria-pressed="false"] {
+  opacity: 0.7;
+}
+.shareSheet .shareStyles button {
+  background: none;
+}
+.shareSheet .shareStyles button[aria-pressed="true"] {
+  border-color: transparent;
+  color: color-mix(in srgb, #d8456f 72%, var(--blue));
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  box-shadow: 0 2px 10px #163c6121;
+}
+.shareSheet .shareButtons .lineButton {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+/* On a small screen: the picture, and one pane of glass under it with one tray at a time. */
+@media (max-width: 859px) {
+  :is(.stampHint, .shareTool p),
+  .shareCard[data-tool="style"] .sharePhotos,
+  .shareCard:not([data-tool="style"]) .shareStyles {
+    display: none;
   }
-  .passCover {
-    grid-template-columns: minmax(0, 1fr);
-    border-radius: 24px;
+  .shareTool .shapeTabs button {
+    min-width: 58px;
+    padding-inline: 14px;
   }
-  .passEmblem {
-    grid-auto-flow: column;
-    align-items: center;
-    justify-content: start;
-    padding: 13px 20px;
-    border: 0;
-    border-bottom: 2px dashed #ffffff40;
+  .shareTool .tidy {
+    width: 40px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0;
   }
-  .passEmblem svg {
-    width: 44px;
+  .tidy span {
+    display: none;
   }
-  .passEmblem span {
-    font-size: 19px;
+  .shareStage .placedOff {
+    top: -20px;
+    left: -20px;
   }
-  .passHolder {
-    gap: 13px;
-    padding: 18px 20px 22px;
+  .placedTurn {
+    right: -20px;
+    bottom: -20px;
   }
-  .passHolder input {
-    font-size: 23px;
+  .shareStyles button {
+    min-height: 74px;
   }
-  .passActions button {
+  .sharePhotos :is(li > button:first-child, .addPhoto) {
+    width: 56px;
+    height: 68px;
+  }
+  .sharePhotos li > .pickStamp:first-child {
+    width: 68px;
+    height: 68px;
+  }
+  .shareSheet {
+    height: 96dvh;
+  }
+  .shareSheet > div {
+    padding: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .shareSheet .sharePreview {
+    margin: 14px 16px 0;
+  }
+  .shareSheet .shareShape {
+    left: 0;
+    translate: none;
+  }
+  .shareSheet .shareTools {
+    margin: 0 10px calc(10px + env(safe-area-inset-bottom));
+    padding: 10px 12px 12px;
+  }
+  .shareTool {
+    order: -1;
+  }
+  .shareSheet .sharePhotos {
+    margin-inline: -12px;
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 859px) and (max-height: 700px) {
+  .shareSheet .shareTools {
+    gap: 8px;
+  }
+}
+@media (min-width: 860px) {
+  .styleTab {
+    display: none;
+  }
+  /* The card on a sheet of the book, and beside it all there is to choose. */
+  .shareSheet {
+    width: min(94vw, 940px);
+    height: min(92dvh, 760px);
+  }
+  .shareSheet > div {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 400px;
+    gap: 22px;
+    padding: 20px;
+  }
+  .shareSheet .shareCard {
+    display: contents;
+  }
+  .shareSheet .shareStage {
+    inset: 58px 0 0;
+    width: min(100cqw, (100cqh - 58px) * var(--ratio));
+  }
+  .shareSheet .shareTools {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    margin-top: 58px;
+    padding: 16px;
+  }
+  .shareSheet .shareStyles button {
+    min-height: 88px;
+    font-size: 13px;
+  }
+  .shareSheet .shareStyles i {
+    scale: 1.2;
+    margin-bottom: 5px;
+  }
+  .shareSheet .sharePhotos {
+    display: grid;
     flex: 1;
-    padding: 0 10px;
-    white-space: nowrap;
+    min-height: 0;
+    grid-template-columns: repeat(4, 1fr);
+    align-content: start;
+    gap: 10px;
+    margin: 0 -5px;
+    padding: 5px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
   }
-  .passBook {
-    gap: 24px;
-    padding: 20px 12px 26px;
-    border-radius: 24px;
+  .shareSheet .sharePhotos :is(li > button:first-child, .addPhoto) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
   }
-  .passBook h2 {
-    margin-inline: 6px;
+  .shareSheet .sharePhotos li > .pickStamp:first-child {
+    height: auto;
+    aspect-ratio: 1;
   }
-  .passBook ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 4px;
+  .shareSheet .shareButtons :is(.lineButton, .inkButton) {
+    min-height: 52px;
   }
-  .slotInk {
-    width: 138px;
+  .shareSheet .shareButtons .lineButton {
+    width: 52px;
+  }
+}
+@media (max-width: 760px) {
+  .passSheet {
+    width: 100vw;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 30px 30px 0 0;
+  }
+  .passSheet > div {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  @keyframes sheetUp {
+    from {
+      transform: translateY(100%);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slot .stampMark,
-  .passSheet[open] {
-    animation: none;
+  .passport *,
+  .passport *::after,
+  .passSheet,
+  .passSheet::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

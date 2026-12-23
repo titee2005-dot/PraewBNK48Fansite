@@ -30,6 +30,14 @@ const script = localFont({
   preload: false,
   weight: "400 700",
 });
+// Thai beside Caveat, which has no Thai letters. It comes in one weight.
+const hand = localFont({
+  src: "./fonts/sriracha-thai.woff2",
+  variable: "--hand",
+  display: "swap",
+  preload: false,
+  weight: "400 700",
+});
 const body = localFont({
   src: "../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2",
   variable: "--body",
@@ -70,6 +78,7 @@ export default async function Layout({
       className={[
         display.variable,
         script.variable,
+        hand.variable,
         body.variable,
         thai.variable,
       ].join(" ")}

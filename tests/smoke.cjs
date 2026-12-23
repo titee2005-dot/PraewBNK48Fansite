@@ -172,7 +172,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       }
       if (path === "/schedule") {
         assert.ok((await p.locator(".departure").count()) >= 26);
-        await btn("ทุกกิจกรรม").click();
+        await btn("กิจกรรม ทุกกิจกรรม").click();
         await btn("Roadshow").click();
         assert.equal(await p.locator(".departure").count(), 4);
       }

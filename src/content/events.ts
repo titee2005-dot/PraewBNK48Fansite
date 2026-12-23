@@ -259,3 +259,44 @@ export const events: Station[] = [
     venue: "MCC Hall, The Mall Lifestore Bangkapi",
   },
 ];
+// A photo of Praew from the day, or posted within days of it, for the windows of the yearly recap.
+// Events without one show their poster.
+const page = (id: string) => "/images/pages/" + id + ".webp";
+const praew = (name: string) => "/images/praew/" + name + ".webp";
+export const eventPhotos: Record<string, string> = {
+  0: page("1801806691303601"),
+  1: page("1460298326090027"),
+  2: page("1695286458634721"),
+  3: page("1764211995063071"),
+  4: page("1779593597161192"),
+  5: praew("election-smile"),
+  6: praew("journey-point"),
+  7: page("1769669151486970"),
+  8: page("1765214875265731"),
+  9: praew("handshake"),
+  11: page("1833273044524276"),
+  12: page("1747876070332945"),
+  13: page("1667079588307878"),
+  14: page("1680091873688747"),
+  15: page("1397227879063077"),
+  17: page("1636986784464689"),
+  21: page("1647207490098883"),
+  22: page("1366097288207879"),
+  23: page("1242239580606080"),
+};
+// What fits on a small stamp. Other events use the last part of their title.
+export const shortNames: Record<string, string> = {
+  0: "Praew & Wawa",
+  3: "Shock Me Girls",
+  5: "GE Final",
+  7: "SX 2026",
+  10: "Busking",
+  11: "Haunted",
+  12: "Halloween",
+  17: "Fan Festival",
+  18: "GE 2026",
+  19: "Charity Concert",
+  20: "Emmy Birthday",
+  21: "Special Olympics",
+  23: "48EXPO",
+};

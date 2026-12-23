@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Download, Stamp, Trash2 } from "lucide-react";
+import { Dropdown } from "./Dropdown";
 import { useToday } from "./useToday";
 function useSaved<T>(key: string) {
   const [items, setItems] = useState<T[]>([]),
@@ -269,13 +270,15 @@ export function Souvenir({
             />
           </label>
         )}
-        <label>
+        <div className="souvenirDesign">
           แบบ
-          <select value={design} onChange={(e) => change(e.target.value)}>
-            <option>Coast</option>
-            <option>Sky</option>
-          </select>
-        </label>
+          <Dropdown
+            label="แบบ"
+            value={design}
+            options={["Coast", "Sky"]}
+            change={change}
+          />
+        </div>
         <div className="filters">
           {themes.map(([t], i) => (
             <button key={t} aria-pressed={theme === i} onClick={() => pick(i)}>
