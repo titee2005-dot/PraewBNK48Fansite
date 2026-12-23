@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
     pages[slug][0],
     pages[slug][1] + " · Praew BNK48",
     slug === "gallery" || slug === "discography"
-      ? "/images/praew/roadshow.webp"
+      ? "/images/praew/roadshow-white.webp"
       : undefined,
   );
 }
@@ -126,9 +126,7 @@ export default async function PageView({ params }: Props) {
           </p>
         ))}
         <p>
-          ภาพที่ระบุ CC BY-SA ถ่ายโดย Chanokchon เผยแพร่ผ่าน Wikimedia Commons
-          ไฟล์ต้นฉบับไม่ผ่านการแต่งภาพ เว็บไซต์ปรับขนาด บีบอัด และจัดกรอบตามหน้าจอ
-          ภาพที่ปรับใช้ยังอยู่ภายใต้ CC BY-SA 4.0
+          เว็บไซต์ปรับขนาด บีบอัด และจัดกรอบภาพตามหน้าจอ
           การใช้ภาพไม่ได้หมายถึงการรับรองเว็บไซต์โดยช่างภาพหรือ BNK48
         </p>
         <p>

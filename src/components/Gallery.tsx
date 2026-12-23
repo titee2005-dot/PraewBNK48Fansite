@@ -123,7 +123,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
                 sizes={
                   compact
                     ? "(max-width: 700px) 45vw, 400px"
-                    : "(max-width: 700px) 46vw, 400px"
+                    : "(max-width: 700px) 31vw, 400px"
                 }
                 alt={photo.alt || photo.name}
               />

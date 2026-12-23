@@ -154,15 +154,30 @@ figcaption strong {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 10px;
   }
+  .polaroids figure {
+    padding: 6px 6px 0;
+  }
+  /* Three to a row. The name and credit show once a photo is opened. */
   .photoWall {
-    columns: 2 auto;
-    column-gap: 10px;
+    columns: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
   .photoWall figure {
-    margin-bottom: 10px;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border-radius: 10px;
+    overflow: hidden;
   }
-  :is(.polaroids, .photoWall) figure {
-    padding: 6px 6px 0;
+  .photoWall figcaption {
+    display: none;
+  }
+  .photoWall img {
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    object-position: 50% 18%;
   }
   figcaption strong {
     font-size: 18px;

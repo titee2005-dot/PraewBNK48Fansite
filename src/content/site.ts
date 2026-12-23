@@ -64,7 +64,6 @@ export type Photo = {
   credit: string;
   source: string;
   date?: string;
-  license?: string;
   category?: string;
   // Set on photos that work as a cover. `focus` keeps the face in frame on narrow screens,
   // "tall" lays an upright photo on the right.
@@ -79,37 +78,6 @@ export const photoCategories = [
   "แพรวโพสต์เอง",
   "กิจกรรม",
 ];
-export const license = "https://creativecommons.org/licenses/by-sa/4.0/";
-export const photographer = "Chanokchon";
-export const portraits: Photo[] = [
-  {
-    src: "/images/praew/roadshow.webp",
-    name: "Kimi to Doko ka e Ikitai",
-    alt: "แพรว BNK48 ในชุดสีน้ำเงินขาวบนเวทีโรดโชว์ อยากจะไปกับเธอ ที่เทอร์มินอล 21 พระราม 3",
-    date: "17 Oct 2026",
-    credit: photographer,
-    category: "บนเวที",
-    license,
-    width: 1350,
-    height: 1800,
-    source:
-      "https://commons.wikimedia.org/wiki/File:Praew_BNK48_@BNK48,_CGM48_Kimi_to_Doko_ka_e_Ikitai_Roadshow_17-10-2026.jpg",
-  },
-  {
-    src: "/images/praew/debut.jpg",
-    name: "6th Generation Debut Stage",
-    alt: "แพรว BNK48 ยิ้มบนเวทีเดบิวต์รุ่นที่ 6 ที่เอ็มบีเค เซ็นเตอร์",
-    date: "11 Oct 2025",
-    credit: photographer,
-    category: "บนเวที",
-    license,
-    width: 1200,
-    height: 1600,
-    source:
-      "https://commons.wikimedia.org/wiki/File:Praew_BNK48_@BNK48_6th_Generation_Debut_Stage_11-10-2025.jpg",
-  },
-];
-
 // Promotional photos by BNK48. The source is the page that keeps the full-size file.
 const promo = (
   file: string,
@@ -318,7 +286,6 @@ export const photos: Photo[] = [
   birthday("smile", 5, "แพรวยิ้มกว้างหลังเค้กวันเกิดสีชมพู", 1365, 2048),
   firstCover,
   bouquet,
-  balloons,
   electionSmile,
   journeyLights,
   onStage(
@@ -338,7 +305,6 @@ export const photos: Photo[] = [
     2000,
     1145,
   ),
-  portraits[0],
   birthday("star", 12, "แพรวยิ้มพร้อมช่อดอกไม้สีชมพู", 1365, 2048),
   birthday("bouquet", 1, "แพรวกอดช่อดอกไม้หน้าฉากวันเกิดสีชมพู", 1365, 2048),
   onStage(
@@ -358,13 +324,6 @@ export const photos: Photo[] = [
     1215,
   ),
   birthday("cake", 7, "แพรวยิ้มหลังเค้กวันเกิด", 2000, 1333),
-  onStage(
-    "stadium",
-    "Charity Football Match",
-    "แพรวโบกมือกลางสนามฟุตบอลธันเดอร์โดม",
-    "2094339056729776538/photo/4",
-    "29 Aug 2026",
-  ),
   {
     src: "/images/praew/first-step.jpg",
     name: "First Step",
@@ -375,15 +334,6 @@ export const photos: Photo[] = [
     width: 2048,
     height: 1365,
   },
-  promo(
-    "ponytail",
-    "Shushu Ribbon",
-    "แพรวผูกโบสีชมพูในชุดลายทางสีฟ้า",
-    "Ponytail_to_Shushu_promotional_image_(2)",
-    1501,
-    1501,
-  ),
-  portraits[1],
   promo(
     "carriage",
     "Somewhere by Train",
@@ -418,14 +368,6 @@ export const photos: Photo[] = [
     "Nov 2026",
     "กิจกรรม",
   ),
-  promo(
-    "confession",
-    "Masaka no Confession",
-    "แพรวยิ้มในชุดสูทสีน้ำตาล",
-    "Masaka_no_Confession_promotional_image_(2)",
-    1500,
-    1500,
-  ),
   birthday("joy", 9, "แพรวถือไมค์พูดคุยอย่างร่าเริง", 2000, 1333),
   promo(
     "war-goddess",
@@ -434,22 +376,6 @@ export const photos: Photo[] = [
     "Sports_Day_2026_promotional_image",
     2000,
     2500,
-  ),
-  promo(
-    "painter-wide",
-    "Masaka no Confession",
-    "แพรวสวมผ้ากันเปื้อนนั่งพิงเก้าอี้ในห้องศิลปะ",
-    "Masaka_no_Confession_promotional_image_(3)",
-    2000,
-    1070,
-  ),
-  promo(
-    "red-fan",
-    "Cultural Ambassador",
-    "แพรวในชุดจีนสีเขียวถือพัด",
-    "Thai-Chinese_Cultural_Ambassador_profile_photo_(October_2025)",
-    1500,
-    1500,
   ),
   own(
     "own-stage",
@@ -530,26 +456,6 @@ export const photos: Photo[] = [
     1536,
     2048,
     { focus: "45% 0%", frame: "tall", phone: true },
-  ),
-  own(
-    "own-dinner",
-    "TikTok",
-    "แพรวที่โต๊ะอาหารในร้านไฟสีชมพู",
-    "2097548608472252885/photo/1",
-    "9 Sep 2026",
-    1152,
-    2048,
-    { focus: "55% 70%", frame: "tall", phone: true },
-  ),
-  own(
-    "own-laugh",
-    "TikTok",
-    "แพรวหัวเราะที่โต๊ะอาหาร",
-    "2097548409918070930/photo/3",
-    "9 Sep 2026",
-    1536,
-    2048,
-    { focus: "45% 40%", frame: "tall", phone: true },
   ),
 ];
 export function pageMeta(

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { channels } from "@/content/archive";
 import { openPages, type Page } from "@/content/site";
 import { external } from "./BrandMark";
@@ -43,6 +44,11 @@ export function Footer() {
         <span lang="en">All the way Beside Praew. · Unofficial fansite</span>
         <br />
         เว็บไซต์แฟนคลับเพื่อสนับสนุนแพรว ไม่มีส่วนเกี่ยวข้องกับ BNK48 หรือ iAM
+      </p>
+      <p className="madeWith" lang="en">
+        © {new Date().getFullYear()} Made with
+        <Heart size={14} fill="currentColor" role="img" aria-label="love" />
+        BNK_Story
       </p>
     </footer>
   );

@@ -46,7 +46,7 @@ async function announcements(known: Station[], today: string) {
         date,
         venue,
         source: post ?? image,
-        image: image ?? "/images/praew/roadshow.webp",
+        image: image ?? "/images/praew/roadshow-white.webp",
         category: "Event",
         ...overrides[row.url.split("/").at(-2) ?? ""],
       };

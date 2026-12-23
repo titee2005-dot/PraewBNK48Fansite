@@ -211,6 +211,16 @@ footer {
 .footerLinks {
   margin-top: 8px;
 }
+footer .madeWith {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.madeWith svg {
+  color: #e2708f;
+}
 .footerLinks a {
   display: inline-flex;
   align-items: center;

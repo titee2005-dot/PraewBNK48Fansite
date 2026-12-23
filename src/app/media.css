@@ -282,8 +282,15 @@
   font: 600 20px var(--rounded);
 }
 .videoTicket .playDisc span {
+  display: grid;
+  align-items: center;
+  height: 58%;
+  padding-bottom: 1px;
   border-left: 1.5px dashed #aa788e;
   padding-left: 12px;
+  /* Thai first, so the word sits level with the icon whatever the Latin font measures. */
+  font-family: var(--thai), sans-serif;
+  line-height: 1;
 }
 .videoTicket .thumb:is(:hover, :focus-visible) .playDisc {
   background: #fff6e5;
