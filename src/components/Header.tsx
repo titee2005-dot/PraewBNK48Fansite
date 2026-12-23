@@ -129,7 +129,8 @@ export function Header() {
       } catch {}
     };
     if (!reduce && document.startViewTransition)
-      document.startViewTransition(toggle);
+      // Resizing the window cuts the fade short. The theme has changed all the same.
+      document.startViewTransition(toggle).ready.catch(() => {});
     else toggle();
   }
   return (
