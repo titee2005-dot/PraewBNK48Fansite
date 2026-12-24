@@ -841,7 +841,7 @@ export function Recap({
               );
             })}
           </div>
-          <span lang="en">Beside Praew {year}</span>
+          <span>สายรุ้งในใจ {year}</span>
           {!last && (
             <button
               className="recapAuto"

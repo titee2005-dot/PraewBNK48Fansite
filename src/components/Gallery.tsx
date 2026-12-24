@@ -1,6 +1,8 @@
 "use client";
 import Image, { getImageProps } from "next/image";
 import {
+  memo,
+  startTransition,
   useEffect,
   useMemo,
   useRef,
@@ -72,21 +74,27 @@ function fetchAll(photos: Photo[]) {
     clearTimeout(wait);
   };
 }
-function Print({
+// The page opens with the prints of the first screens and hangs the rest right after. All at once
+// they kept a phone waiting for seconds after the tap. Both are whole rounds of the phone's wall.
+const opening = 33,
+  more = 44;
+const Print = memo(function Print({
   photo,
   compact,
   wide,
   first,
+  near,
   spot,
 }: {
   photo: Photo;
   compact: boolean;
   wide: boolean;
   first: boolean;
+  near: boolean;
   spot?: CSSProperties;
 }) {
   const print = useRef<HTMLElement>(null);
-  const [far, setFar] = useState(false);
+  const [far, setFar] = useState(!compact && !near);
   const alt = photo.alt || photo.name;
   // Hundreds of sharp photos at once slow any device down, and an iPhone closes the page. A print
   // lets go of its photo a few screens away, and has it back from the cache before it is seen.
@@ -125,7 +133,7 @@ function Print({
       </figcaption>
     </figure>
   );
-}
+});
 export function Gallery({ compact = false }: { compact?: boolean }) {
   const { photos: added, hidden } = useSiteContent();
   const root = useRef<HTMLDivElement>(null);
@@ -142,10 +150,18 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
     [all, compact, category],
   );
   // Where each print hangs when the wall has 2 to 6 columns. See gallery.css.
-  const spots = useMemo(() => {
-    if (compact) return [];
+  const { spots, room } = useMemo(() => {
+    if (compact) return { spots: [], room: undefined };
     const walls = [2, 3, 4, 5, 6].map((n) => hang(photos, n));
-    return photos.map((_, i) =>
+    // The height of the finished wall, so the page does not grow under the reader.
+    const room = Object.fromEntries([
+      ["--count", photos.length],
+      ...walls.map((wall, w) => [
+        "--end" + (w + 2),
+        Math.max(0, ...wall.map(({ row, rows }) => row + rows)),
+      ]),
+    ]) as CSSProperties;
+    const spots = photos.map((_, i) =>
       Object.fromEntries(
         walls.map((wall, w) => {
           const { column, row, rows } = wall[i];
@@ -156,7 +172,18 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
         }),
       ),
     );
+    return { spots, room };
   }, [photos, compact]);
+  const [hung, setHung] = useState(opening);
+  const filling = !compact && hung < photos.length;
+  useEffect(() => {
+    if (!filling) return;
+    const wait = setTimeout(
+      () => startTransition(() => setHung((n) => n + more)),
+      50,
+    );
+    return () => clearTimeout(wait);
+  }, [filling, hung]);
   useEffect(() => (compact ? undefined : fetchAll(all)), [all, compact]);
   const counts = new Map<string, number>();
   for (const p of all) {
@@ -240,14 +267,20 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       <div className={compact ? undefined : "photoHall"}>
-        <div ref={root} className={compact ? "polaroids" : "photoWall"}>
-          {photos.map((photo, i) => (
+        <div
+          ref={root}
+          className={compact ? "polaroids" : "photoWall"}
+          data-filling={filling || undefined}
+          style={filling ? room : undefined}
+        >
+          {photos.slice(0, hung).map((photo, i) => (
             <Print
               key={photo.src}
               photo={photo}
               compact={compact}
               wide={isWide(i)}
               first={!compact && i < 3}
+              near={i < opening}
               spot={spots[i]}
             />
           ))}

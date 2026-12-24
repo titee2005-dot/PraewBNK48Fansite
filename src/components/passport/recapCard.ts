@@ -70,7 +70,7 @@ async function ticket(ctx: Ctx, info: RecapTicket) {
   ctx.fillText(info.title, 54, 742);
   ctx.globalAlpha = 0.72;
   font(ctx, 42);
-  ctx.fillText("All the way Beside Praew · " + info.year, 56, 808);
+  ctx.fillText("แพรว สายรุ้งในใจ · " + info.year, 56, 808);
   ctx.globalAlpha = 1;
 
   const area = { x: 50, y: 838, w: w - 100, h: 152 };

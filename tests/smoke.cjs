@@ -48,6 +48,8 @@ require("node:fs").mkdirSync("checks", { recursive: true });
     // Only the photos near the screen are held. All of them at once made iPhones close the page.
     const wall = await b.newPage({ viewport: { width: 375, height: 812 } });
     await wall.goto(url + "/gallery");
+    // The first screens come at once, the rest of the wall right after.
+    await wall.locator(".photoWall:not([data-filling])").waitFor();
     const prints = await wall.locator(".photoWall figure").count();
     const held = wall.locator(".photoWall img");
     for (const end of [0, 1, 0]) {
@@ -166,6 +168,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
         assert.equal(await p.locator(".musicLibrary article").count(), 1);
       }
       if (path === "/gallery") {
+        await p.locator(".photoWall:not([data-filling])").waitFor();
         const credits = p.locator(
           ".photoWall figure .photoCredit a:first-child",
         );
