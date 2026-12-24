@@ -224,7 +224,7 @@
 .nameLabel {
   position: absolute;
   right: calc(var(--u) * 9);
-  bottom: calc(var(--u) * 7.5);
+  bottom: calc(var(--u) * 5.9);
   left: calc(var(--u) * 9);
   display: grid;
   justify-items: center;
@@ -277,6 +277,8 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  /* The tall line leaves room for Thai tone marks. Safari cuts what is over it. */
+  margin-top: -0.08em;
   padding: 0;
   border: 0;
   /* The ruled line to write on. */
@@ -288,7 +290,7 @@
   text-align: center;
   text-overflow: ellipsis;
   font:
-    700 calc(var(--u) * 8.6) / 1.55 var(--script),
+    700 calc(var(--u) * 8.6) / 1.95 var(--script),
     var(--hand),
     var(--thai);
 }
@@ -296,6 +298,7 @@
   border-bottom: 2px solid #cf4d74;
 }
 .nameLabel input::placeholder {
+  overflow: visible;
   color: #cf4d7470;
 }
 .heartCard {
@@ -1031,7 +1034,11 @@
     border-radius: 16px;
   }
   .bookPages {
-    height: clamp(560px, calc(100svh - 286px), 660px);
+    /* What is on a page grows with its width, so a wider phone needs a taller book. */
+    height: max(
+      clamp(560px, calc(100svh - 286px), 660px),
+      calc((min(94vw, 460px) - 18px) * 1.64)
+    );
     aspect-ratio: auto;
   }
   .bookPage {
@@ -1052,10 +1059,10 @@
   }
   .collage {
     position: relative;
-    height: calc(var(--u) * 60);
+    height: calc(var(--u) * 62);
   }
   .collage .praewPrint {
-    top: calc(var(--u) * 1);
+    top: calc(var(--u) * 4);
     left: calc(var(--u) * 5);
     width: calc(var(--u) * 42);
   }
