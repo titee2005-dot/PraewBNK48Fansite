@@ -2,11 +2,11 @@ const dev = process.env.NODE_ENV === "development";
 // Next.js and the theme script are inline, so script-src needs 'unsafe-inline' without a nonce.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ytimg.com https://bnk48ota.com https://*.fbcdn.net https://img.bnk48cdn.net",
   "font-src 'self'",
-  `connect-src 'self'${dev ? " ws:" : ""}`,
+  `connect-src 'self' https://va.vercel-scripts.com${dev ? " ws:" : ""}`,
   "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com",
   "object-src 'none'",
   "base-uri 'self'",

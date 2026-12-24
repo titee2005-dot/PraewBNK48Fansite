@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { SmoothScroll } from "@/components/Effects";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -99,6 +100,7 @@ export default async function Layout({
           </main>
         </SmoothScroll>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );
