@@ -176,9 +176,15 @@
   height: auto;
   border-radius: 14px;
 }
-.letterText {
+/* A new line stands a little apart, and a blank line more. */
+.letterText,
+.letterText div {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.letterText {
+  gap: 22px;
   font-size: 17px;
   line-height: 1.85;
 }
@@ -187,7 +193,6 @@
 }
 .letterText p {
   margin: 0;
-  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .letterText span {
@@ -299,9 +304,9 @@
     padding: 16px 20px 20px;
   }
   .letterText {
-    gap: 12px;
-    font-size: 15.5px;
-    line-height: 1.75;
+    gap: 18px;
+    font-size: 14.5px;
+    line-height: 1.58;
   }
   /* Never taller than this until it is opened, also before its height is known. */
   .letterBody:not([data-whole]) {

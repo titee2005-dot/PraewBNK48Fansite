@@ -35,7 +35,8 @@ const ofKind = (kind: Kind | null) =>
   letters.filter((letter) => !kind || letter.kind === kind);
 
 // Words a browser would otherwise cut in two at the end of a line.
-const unbroken = /((?:นะคะ|นะค้า|ตื่นเต้น|ทุกคน|ที่สุด|ขอบคุณ|รู้สึก|ความสุข)[ๆะ]*)/;
+const unbroken =
+  /((?:นะคะ|นะค้า|ตื่นเต้น|ทุกคน|ที่สุด|ขอบคุณ|รู้สึก|ความสุข|ความหมาย|ภูมิใจ|แรก)[ๆะ]*)/;
 
 function Post({ letter }: { letter: Letter }) {
   const [root, near] = useNear<HTMLElement>();
@@ -125,13 +126,17 @@ function Post({ letter }: { letter: Letter }) {
           )}
           <div className="letterText">
             {text.split(/\n\s*\n/).map((part, i) => (
-              <p key={i}>
-                {part
-                  .split(unbroken)
-                  .map((words, j) =>
-                    j % 2 ? <span key={j}>{words}</span> : words,
-                  )}
-              </p>
+              <div key={i}>
+                {part.split("\n").map((line, j) => (
+                  <p key={j}>
+                    {line
+                      .split(unbroken)
+                      .map((words, k) =>
+                        k % 2 ? <span key={k}>{words}</span> : words,
+                      )}
+                  </p>
+                ))}
+              </div>
             ))}
           </div>
         </div>
