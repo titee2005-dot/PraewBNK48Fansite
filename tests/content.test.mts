@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { keepFound, mergeEvents } from "../src/lib/content.ts";
+import { hang } from "../src/lib/photoWall.ts";
 import { eventFrom, InputError } from "../src/lib/adminInput.ts";
 
 const event = (id: string | number, date: string, extra = {}) => ({
@@ -63,4 +64,28 @@ test("admin events are checked", () => {
     { startTime: "21:00", endTime: "10:00" },
   ])
     assert.throws(() => eventFrom(form(bad)), InputError);
+});
+
+test("the gallery wall has no holes and no prints over each other", () => {
+  const photos = Array.from({ length: 90 }, (_, i) => ({
+    src: "/" + i,
+    name: "Day " + (i >> 2),
+    credit: "Page " + (i % 5),
+    width: i % 6 ? 1200 : 1800,
+    height: i % 6 ? 1800 : 1200,
+  }));
+  for (const columns of [2, 3, 4, 5, 6]) {
+    const wall = hang(photos, columns);
+    assert.equal(wall.filter(Boolean).length, photos.length);
+    for (let c = 0; c < columns; c++) {
+      let end = 0;
+      for (const { row, rows } of wall
+        .filter((p) => p.column === c)
+        .sort((a, b) => a.row - b.row)) {
+        assert.equal(row, end);
+        end += rows;
+      }
+    }
+  }
+  assert.deepEqual(hang([], 4), []);
 });

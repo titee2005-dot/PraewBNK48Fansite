@@ -304,17 +304,14 @@
 }
 .videoTicket:not(.feature) .playDisc {
   inset: auto auto 11px 11px;
-  gap: 7px;
+  gap: 5px;
   font-size: 16px;
-  padding: 0 12px;
+  padding: 0 14px 0 11px;
   height: 40px;
   border-radius: 12px;
 }
 .videoTicket:not(.feature) .playDisc svg {
   width: 16px;
-}
-.videoTicket:not(.feature) .playDisc span {
-  padding-left: 8px;
 }
 .videoTicket .clipActions {
   margin: 0;

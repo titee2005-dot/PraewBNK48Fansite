@@ -45,6 +45,22 @@ require("node:fs").mkdirSync("checks", { recursive: true });
     assert.equal(await p.locator(".coverVideo").count(), 0);
     // The page opened wide, so it has the wide covers. A phone gets the first and four of its own.
     assert.equal(await p.locator(".coverDot").count(), 8);
+    // Only the photos near the screen are held. All of them at once made iPhones close the page.
+    const wall = await b.newPage({ viewport: { width: 375, height: 812 } });
+    await wall.goto(url + "/gallery");
+    const prints = await wall.locator(".photoWall figure").count();
+    const held = wall.locator(".photoWall img");
+    for (const end of [0, 1, 0]) {
+      await wall.evaluate(
+        (y) => scrollTo(0, y * document.body.scrollHeight),
+        end,
+      );
+      const seen = wall.locator(".photoWall figure").nth(end ? prints - 1 : 0);
+      await seen.locator("img").waitFor();
+      await wall.waitForTimeout(300);
+      assert.ok((await held.count()) < 60 && prints > 100, "photos let go");
+    }
+    await wall.close();
     const phone = await b.newPage({ viewport: { width: 375, height: 812 } });
     await phone.addInitScript(() => localStorage.setItem("cover", "photo"));
     await phone.goto(url);

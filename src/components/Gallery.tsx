@@ -1,7 +1,14 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { photoCategories, photos as fixed, type Photo } from "@/content/site";
+import { hang } from "@/lib/photoWall";
 import { PhotoCredit } from "./PhotoCredit";
 import { useSiteContent } from "./SiteContent";
 import "photoswipe/style.css";
@@ -27,6 +34,64 @@ function posted({ source, date }: Photo) {
         day.format(Number((BigInt(id) >> BigInt(22)) + BigInt(1288834974657)))
     : date;
 }
+function Print({
+  photo,
+  compact,
+  wide,
+  first,
+  spot,
+}: {
+  photo: Photo;
+  compact: boolean;
+  wide: boolean;
+  first: boolean;
+  spot?: CSSProperties;
+}) {
+  const print = useRef<HTMLElement>(null);
+  const [far, setFar] = useState(false);
+  const alt = photo.alt || photo.name;
+  // Hundreds of sharp photos at once slow any device down, and an iPhone closes the page. A print
+  // lets go of its photo a few screens away, and has it back from the cache before it is seen.
+  useEffect(() => {
+    if (compact) return;
+    const watch = new IntersectionObserver(
+      (seen) => setFar(!seen.at(-1)!.isIntersecting),
+      { rootMargin: "1800px 0px" },
+    );
+    watch.observe(print.current!);
+    return () => watch.disconnect();
+  }, [compact]);
+  return (
+    <figure ref={print} style={spot}>
+      <a
+        className="photoOpen"
+        href={photo.src}
+        aria-label={far ? alt : undefined}
+        data-pswp-width={photo.width}
+        data-pswp-height={photo.height}
+      >
+        {!far && (
+          <Image
+            src={photo.src}
+            width={photo.width}
+            height={photo.height}
+            sizes={
+              compact
+                ? "(max-width: 700px) 45vw, 400px"
+                : `(max-width: 700px) ${wide ? 90 : 46}vw, (max-height: 500px) 24vw, 400px`
+            }
+            loading={first ? "eager" : "lazy"}
+            alt={alt}
+          />
+        )}
+      </a>
+      <figcaption>
+        <strong>{photo.name}</strong>
+        <PhotoCredit photo={photo} />
+      </figcaption>
+    </figure>
+  );
+}
 export function Gallery({ compact = false }: { compact?: boolean }) {
   const { photos: added, hidden } = useSiteContent();
   const root = useRef<HTMLDivElement>(null);
@@ -42,6 +107,22 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
         : all.filter((p) => !category || (p.category || other) === category),
     [all, compact, category],
   );
+  // Where each print hangs when the wall has 2 to 6 columns. See gallery.css.
+  const spots = useMemo(() => {
+    if (compact) return [];
+    const walls = [2, 3, 4, 5, 6].map((n) => hang(photos, n));
+    return photos.map((_, i) =>
+      Object.fromEntries(
+        walls.map((wall, w) => {
+          const { column, row, rows } = wall[i];
+          return [
+            "--at" + (w + 2),
+            `${row + 1} / ${column + 1} / span ${rows}`,
+          ];
+        }),
+      ),
+    );
+  }, [photos, compact]);
   const counts = new Map<string, number>();
   for (const p of all) {
     const name = p.category || other;
@@ -73,6 +154,11 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
         pswpModule: () => import("photoswipe"),
         padding: { bottom: 86, left: 8, right: 8, top: 52 },
       });
+      // A print far down the wall holds no photo to read the text from.
+      lightbox.addFilter("itemData", (item, i) => ({
+        ...item,
+        alt: photos[i].alt || photos[i].name,
+      }));
       lightbox.on("uiRegister", () => {
         const pswp = lightbox.pswp!;
         pswp.ui?.registerElement({
@@ -118,37 +204,20 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
       )}
-      <div ref={root} className={compact ? "polaroids" : "photoWall"}>
-        {photos.map((photo, i) => (
-          <figure
-            key={photo.src}
-            className={photo.height > photo.width ? "upright" : undefined}
-          >
-            <a
-              className="photoOpen"
-              href={photo.src}
-              data-pswp-width={photo.width}
-              data-pswp-height={photo.height}
-            >
-              <Image
-                src={photo.src}
-                width={photo.width}
-                height={photo.height}
-                sizes={
-                  compact
-                    ? "(max-width: 700px) 45vw, 400px"
-                    : // On a phone every 11th print is as wide as the wall. See gallery.css.
-                      `(max-width: 700px) ${i % 11 ? 46 : 90}vw, 400px`
-                }
-                alt={photo.alt || photo.name}
-              />
-            </a>
-            <figcaption>
-              <strong>{photo.name}</strong>
-              <PhotoCredit photo={photo} />
-            </figcaption>
-          </figure>
-        ))}
+      <div className={compact ? undefined : "photoHall"}>
+        <div ref={root} className={compact ? "polaroids" : "photoWall"}>
+          {photos.map((photo, i) => (
+            <Print
+              key={photo.src}
+              photo={photo}
+              compact={compact}
+              // On a phone every 11th print is as wide as the wall. See gallery.css.
+              wide={i % 11 === 0}
+              first={!compact && i < 3}
+              spot={spots[i]}
+            />
+          ))}
+        </div>
       </div>
     </>
   );
