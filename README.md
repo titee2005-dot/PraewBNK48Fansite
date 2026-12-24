@@ -1,4 +1,4 @@
-# All the way Beside Praew.
+# Praew BNK48 Fansite
 
 เว็บไซต์แฟนคลับ Praew BNK48 แบบไม่เป็นทางการ ใช้ Next.js App Router, React, TypeScript และ Tailwind CSS ภาพประกอบเป็นการเดินทางริมทะเล ไม่มีการสร้างใบหน้าแพรวด้วย AI
 

@@ -14,6 +14,7 @@ const items = [
   ".polaroids figure",
   ".leadFilm",
   ".videoGrid > *",
+  ".letters > *",
   ".socialGrid > *",
   ".allLink",
 ]

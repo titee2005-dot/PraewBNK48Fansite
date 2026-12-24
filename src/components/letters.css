@@ -1,0 +1,335 @@
+/* What Praew writes in iAM48. Choose a post on the left and read it on the right, in one frame. */
+.letters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 20px;
+}
+/* The topics, side by side in one tray. */
+.letterKinds {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--soft);
+}
+.letterKinds button {
+  gap: 7px;
+  padding: 0 18px;
+  border-radius: 22px;
+  color: var(--ink);
+  font: 650 15px/1.3 var(--rounded);
+}
+.letterKinds svg {
+  color: var(--blue);
+}
+.letterKinds small {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.letterKinds button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 2px 10px #132f4726;
+  color: var(--blue);
+}
+.letterDesk {
+  display: grid;
+  grid-template: 10px minmax(0, 1fr) / 330px minmax(0, 1fr);
+  width: min(100%, 1040px);
+  height: clamp(460px, 100vh - 170px, 700px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+/* The striped edge of an airmail letter. */
+.letterDesk:before,
+.letterPost:before {
+  content: "";
+  height: 10px;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--coral) 0 16px,
+    var(--paper) 16px 26px,
+    var(--sky) 26px 42px,
+    var(--paper) 42px 52px
+  );
+}
+.letterDesk:before {
+  grid-column: 1 / -1;
+}
+.letterPost:before {
+  display: none;
+}
+.letterList {
+  position: relative;
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: 4px;
+  padding: 14px;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+}
+.letterList,
+.letterPost {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--blue) 45%, transparent) transparent;
+}
+.letterList button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 9px;
+  border-radius: 20px;
+  color: var(--ink);
+  text-align: left;
+}
+.letterList button:hover {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.letterList button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 2px 12px #132f4721;
+}
+.letterList img {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+/* Her two weeks as Champ of the Week wear gold. */
+.letterList .champ img {
+  box-shadow: 0 0 0 2px #e3ad45;
+}
+.letterList .champ svg {
+  color: #c98d1c;
+}
+.letterList span {
+  display: grid;
+  min-width: 0;
+}
+.letterList strong {
+  font: 650 16px/1.4 var(--rounded);
+}
+.letterList button[aria-pressed="true"] strong {
+  color: var(--blue);
+}
+.letterList small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+}
+.letterPost {
+  position: relative;
+  scroll-margin-top: 90px;
+}
+.letterBody > div {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 30px 36px 36px;
+}
+.letterPost h3 {
+  margin: 0;
+  font: 650 24px/1.35 var(--rounded);
+}
+.letterFrom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+.letterFrom:before {
+  content: none;
+}
+.letterFrom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* One row, every photo whole and all of them equally tall. */
+.letterPhotos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.letterPhotos a {
+  flex: var(--shape) 1 0;
+  max-width: calc(var(--shape) * 340px);
+}
+.letterPhotos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.letterText {
+  display: grid;
+  gap: 16px;
+  font-size: 17px;
+  line-height: 1.85;
+}
+:root:not([data-theme="night"]) .letterText {
+  color: #1f3a56;
+}
+.letterText p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.letterText span {
+  white-space: nowrap;
+}
+.letterPost > button {
+  display: none;
+}
+@media (max-width: 800px) {
+  .letters {
+    gap: 14px;
+  }
+  /* Four tabs across the screen, the icon above the name. */
+  .letterKinds {
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.3fr 1.15fr;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 22px;
+  }
+  .letterKinds button {
+    position: relative;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 56px;
+    padding: 0 2px;
+    border-radius: 18px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .letterKinds small {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 12px);
+    font-size: 11px;
+  }
+  /* One row of small photos that scrolls sideways, and the post in view right below it. */
+  .letterDesk {
+    display: block;
+    width: min(100%, 560px);
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .letterDesk:before {
+    display: none;
+  }
+  .letterList {
+    display: flex;
+    gap: 12px;
+    margin: 0 -5vw 10px;
+    padding: 6px 5vw;
+    border: 0;
+    background: none;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .letterList button {
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 76px;
+    padding: 0;
+    border-radius: 22px;
+    text-align: center;
+  }
+  .letterList button:is(:hover, [aria-pressed="true"]) {
+    background: none;
+    box-shadow: none;
+  }
+  .letterList img {
+    width: 76px;
+    height: 76px;
+    border: 3px solid var(--paper);
+    border-radius: 20px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .letterList button[aria-pressed="true"] img {
+    box-shadow: 0 0 0 3px var(--blue);
+  }
+  .letterList strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+  /* The post below says its day. */
+  .letterList small {
+    display: none;
+  }
+  .letterPost {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .letterPost:before {
+    display: block;
+  }
+  .letterBody > div {
+    padding: 16px 20px 20px;
+  }
+  .letterText {
+    gap: 12px;
+    font-size: 15.5px;
+    line-height: 1.75;
+  }
+  /* Never taller than this until it is opened, also before its height is known. */
+  .letterBody:not([data-whole]) {
+    max-height: calc(var(--closed) + 60px);
+    overflow: hidden;
+  }
+  .letterBody[data-folded] {
+    height: var(--closed);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .letterPost h3 {
+    font-size: 19px;
+  }
+  .letterFrom {
+    font-size: 13.5px;
+  }
+  .letterPhotos {
+    margin-bottom: 14px;
+  }
+  .letterPost > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 0;
+    color: var(--blue);
+    font: 650 15px/1.3 var(--rounded);
+  }
+}

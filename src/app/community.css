@@ -38,7 +38,7 @@ header nav a .navLens {
   inset: 2px 0;
   background:
     linear-gradient(140deg, #ffffff63, transparent 70%),
-    color-mix(in srgb, var(--sky) 36%, transparent);
+    color-mix(in srgb, var(--sky) 62%, transparent);
   box-shadow:
     inset 1px 1px 2px var(--lens-light),
     inset -1px -1px 2px var(--lens-edge),

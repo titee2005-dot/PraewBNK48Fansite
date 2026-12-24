@@ -63,6 +63,40 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       assert.ok((await held.count()) < 60 && prints > 100, "photos let go");
     }
     await wall.close();
+    const mail = await b.newPage({ viewport: { width: 375, height: 812 } });
+    await mail.goto(url + "/#stop6");
+    const picks = mail.locator(".letterList button");
+    assert.ok((await picks.count()) >= 27, "posts");
+    const post = mail.locator(".letterPost");
+    const title = post.locator("h3");
+    const first = await title.textContent();
+    await picks.nth(2).click();
+    assert.equal(await picks.nth(2).getAttribute("aria-pressed"), "true");
+    assert.notEqual(await title.textContent(), first);
+    assert.ok((await post.locator(".letterText").textContent()).length > 500);
+    const unfold = post.getByRole("button", { name: "อ่านทั้งโพสต์" });
+    await unfold.waitFor();
+    const folded = (await post.boundingBox()).height;
+    await unfold.click();
+    assert.ok((await post.boundingBox()).height > folded + 200, "unfolds");
+    await mail.getByRole("button", { name: /^Special thanks 2/ }).click();
+    assert.equal(await picks.count(), 2);
+    assert.equal(await picks.first().getAttribute("aria-pressed"), "true");
+    const source = post.getByRole("link", { name: "ดูต้นทาง" });
+    assert.match(await source.getAttribute("href"), /batch-thankyou\/852734$/);
+    // On a computer the list and the post scroll inside one frame.
+    await mail.setViewportSize({ width: 1366, height: 768 });
+    await mail.locator(".letterKinds button").first().click();
+    const list = mail.locator(".letterList");
+    await list.scrollIntoViewIfNeeded();
+    await list.hover();
+    const from = await list.evaluate((el) => el.scrollTop);
+    await mail.mouse.wheel(0, 400);
+    await mail.waitForFunction(
+      (y) => document.querySelector(".letterList").scrollTop > y,
+      from,
+    );
+    await mail.close();
     const phone = await b.newPage({ viewport: { width: 375, height: 812 } });
     await phone.addInitScript(() => localStorage.setItem("cover", "photo"));
     await phone.goto(url);

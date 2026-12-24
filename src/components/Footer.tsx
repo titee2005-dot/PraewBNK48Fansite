@@ -41,7 +41,7 @@ export function Footer() {
         </nav>
       </div>
       <p>
-        <span lang="en">All the way Beside Praew. · Unofficial fansite</span>
+        <span lang="en">Praew BNK48 Fansite · Unofficial</span>
         <br />
         เว็บไซต์แฟนคลับเพื่อสนับสนุนแพรว ไม่มีส่วนเกี่ยวข้องกับ BNK48 หรือ iAM
       </p>

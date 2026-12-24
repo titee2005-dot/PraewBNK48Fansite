@@ -115,7 +115,7 @@ export function Souvenir({
     }
     text("P R A E W    /    B N K 4 8", 70, 100, 26);
     text(
-      book ? "My Passport" : card ? "Dear Praew," : "All the way Beside Praew.",
+      book ? "My Passport" : card ? "Dear Praew," : "Praew BNK48 Fansite",
       70,
       202,
       74,

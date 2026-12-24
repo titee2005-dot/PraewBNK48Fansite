@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowUpRight, Heart } from "lucide-react";
 import { siInstagram, siTiktok } from "simple-icons";
 import { channels } from "@/content/archive";
 import { BrandMark, external } from "./BrandMark";
+import { useNear } from "./useNear";
 import { usePraew } from "./usePraew";
 import "./follow.css";
 
@@ -28,21 +29,7 @@ const feeds = [
 ];
 function FeedCard({ feed }: { feed: (typeof feeds)[number] }) {
   const { name, handle, icon, link, embed, style } = feed;
-  const root = useRef<HTMLElement>(null);
-  const [near, setNear] = useState(false);
-  // loading="lazy" starts thousands of pixels early, and these embeds are heavy.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        setNear(true);
-      },
-      { rootMargin: "500px" },
-    );
-    observer.observe(root.current!);
-    return () => observer.disconnect();
-  }, []);
+  const [root, near] = useNear<HTMLElement>();
   return (
     <section className={"feed " + style} aria-label={name} ref={root}>
       <a className="feedHeader" href={link} {...external}>

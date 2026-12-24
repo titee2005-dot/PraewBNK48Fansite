@@ -39,10 +39,10 @@ const { chromium } = require("playwright"),
     const p = await open(1280, "/schedule");
     await p.locator("button.checkIn").first().click();
     await p.locator("a.checkIn").waitFor();
-    assert.equal(await p.locator("header nav a").count(), 8);
+    assert.equal(await p.locator("header nav a").count(), 9);
     // The menu lists every section on a computer too.
     await p.locator(".menuToggle").click();
-    assert.equal(await p.locator(".directoryStops a:visible").count(), 9);
+    assert.equal(await p.locator(".directoryStops a:visible").count(), 10);
     await p.keyboard.press("Escape");
     await p.locator(".navPassport").click();
     await p.locator(".slot[data-stamped='true']").waitFor({ timeout: 30000 });

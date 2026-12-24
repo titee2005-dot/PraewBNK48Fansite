@@ -5,6 +5,7 @@ import { Community } from "@/components/Community";
 import { Gallery } from "@/components/Gallery";
 import { Hero } from "@/components/Hero";
 import { Journey } from "@/components/Journey";
+import { Letters } from "@/components/Letters";
 import { Library } from "@/components/Media";
 import { Profile } from "@/components/Profile";
 import { Series } from "@/components/Series";
@@ -69,6 +70,12 @@ const chapters = [
     content: <Library compact />,
   },
   {
+    section: "letters",
+    title: "Letters from Praew",
+    label: "รวมโพสต์จาก iAM48",
+    content: <Letters />,
+  },
+  {
     section: "follow",
     title: "Follow Praew",
     label: "ช่องทางติดตาม",
@@ -86,7 +93,7 @@ const schema = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "All the way Beside Praew.",
+      name: "Praew BNK48 Fansite",
       url: base,
       inLanguage: "th",
     },

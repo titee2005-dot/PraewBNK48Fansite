@@ -35,6 +35,7 @@ export const nav = {
   series: "Series",
   gallery: "Gallery",
   videos: "Videos",
+  letters: "Letters",
 };
 export const sections: Record<string, string> = {
   home: "home",
@@ -45,6 +46,7 @@ export const sections: Record<string, string> = {
   series: "shock-me-girls",
   gallery: "stop4",
   videos: "stop5",
+  letters: "stop6",
   follow: "follow",
   fanprojects: "stop7",
 };
@@ -495,7 +497,7 @@ export function pageMeta(
       description,
       url: path,
       images: [image],
-      siteName: "All the way Beside Praew.",
+      siteName: "Praew BNK48 Fansite",
       locale: "th_TH",
       type: "website" as const,
     },

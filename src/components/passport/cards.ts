@@ -343,7 +343,7 @@ function barcode(
 }
 // The site's name at the foot. A post has less room there, so it takes one line.
 function sign(ctx: Ctx, w: number, h: number, up: number, color: string) {
-  const words = "All the way Beside Praew.",
+  const words = "Rainbow in My Heart",
     site = location.host;
   ctx.fillStyle = color;
   if (tall(h)) {
@@ -432,7 +432,7 @@ const photocard: Painter = (ctx, w, h, info, [photo]) => {
   ctx.fill();
   ctx.fillStyle = rose;
   font(ctx, 25, "round", 700);
-  ctx.fillText("★ BESIDE PRAEW " + info.year, x + m + 52, top + m + 65, 292);
+  ctx.fillText("★ MY RAINBOW " + info.year, x + m + 52, top + m + 65, 292);
   const gold = (from: number, to: number) => {
     const g = ctx.createLinearGradient(0, from, 0, to);
     g.addColorStop(0, "#fff6d8");
@@ -532,7 +532,7 @@ const ticket: Painter = (ctx, w, h, info, [photo]) => {
   ctx.fillStyle = paper;
   ctx.textAlign = "left";
   font(ctx, 36, "round", 700);
-  ctx.fillText("BESIDE PRAEW EXPRESS", x + 46, top + 61, cw - 280);
+  ctx.fillText("RAINBOW EXPRESS", x + 46, top + 61, cw - 280);
   ctx.textAlign = "right";
   font(ctx, 28);
   ctx.fillText(

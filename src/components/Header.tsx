@@ -12,6 +12,7 @@ import {
   ArrowRight,
   CalendarDays,
   Heart,
+  Mails,
   Zap,
   Moon,
   Sun,
@@ -52,6 +53,7 @@ const shortcuts = {
   series: Zap,
   gallery: Images,
   videos: Clapperboard,
+  letters: Mails,
   follow: Heart,
   fanprojects: UsersRound,
 };
@@ -193,10 +195,11 @@ export function Header() {
             className="navPassport"
             lang="en"
             href="/passport"
+            aria-label="My Passport"
+            title="My Passport"
             aria-current={current === "passport" ? "page" : undefined}
           >
-            <BookHeart size={17} aria-hidden />
-            <span>Passport</span>
+            <BookHeart size={20} aria-hidden />
           </Link>
         </nav>
         <div className="tools">

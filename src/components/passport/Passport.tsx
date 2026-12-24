@@ -428,9 +428,9 @@ export function Passport() {
             <Tape at="right" />
           </figure>
           <p lang="en">
-            All the way
+            Rainbow in
             <br />
-            Beside Praew
+            My Heart
           </p>
         </>
       ),

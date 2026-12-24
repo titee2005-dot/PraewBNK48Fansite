@@ -2,9 +2,10 @@
 header nav .navPassport {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-left: 6px;
-  padding-inline: 13px 15px;
+  justify-content: center;
+  width: 44px;
+  margin-left: 8px;
+  padding: 0;
   border-radius: 30px;
   background: linear-gradient(120deg, #f7a8bb, #e8839b);
   color: #4d1529;
@@ -121,11 +122,6 @@ header nav .navPassport[aria-current] {
 .inviteStamps .stampMark {
   width: 62px;
   margin-left: -12px;
-}
-@media (max-width: 1180px) {
-  header nav .navPassport {
-    padding-inline: 12px;
-  }
 }
 @media (max-width: 600px) {
   .passInvite {

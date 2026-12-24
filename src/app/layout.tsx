@@ -52,14 +52,14 @@ const thai = localFont({
 export const metadata = {
   metadataBase: new URL(base),
   title: {
-    default: "All the way Beside Praew. | Praew BNK48 Fansite",
+    default: "Praew BNK48 Fansite",
     template: "%s | Praew BNK48 Fansite",
   },
   description:
     "ออกเดินทางไปกับแพรว BNK48 ผ่านผลงานเพลง ตารางกิจกรรม และความทรงจำของแฟนคลับ",
   twitter: { card: "summary_large_image" },
   openGraph: {
-    siteName: "All the way Beside Praew.",
+    siteName: "Praew BNK48 Fansite",
     images: ["/images/praew/share.jpg"],
     locale: "th_TH",
     type: "website",

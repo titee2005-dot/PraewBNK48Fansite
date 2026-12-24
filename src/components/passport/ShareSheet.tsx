@@ -54,15 +54,17 @@ const portraits = (
     ["birthday-smile", 0.27],
     ["own-garden", 0.36],
     ["train-window", 0.33],
-    ["own-beret", 0.47],
+    // Cut closer than in the gallery, where her face is small and low.
+    ["own-beret", 0.42, "own-beret-close"],
     ["own-trophy", 0.27],
     ["birthday-star", 0.22],
   ] as const
-).flatMap(([name, face]) => {
+).flatMap(([name, face, closer]) => {
   const photo = sitePhotos.find(
     (p) => p.src === "/images/praew/" + name + ".webp",
   );
-  return photo ? [{ src: photo.src, face }] : [];
+  if (!photo) return [];
+  return [{ src: closer ? `/images/praew/${closer}.webp` : photo.src, face }];
 });
 type Layout = {
   worn: string[] | null;
@@ -540,7 +542,7 @@ export function ShareCard({
               disabled={!ready}
               onClick={() =>
                 navigator
-                  .share({ files: [image], text: "#PraewBNK48 #BesidePraew" })
+                  .share({ files: [image], text: "#PraewBNK48 #สายรุ้งในใจ" })
                   .catch(() => {})
               }
             >

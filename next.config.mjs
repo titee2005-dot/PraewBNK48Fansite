@@ -4,7 +4,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://i.ytimg.com https://bnk48ota.com https://*.fbcdn.net",
+  "img-src 'self' data: blob: https://i.ytimg.com https://bnk48ota.com https://*.fbcdn.net https://img.bnk48cdn.net",
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws:" : ""}`,
   "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com",
@@ -30,6 +30,11 @@ export default {
       { protocol: "https", hostname: "bnk48ota.com" },
       { protocol: "https", hostname: "**.fbcdn.net" },
       { protocol: "https", hostname: "i.ytimg.com" },
+      {
+        protocol: "https",
+        hostname: "img.bnk48cdn.net",
+        pathname: "/content/**",
+      },
     ],
   },
   experimental: {

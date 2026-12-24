@@ -194,7 +194,6 @@ export function Hero() {
       </div>
       <div className="heroCopy">
         <h1 lang="en">
-          <span className="hand">All the way Beside</span>
           <span className="praewName">
             Praew
             <svg viewBox="0 0 78 74" aria-hidden="true">
@@ -221,10 +220,11 @@ export function Hero() {
                 strokeWidth="5"
               />
             </svg>
-          </span>
+          </span>{" "}
+          <span className="hand">BNK48 Fansite</span>
         </h1>
         <p className="coverLine" lang="en">
-          BNK48 <i /> 6th Generation <i /> Team BIII
+          6th Generation <i /> Team BIII
         </p>
         <NextStopTicket />
       </div>
