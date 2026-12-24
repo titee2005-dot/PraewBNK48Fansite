@@ -128,7 +128,7 @@
   letter-spacing: -0.02em;
   transform: rotate(-4deg);
   transform-origin: left bottom;
-  margin: -0.12em 0 0.18em 0.9em;
+  margin: 0 0 -0.06em 0.12em;
 }
 .praewName {
   font: 600 clamp(96px, 18svh, 190px)/0.98 var(--rounded);
