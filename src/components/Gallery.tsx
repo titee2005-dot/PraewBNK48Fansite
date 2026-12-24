@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import {
   useEffect,
   useMemo,
@@ -33,6 +33,44 @@ function posted({ source, date }: Photo) {
     ? "โพสต์เมื่อ " +
         day.format(Number((BigInt(id) >> BigInt(22)) + BigInt(1288834974657)))
     : date;
+}
+// On a phone every 11th print is as wide as the wall. See gallery.css.
+const isWide = (i: number) => i % 11 === 0;
+const wallSizes = (wide: boolean) =>
+  `(max-width: 700px) ${wide ? 90 : 46}vw, (max-height: 500px) 24vw, 400px`;
+
+// Downloads every photo of the wall into the browser's cache, three at a time, behind whatever the
+// page needs first. The files are small. Drawing them is what takes memory, and that waits until a
+// print comes near the screen.
+function fetchAll(photos: Photo[]) {
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  if (connection?.saveData) return () => {};
+  let next = 0,
+    gone = false;
+  const work = () => {
+    const i = next++,
+      photo = photos[i];
+    if (gone || !photo) return;
+    const { props } = getImageProps({
+      src: photo.src,
+      width: photo.width,
+      height: photo.height,
+      sizes: wallSizes(isWide(i)),
+      alt: "",
+    });
+    const img = document.createElement("img");
+    img.onload = img.onerror = work;
+    img.fetchPriority = "low";
+    img.sizes = props.sizes!;
+    img.srcset = props.srcSet!;
+  };
+  const wait = setTimeout(() => {
+    for (let n = 0; n < 3; n++) work();
+  }, 2500);
+  return () => {
+    gone = true;
+    clearTimeout(wait);
+  };
 }
 function Print({
   photo,
@@ -75,11 +113,7 @@ function Print({
             src={photo.src}
             width={photo.width}
             height={photo.height}
-            sizes={
-              compact
-                ? "(max-width: 700px) 45vw, 400px"
-                : `(max-width: 700px) ${wide ? 90 : 46}vw, (max-height: 500px) 24vw, 400px`
-            }
+            sizes={compact ? "(max-width: 700px) 45vw, 400px" : wallSizes(wide)}
             loading={first ? "eager" : "lazy"}
             alt={alt}
           />
@@ -123,6 +157,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
       ),
     );
   }, [photos, compact]);
+  useEffect(() => (compact ? undefined : fetchAll(all)), [all, compact]);
   const counts = new Map<string, number>();
   for (const p of all) {
     const name = p.category || other;
@@ -211,8 +246,7 @@ export function Gallery({ compact = false }: { compact?: boolean }) {
               key={photo.src}
               photo={photo}
               compact={compact}
-              // On a phone every 11th print is as wide as the wall. See gallery.css.
-              wide={i % 11 === 0}
+              wide={isWide(i)}
               first={!compact && i < 3}
               spot={spots[i]}
             />
