@@ -190,7 +190,7 @@ export async function shrink(file: Blob) {
 }
 
 export const canVisit = (event: Station, today: string) =>
-  !!today && event.date <= today && !cannotVisit.has(event.id);
+  !!today && event.date <= today && !event.promo && !cannotVisit.has(event.id);
 // Everything a fan could have been at up to today, oldest first.
 export function useTrips() {
   const { events, next } = useSchedule();

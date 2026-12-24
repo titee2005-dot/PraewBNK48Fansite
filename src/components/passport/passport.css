@@ -621,6 +621,10 @@
 .slot[data-stamped="false"]::before {
   background: linear-gradient(transparent 30%, #fffcf4e6 72%);
 }
+/* A poster has words of its own, so the name lies on a darker foot. */
+.slot[data-stamped="true"][data-poster="true"]::before {
+  background: linear-gradient(transparent 20%, #3b1630d9 56%, #3b1630f2);
+}
 .slotText {
   position: absolute;
   z-index: 1;
@@ -638,6 +642,17 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font: 600 calc(var(--u) * 3.1) / 1.32 var(--rounded);
+}
+/* One long word has nowhere to break. */
+.slotText strong[data-word="true"] {
+  font-size: calc(var(--u) * 3.1);
+  letter-spacing: -0.02em;
+}
+.slotText strong > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .slotText time {
   display: block;
@@ -1139,7 +1154,7 @@
   .slotText {
     right: calc(var(--u) * 16);
   }
-  .slotText strong {
+  .slotText strong:not([data-word="true"]) {
     font-size: calc(var(--u) * 3.6);
   }
   .slotText time {

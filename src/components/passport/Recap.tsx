@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { Station } from "@/content/events";
+import { facePosition } from "@/content/faces";
 import { drawRecap, margin, ticketSize, type RecapTicket } from "./recapCard";
 import {
   daysTo,
@@ -23,7 +24,7 @@ import {
 } from "./recapData";
 import { monthOf, save } from "./ShareSheet";
 import { nameOf } from "./stampArt";
-import { stickerSource } from "./sticker";
+import { photoSource } from "./sticker";
 import { StickerMark } from "./StickerMark";
 import { usePassport, type Snap } from "./store";
 import "./recap.css";
@@ -75,13 +76,15 @@ function Shot({
   if (snap)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={snap.url} alt="" />;
+  const src = photoSource(event);
   return (
     <Image
-      src={stickerSource(event)}
+      src={src}
       fill
       sizes={sizes}
       alt=""
       loading="eager"
+      style={{ objectPosition: facePosition(src) }}
     />
   );
 }

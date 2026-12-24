@@ -1,4 +1,5 @@
 import type { Station } from "@/content/events";
+import { datesIn } from "../useSchedule";
 import type { Stamp } from "./store";
 
 const dayOf = (date: string) => Date.parse(date) / 864e5;
@@ -10,10 +11,7 @@ const formatter = (options: Intl.DateTimeFormatOptions) =>
   });
 const long = formatter({ month: "long" }),
   short = formatter({ month: "short" });
-export const longDate = (e: Station) =>
-  e.endDate && e.endDate !== e.date
-    ? long.formatRange(new Date(e.date), new Date(e.endDate))
-    : long.format(new Date(e.date));
+export const longDate = (e: Station) => datesIn(long, e);
 export const shortDate = (e: Station) => short.format(new Date(e.date));
 export const shortDay = (day: number) => short.format(new Date(day * 864e5));
 export const daysTo = (e: Station, today: string) =>

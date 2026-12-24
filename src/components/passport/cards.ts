@@ -177,7 +177,9 @@ export function spotsOf(
     return pressed(n, t ? [96, 1068, 888, 420] : [92, 868, 896, 246]);
   if (style === "booth") {
     const { x, cw, top, bottom, m } = cutsOf(h);
-    return bunched(n, [x, top, cw, bottom - top], m);
+    const area: Area = [x, top, cw, bottom - top];
+    // Eight bunches of three. With more, some would lie under others.
+    return n > 24 ? around(n, area, m, true) : bunched(n, area, m);
   }
   const { x, cw, top, bottom, m } = caseOf(h);
   return around(n, [x, top, cw, bottom - top], m);
@@ -211,14 +213,20 @@ function pressed(n: number, [x, y, w, h]: Area): Spot[] {
 }
 // Little stickers on the white frame around a photo, as fans dress up a photocard: they
 // gather at two opposite corners first and meet along the sides when there are many.
-function around(n: number, [x, y, w, h]: Area, m: number): Spot[] {
+// In a `full` frame they stand side by side.
+function around(
+  n: number,
+  [x, y, w, h]: Area,
+  m: number,
+  full = false,
+): Spot[] {
   const roll = dice("deco" + n + h);
   const places = n <= 7 ? 16 : n <= 13 ? 20 : Math.max(n, 20);
   const wide = w - m,
     high = h - m,
     length = (wide + high) * 2,
     step = length / places;
-  const size = Math.min(step * 0.66, m * 1.95);
+  const size = Math.min(step * (full ? 0.98 : 0.66), m * 1.95);
   // Along the frame, clockwise from the upper right corner.
   const put = (at: number, i: number): Spot => {
     let a = (at + length) % length;

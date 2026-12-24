@@ -186,11 +186,23 @@ require("node:fs").mkdirSync("checks", { recursive: true });
         await p.keyboard.press("ArrowRight");
         await p.keyboard.press("Escape");
       }
+      if (path === "/journey")
+        assert.equal(
+          await p
+            .locator(".stationRail button", { hasText: "T-POP Stage" })
+            .count(),
+          0,
+          "promotion is not a station",
+        );
       if (path === "/schedule") {
         assert.ok((await p.locator(".departure").count()) >= 26);
+        // Promotion is listed, but nobody can stamp it.
+        const promo = p.locator(".trip", { hasText: "T-POP Stage" });
+        assert.equal(await promo.count(), 2);
+        assert.equal(await promo.locator(".checkIn").count(), 0);
         await btn("กิจกรรม ทุกกิจกรรม").click();
         await btn("Roadshow").click();
-        assert.equal(await p.locator(".departure").count(), 4);
+        assert.equal(await p.locator(".departure").count(), 8);
       }
       if (path === "/videos") {
         assert.equal(await p.locator("iframe").count(), 0);

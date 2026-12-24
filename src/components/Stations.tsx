@@ -170,7 +170,8 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
 }
 
 export function StationTimeline() {
-  const { past, ready } = useSchedule();
+  const { past: all, ready } = useSchedule();
+  const past = all.filter((e) => !e.promo);
   const [year, setYear] = useState("");
   const [id, setId] = useState<string | null>(null);
   const reduced = useReducedMotion();

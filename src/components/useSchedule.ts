@@ -61,9 +61,17 @@ function formatter(options: Intl.DateTimeFormatOptions) {
 }
 const full = formatter({ year: "numeric" });
 const short = formatter({});
-export function dateText(e: Station, brief = false) {
-  const format = brief ? short : full;
+// The dates of an event in one line, whatever parts the format shows.
+export function datesIn(format: Intl.DateTimeFormat, e: Station) {
+  const from = new Date(e.date);
+  if (e.days)
+    return format
+      .formatToParts(from)
+      .map((part) => (part.type === "day" ? e.days : part.value))
+      .join("");
   return e.endDate && e.endDate !== e.date
-    ? format.formatRange(new Date(e.date), new Date(e.endDate))
-    : format.format(new Date(e.date));
+    ? format.formatRange(from, new Date(e.endDate))
+    : format.format(from);
 }
+export const dateText = (e: Station, brief = false) =>
+  datesIn(brief ? short : full, e);

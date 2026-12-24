@@ -20,6 +20,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { eventPhotos, type Station } from "@/content/events";
+import { facePosition } from "@/content/faces";
 import { Dropdown } from "../Dropdown";
 import { LocalTrain } from "../TrainArt";
 import { dateText } from "../useSchedule";
@@ -40,8 +41,6 @@ import "./passport.css";
 
 const perPage = 6;
 const poster = (e: Station) => e.image ?? "/events/" + e.id + ".webp";
-// How far down the photo the face is, where the usual crop would cut it.
-const faces: Record<string, number> = { 0: 14, 1: 30, 4: 42 };
 function pagesOf(
   trips: Station[],
   picked: string,
@@ -253,13 +252,15 @@ export function Passport() {
         {events.map((e) => {
           const id = String(e.id),
             stamped = !!book.stamps[id],
-            photo = photos.get(id);
+            photo = photos.get(id),
+            src = eventPhotos[id] ?? poster(e);
           return (
             <li key={id}>
               <button
                 className="slot"
                 data-stamped={stamped}
                 data-fresh={fresh === id}
+                data-poster={!photo && !eventPhotos[id]}
                 aria-label={stamped ? "เปิดบันทึก " + e.title : "เช็กอิน " + e.title}
                 onClick={() => (stamped ? setOpen(e) : press(e))}
               >
@@ -268,15 +269,22 @@ export function Passport() {
                   <img src={photo.url} alt="" />
                 ) : (
                   <Image
-                    src={eventPhotos[id] ?? poster(e)}
+                    src={src}
                     fill
                     sizes="(max-width: 760px) 46vw, 260px"
                     alt=""
-                    style={{ objectPosition: "50% " + (faces[id] ?? 20) + "%" }}
+                    style={{ objectPosition: facePosition(src) }}
                   />
                 )}
                 <span className="slotText">
-                  <strong>{e.title}</strong>
+                  <strong data-word={!e.title.includes(" ")}>
+                    {/* Both parts of a name stay in sight, each on its line. */}
+                    {e.title.includes(" · ")
+                      ? e.title
+                          .split(" · ")
+                          .map((part) => <span key={part}>{part}</span>)
+                      : e.title}
+                  </strong>
                   <time dateTime={e.date}>{dateText(e, true)}</time>
                 </span>
                 <span className="slotMark">

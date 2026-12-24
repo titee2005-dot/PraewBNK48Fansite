@@ -95,6 +95,8 @@ export const inks: Record<string, string> = {
   Special: "#4f7a3a",
   Charity: "#2f8062",
   Press: "#56657a",
+  Theater: "#8a3f5c",
+  Awards: "#9a7420",
 };
 export const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(
   " ",

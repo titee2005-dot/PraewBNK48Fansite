@@ -1,11 +1,11 @@
-import { eventPhotos, type Station } from "@/content/events";
+import { eventPhotos, stampPhotos, type Station } from "@/content/events";
 import { dice, font, months, type Ctx } from "./draw";
 import { drawArt } from "./stampArt";
 
-// The photo for the stamps that have one. An event without a photo of its own borrows one.
+// A photo for every event. One without a photo of its own borrows one.
 const praew = (name: string) => "/images/praew/" + name + ".webp";
 const others = [
-  "own-garden",
+  "train-smile",
   "sunlight",
   "own-beret",
   "own-studio",
@@ -18,14 +18,19 @@ const byKind: Record<string, string> = {
   Concert: "own-stage",
   Fanmeet: "own-bouquet",
   Stage: "roadshow-white",
+  Screening: "sunlight",
+  Theater: "own-studio",
+  Special: "own-sailor",
 };
-export const stickerSource = (e: Station, own?: string) =>
-  own ??
+export const photoSource = (e: Station) =>
   eventPhotos[e.id] ??
   praew(
     byKind[e.category] ??
       others[Math.floor(dice(String(e.id) + e.date)() * others.length)],
   );
+// The one inside its stamp.
+export const stickerSource = (e: Station, own?: string) =>
+  own ?? stampPhotos[e.id] ?? photoSource(e);
 
 // Smaller than this on a card 1080 wide, a name could not be read on a phone.
 export const nameFrom = 225;
