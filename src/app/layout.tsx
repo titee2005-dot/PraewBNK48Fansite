@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import { SmoothScroll } from "@/components/Effects";
 import { Footer } from "@/components/Footer";
@@ -99,6 +100,8 @@ export default async function Layout({
           </main>
         </SmoothScroll>
         <Footer />
+        {/* Counts visits. Its script is only there on Vercel. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );
