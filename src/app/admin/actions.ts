@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { events as fixed, type Station } from "@/content/events";
+import { letterKinds, type Letter } from "@/content/letters";
 import { photos as fixedPhotos, type Photo } from "@/content/site";
 import {
   day,
@@ -11,6 +12,7 @@ import {
   required,
   text,
 } from "@/lib/adminInput";
+import { letterKey } from "@/lib/content";
 import { feedTag, syncFeed } from "@/lib/feed";
 import { isAdmin, signIn, signOut } from "@/lib/session";
 import {
@@ -104,16 +106,38 @@ export async function deleteEvent(id: string) {
 }
 export async function setHidden(id: string, hide: boolean) {
   return guarded(async () => {
-    const { events, auto, photos } = await readContent();
+    const { events, auto, photos, letters } = await readContent();
     const known =
       [...events, ...auto, ...fixed].some((e) => String(e.id) === id) ||
-      [...photos, ...fixedPhotos].some((p) => p.src === id);
+      [...photos, ...fixedPhotos].some((p) => p.src === id) ||
+      letters.some((l) => letterKey(l.id) === id);
     if (hide && !known) throw new InputError("ไม่พบรายการนี้แล้ว");
     await changeContent((now) => ({
       ...now,
       hidden: [...now.hidden.filter((x) => x !== id), ...(hide ? [id] : [])],
     }));
     return hide ? "ซ่อนแล้ว" : "แสดงบนเว็บแล้ว";
+  });
+}
+export async function saveLetter(form: FormData) {
+  return guarded(async () => {
+    const id = Number(text(form, "id", "รหัส"));
+    const kind = text(form, "kind", "หมวด") as Letter["kind"];
+    if (!Object.hasOwn(letterKinds, kind)) throw new InputError("กรุณาเลือกหมวด");
+    const details = {
+      kind,
+      title: required(form, "title", "ชื่อเรื่อง", 80),
+      posted: required(form, "posted", "วันที่โพสต์", 40),
+      // A form sends its line breaks as \r\n.
+      text: text(form, "text", "ข้อความ", 20000).replace(/\r\n/g, "\n"),
+    };
+    if (!(await readContent()).letters.some((l) => l.id === id))
+      throw new InputError("ไม่พบโพสต์นี้แล้ว ลองโหลดหน้าใหม่");
+    await changeContent((now) => ({
+      ...now,
+      letters: now.letters.map((l) => (l.id === id ? { ...l, ...details } : l)),
+    }));
+    return "แก้ไขแล้ว";
   });
 }
 export async function fetchEvents() {

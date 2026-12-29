@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import sharp from "sharp";
 import { emptyContent, type Content } from "./content";
 import { storage, storageReady } from "./storage";
@@ -13,6 +14,8 @@ async function load() {
   return { content, version: saved?.version };
 }
 export const readContent = async () => (await load()).content;
+// One read for the layout and the page inside it.
+export const pageContent = cache(readContent);
 
 // One change at a time on this server. A save from another server is noticed and built upon.
 let queue: Promise<unknown> = Promise.resolve();

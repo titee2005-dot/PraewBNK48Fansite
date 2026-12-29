@@ -4,7 +4,7 @@ import { SmoothScroll } from "@/components/Effects";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SiteContent } from "@/components/SiteContent";
-import { readContent } from "@/lib/store";
+import { pageContent } from "@/lib/store";
 import { base } from "@/content/site";
 import "./style.css";
 import "./journey.css";
@@ -71,7 +71,8 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const content = await readContent();
+  // This goes to the browser whole. Hidden letters must not, so SavedLetters hands over the rest.
+  const content = { ...(await pageContent()), letters: [] };
   return (
     <html
       lang="th"

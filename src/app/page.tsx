@@ -5,9 +5,9 @@ import { Community } from "@/components/Community";
 import { Gallery } from "@/components/Gallery";
 import { Hero } from "@/components/Hero";
 import { Journey } from "@/components/Journey";
-import { Letters } from "@/components/Letters";
 import { Library } from "@/components/Media";
 import { Profile } from "@/components/Profile";
+import { SavedLetters } from "@/components/SavedLetters";
 import { Series } from "@/components/Series";
 import { Social } from "@/components/Social";
 import { Schedule } from "@/components/Stations";
@@ -73,7 +73,7 @@ const chapters = [
     section: "letters",
     title: "Letters from Praew",
     label: "รวมโพสต์จาก iAM48",
-    content: <Letters />,
+    content: <SavedLetters />,
   },
   {
     section: "follow",

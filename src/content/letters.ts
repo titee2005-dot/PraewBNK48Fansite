@@ -1,6 +1,6 @@
 // Praew's own posts in the iAM48 app, newest first. The app opens each one as a web page of its own
-// but lists them nowhere, so a new one needs its link from the share button in the app.
-// Posts that hold only words or a video come up empty there.
+// but lists them nowhere. Posts after these are found by lib/letters.ts and kept with the content of
+// the admin page. Posts that hold only words or a video come up empty on their page.
 export const letterKinds = {
   event: "หลังจบงาน",
   thanks: "Special thanks",
@@ -18,10 +18,32 @@ export type Letter = {
   // Her words as she typed them, also when the post holds them as pictures.
   text: string;
   photos?: Picture[];
+  // Found by the reader in lib/letters.ts, so it has no small photo of its own.
+  found?: boolean;
 };
 export const letterLink = ({ id, kind }: Letter) =>
   `https://app.bnk48.com/timeline/content-member-${kind === "thanks" ? "batch-thankyou" : "timeline"}/${id}`;
+export const letterPhoto = (file: string) =>
+  "https://img.bnk48cdn.net/content/" + file;
+export const letterThumb = ({ id, photos, found }: Letter) =>
+  !found
+    ? `/images/iam/${id}.webp`
+    : photos
+      ? letterPhoto(photos[0][0])
+      : "/images/iam/838352.webp";
 export const letters: Letter[] = [
+  {
+    id: 865869,
+    kind: "event",
+    title: "Santy Factory",
+    posted: "28 ธ.ค. 2026",
+    text: "3 วันนี้ขอบคุณทุกคนมากๆเลยน้าที่ตั้งใจมาหาหนู บางคนตื่นแต่เช้าตั้งใจแต่งหน้าแต่งตัวมาหากัน น่ารักมากมากเยย>< โอ๋ๆคนที่โดนตัดแถวนะคะ🫳🏻 หนูเข้าใจความรู้สึกทุกคนมากๆ บางคนเดินทางไกลมากนั่งเครื่องมาก็มีหรือต้องมายืนรอเป็นชั่วโมง เห็นทุกคนตั้งใจมาหากันขนาดนี้ไม่อยากให้ใครสักคนโดนตัดแถวเลย ดีใจที่อยากมาเล่นกิจกรรมด้วยกันแล้วก็อยากมาหากันนะคะ♥️\n\nมีหลายคนบอกว่าแฟนคลับของหนูเยอะขึ้นมากๆ บางทีก็เริ่มเหนื่อย   ในการตาม.. จริงๆหนูดีใจมากเลยนะที่มีแฟนคลับเพิ่มขึ้น แต่หนูไม่อยากให้ทุกคนหายไปไหนเลยTT หนูตั้งใจทำงานก็เพื่อทุกๆคนเลยนะะ อยากให้มีความสุขในการมาหาหนูไม่ว่าจะงานไหน\n\nกิจกรรม3วันนี้สนุกมากๆเลย ทุกคนชอบอันไหนที่สุด! หนูเห็นหลายคนหน้าใหม่ๆมาหากันครั้งแรกเยอะเลย ยินดีที่ได้รู้จักนะคะ หวังว่าจะได้เจอกันอีกไปนานๆเลยย\n\nอย่าลืมพักผ่อนกันเยอะๆนะคะ เจอกันงานหน้า จุ้บจุ้บ👩🏻‍❤️‍💋‍👩🏻👩🏻‍❤️‍💋‍👩🏻",
+    photos: [
+      ["865869/image-e51a8613674a4c0bae63e19b51651e80.jpg", 2048, 1536],
+      ["865869/image-0194a6fb5bb640ada4274bf4a07e8926.jpg", 2048, 1536],
+      ["865869/image-7aec882f706442bcb70200080c6debb2.jpg", 2048, 2731],
+    ],
+  },
   {
     id: 864252,
     kind: "event",

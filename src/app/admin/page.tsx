@@ -1,6 +1,7 @@
 import { events } from "@/content/events";
+import { letters } from "@/content/letters";
 import { photos } from "@/content/site";
-import { mergeEvents } from "@/lib/content";
+import { letterKey, mergeEvents, mergeLetters } from "@/lib/content";
 import { adminReady, isAdmin, minimumPassword } from "@/lib/session";
 import { storageReady } from "@/lib/storage";
 import { readContent } from "@/lib/store";
@@ -74,6 +75,12 @@ export default async function Admin() {
           ...row,
           hidden: content.hidden.includes(row.photo.src),
         }))}
+        letters={mergeLetters([], content.letters, [])
+          .filter(({ id }) => !letters.some((l) => l.id === id))
+          .map((letter) => ({
+            letter,
+            hidden: content.hidden.includes(letterKey(letter.id)),
+          }))}
       />
     </div>
   );

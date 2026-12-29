@@ -93,7 +93,7 @@
   margin: 0;
   font-size: 14px;
 }
-.adminForm input {
+.adminForm :is(input, select, textarea) {
   margin-top: 4px;
   min-width: 0;
 }

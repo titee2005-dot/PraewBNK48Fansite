@@ -13,6 +13,7 @@ import {
   EyeOff,
   ImagePlus,
   LogOut,
+  Mail,
   Pencil,
   RefreshCw,
   Trash2,
@@ -20,7 +21,14 @@ import {
 } from "lucide-react";
 import { dateText } from "@/components/useSchedule";
 import type { Station } from "@/content/events";
+import {
+  letterKinds,
+  letterLink,
+  letterThumb,
+  type Letter,
+} from "@/content/letters";
 import { photoCategories, type Photo } from "@/content/site";
+import { letterKey } from "@/lib/content";
 import * as actions from "./actions";
 import type { Result } from "./actions";
 import { largest, shrink } from "./shrink";
@@ -32,6 +40,7 @@ type EventRow = {
   hidden: boolean;
 };
 type PhotoRow = { photo: Photo; added: boolean; hidden: boolean };
+type LetterRow = { letter: Letter; hidden: boolean };
 const origins = { added: "เพิ่มเอง", auto: "ดึงอัตโนมัติ", built: "มากับเว็บ" };
 const imageTypes = "image/jpeg,image/png,image/webp,image/avif";
 
@@ -344,6 +353,80 @@ function PhotoForm({
   );
 }
 
+function LetterForm({
+  editing,
+  runner,
+  close,
+}: {
+  editing: Letter;
+  runner: Runner;
+  close: () => void;
+}) {
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    runner.run(() => actions.saveLetter(data), close);
+  }
+  return (
+    <form className="adminCard adminForm" onSubmit={submit}>
+      <h2>
+        <Mail aria-hidden /> แก้ไขจดหมาย
+      </h2>
+      <input type="hidden" name="id" value={editing.id} />
+      <label className="wide">
+        ชื่อเรื่อง
+        <input
+          name="title"
+          required
+          maxLength={80}
+          defaultValue={editing.title}
+        />
+      </label>
+      <label>
+        หมวด
+        <select name="kind" defaultValue={editing.kind}>
+          {Object.entries(letterKinds).map(([kind, name]) => (
+            <option key={kind} value={kind}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        วันที่โพสต์
+        <input
+          name="posted"
+          required
+          maxLength={40}
+          defaultValue={editing.posted}
+        />
+      </label>
+      <label className="wide">
+        ข้อความ (โพสต์ที่เป็นภาพตัวหนังสือต้องพิมพ์เอง)
+        <textarea
+          name="text"
+          rows={12}
+          maxLength={20000}
+          defaultValue={editing.text}
+        />
+      </label>
+      <p className="wide">
+        <a href={letterLink(editing)} target="_blank" rel="noopener noreferrer">
+          เปิดต้นทางใน iAM48
+        </a>
+      </p>
+      <div className="adminButtons wide">
+        <button className="btn" disabled={runner.busy}>
+          {runner.busy ? "กำลังบันทึก…" : "บันทึก"}
+        </button>
+        <button type="button" className="btn pale" onClick={close}>
+          ยกเลิก
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function HideButton({
   id,
   name,
@@ -370,13 +453,16 @@ function HideButton({
 export function AdminPanel({
   rows,
   photos,
+  letters,
 }: {
   rows: EventRow[];
   photos: PhotoRow[];
+  letters: LetterRow[];
 }) {
-  const [tab, setTab] = useState<"events" | "photos">("events");
+  const [tab, setTab] = useState<"events" | "photos" | "letters">("events");
   const [event, setEvent] = useState<Station>();
   const [photo, setPhoto] = useState<Photo>();
+  const [letter, setLetter] = useState<Letter>();
   const runner = useRunner();
   const { busy, result, run } = runner;
   const toForm = () =>
@@ -403,6 +489,12 @@ export function AdminPanel({
           onClick={() => setTab("photos")}
         >
           รูปภาพ
+        </button>
+        <button
+          aria-pressed={tab === "letters"}
+          onClick={() => setTab("letters")}
+        >
+          จดหมาย
         </button>
       </div>
       <p className="adminStatus" role="status" data-ok={result?.ok}>
@@ -493,6 +585,57 @@ export function AdminPanel({
                 </li>
               );
             })}
+          </ul>
+        </>
+      ) : tab === "letters" ? (
+        <>
+          {letter && (
+            <LetterForm
+              key={letter.id}
+              editing={letter}
+              runner={runner}
+              close={() => setLetter(undefined)}
+            />
+          )}
+          <div className="adminListHead">
+            <h2>จดหมายที่ดึงมา {letters.length}</h2>
+          </div>
+          {!letters.length && <p>ยังไม่มีโพสต์ใหม่จาก iAM48</p>}
+          <ul className="adminList">
+            {letters.map(({ letter: l, hidden }) => (
+              <li key={l.id} data-hidden={hidden}>
+                <Image src={letterThumb(l)} alt="" width={64} height={80} />
+                <div>
+                  <strong>{l.title}</strong>
+                  <span>
+                    {letterKinds[l.kind]} · {l.posted}
+                  </span>
+                  <small data-origin="auto">
+                    {origins.auto}
+                    {hidden && " · ซ่อนอยู่"}
+                  </small>
+                </div>
+                <div className="adminTools">
+                  <button
+                    disabled={busy}
+                    aria-label={"แก้ไข " + l.title}
+                    title="แก้ไข"
+                    onClick={() => {
+                      setLetter(l);
+                      toForm();
+                    }}
+                  >
+                    <Pencil />
+                  </button>
+                  <HideButton
+                    id={letterKey(l.id)}
+                    name={l.title}
+                    hidden={hidden}
+                    runner={runner}
+                  />
+                </div>
+              </li>
+            ))}
           </ul>
         </>
       ) : (

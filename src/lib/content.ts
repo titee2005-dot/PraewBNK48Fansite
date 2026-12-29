@@ -1,4 +1,5 @@
 import type { Station } from "@/content/events";
+import type { Letter } from "@/content/letters";
 import type { Photo } from "@/content/site";
 
 // Everything the admin page can change. Saved as content.json by store.ts.
@@ -8,15 +9,34 @@ export type Content = {
   // Found by the announcement reader and kept, so they stay in the history once they pass.
   auto: Station[];
   photos: Photo[];
-  // Event ids and photo paths taken off the site.
+  // Praew's posts found by lib/letters.ts, with any changes made by hand.
+  letters: Letter[];
+  // Event ids, photo paths and letter keys taken off the site.
   hidden: string[];
 };
 export const emptyContent: Content = {
   events: [],
   auto: [],
   photos: [],
+  letters: [],
   hidden: [],
 };
+
+export const letterKey = (id: number) => "letter-" + id;
+// Newest first. A letter built into the site wins over the same one found later.
+export function mergeLetters(
+  fixed: Letter[],
+  found: Letter[],
+  hidden: string[],
+) {
+  return [
+    ...fixed,
+    ...found.filter(
+      ({ id }) =>
+        !hidden.includes(letterKey(id)) && !fixed.some((l) => l.id === id),
+    ),
+  ].sort((a, b) => b.id - a.id);
+}
 
 // Earlier lists win when two share an id.
 export function mergeEvents(hidden: string[], ...lists: Station[][]) {

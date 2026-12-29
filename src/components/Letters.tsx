@@ -13,7 +13,8 @@ import {
 import {
   letterKinds,
   letterLink,
-  letters,
+  letterPhoto,
+  letterThumb,
   type Letter,
 } from "@/content/letters";
 import { external } from "./BrandMark";
@@ -31,8 +32,6 @@ const kinds = [
   ["thanks", Trophy],
   ["story", PenLine],
 ] as const;
-const ofKind = (kind: Kind | null) =>
-  letters.filter((letter) => !kind || letter.kind === kind);
 
 // Words a browser would otherwise cut in two at the end of a line.
 const unbroken =
@@ -103,7 +102,7 @@ function Post({ letter }: { letter: Letter }) {
           {photos.length > 0 && (
             <div className="letterPhotos">
               {photos.map(([file, width, height], i) => {
-                const src = "https://img.bnk48cdn.net/content/" + file;
+                const src = letterPhoto(file);
                 return (
                   <a
                     key={file}
@@ -155,9 +154,13 @@ function Post({ letter }: { letter: Letter }) {
   );
 }
 
-export function Letters() {
+// `letters` comes newest first.
+export function Letters({ letters }: { letters: Letter[] }) {
+  const ofKind = (kind: Kind | null) =>
+    letters.filter((letter) => !kind || letter.kind === kind);
   const [kind, setKind] = useState<Kind | null>(null);
-  const [chosen, setChosen] = useState(letters[0]);
+  const [chosenId, setChosen] = useState(letters[0].id);
+  const chosen = letters.find(({ id }) => id === chosenId) ?? letters[0];
   const list = useRef<HTMLDivElement>(null);
   const shown = ofKind(kind);
 
@@ -171,7 +174,7 @@ export function Letters() {
       top: button.offsetTop - (box.clientHeight - button.offsetHeight) / 2,
       behavior: "smooth",
     });
-  }, [chosen, kind]);
+  }, [chosenId, kind]);
   return (
     <div className="letters">
       <div className="letterKinds" role="group" aria-label="เลือกหัวข้อ">
@@ -181,7 +184,7 @@ export function Letters() {
             aria-pressed={it === kind}
             onClick={() => {
               setKind(it);
-              if (!ofKind(it).includes(chosen)) setChosen(ofKind(it)[0]);
+              if (!ofKind(it).includes(chosen)) setChosen(ofKind(it)[0].id);
             }}
           >
             <Icon size={18} aria-hidden />
@@ -204,14 +207,14 @@ export function Letters() {
               key={letter.id}
               className={letter.kind === "thanks" ? "champ" : undefined}
               aria-pressed={letter === chosen}
-              onClick={() => setChosen(letter)}
+              onClick={() => setChosen(letter.id)}
             >
               <Image
-                src={`/images/iam/${letter.id}.webp`}
+                src={letterThumb(letter)}
                 alt=""
                 width={72}
                 height={72}
-                unoptimized
+                unoptimized={!letter.found}
               />
               <span>
                 <strong>{letter.title}</strong>
