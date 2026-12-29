@@ -4,6 +4,7 @@ export type Announcement = {
   id: string;
   url: string;
   date: string;
+  endDate?: string;
   venue: string;
   title: string;
 };
@@ -39,6 +40,24 @@ export function parseProfile(html: string) {
   }
   const [gift, likes, oshi, kami] = values;
   return [oshi, kami, gift, likes];
+}
+
+const oneDay = 86400000;
+// The index can list each day of one event on its own. Days that follow one
+// another under the same title and venue become one event, with the first id.
+function joinDays(rows: Announcement[]) {
+  const joined: Announcement[] = [];
+  for (const row of rows.toSorted((a, b) => a.date.localeCompare(b.date))) {
+    const first = joined.find(
+      (e) =>
+        e.title === row.title &&
+        e.venue === row.venue &&
+        Date.parse(row.date) - Date.parse(e.endDate ?? e.date) === oneDay,
+    );
+    if (first) first.endDate = row.date;
+    else joined.push({ ...row });
+  }
+  return joined;
 }
 
 export function parseIndex(
@@ -79,9 +98,10 @@ export function parseIndex(
   // An empty agenda still lists past events, so zero rows means the markup changed.
   if (!parsed.length)
     console.warn("[praew] no events parsed from the announcement index");
-  return parsed.filter(
+  // Compare the last day so an event that is already running stays listed.
+  return joinDays(parsed).filter(
     (row) =>
-      row.date >= today &&
+      (row.endDate ?? row.date) >= today &&
       !/cancelled|ยกเลิก/i.test(row.title) &&
       !known.some(
         (e) =>

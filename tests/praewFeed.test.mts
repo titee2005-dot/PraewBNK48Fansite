@@ -40,6 +40,20 @@ test("index drops known, past, cancelled and online events", () => {
     },
   ]);
 });
+test("days listed one by one become one event, also while it runs", () => {
+  const row = (id: number, day: number, venue = "Paradise Park") =>
+    `<li id="post-${id}" class="type-event"><script>var event_y = '2027'; var event_m = '1'; var event_d = '${day}';</script><a href="https://bnk48ota.com/event/day-${id}/" class="event-link"><span class="event-line-node medium">${venue}</span><span class="event-line-node medium">Children</span></a></li>`;
+  // The newest day comes first on the page. Day 12 does not follow day 10.
+  const days = row(4, 12) + row(3, 10) + row(2, 9) + row(1, 8);
+  const found = (page: string, now: string) =>
+    parseIndex(page, [], now).map((e) => [e.id, e.date, e.endDate]);
+  const joined = ["ota-1", "2027-01-08", "2027-01-10"];
+  const alone = ["ota-4", "2027-01-12", undefined];
+  assert.deepEqual(found(days, today), [joined, alone]);
+  assert.deepEqual(found(days, "2027-01-10"), [joined, alone]);
+  assert.deepEqual(found(days, "2027-01-11"), [alone]);
+  assert.equal(found(row(1, 8) + row(2, 9, "MBK"), today).length, 2);
+});
 test("index warns when the markup changes, not when nothing is upcoming", () => {
   assert.equal(
     warnings(() => parseIndex("<html></html>", [], today)),

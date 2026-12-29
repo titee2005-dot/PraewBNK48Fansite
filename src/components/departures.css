@@ -147,9 +147,12 @@
   min-width: 0;
   flex: 0 0 calc((100% - 40px) / 3);
 }
-.tripTrack:has(> div:only-child),
-.tripTrack:has(> div:nth-child(2):last-child) {
-  justify-content: center;
+/* On a phone two tickets are wider than the screen, and the first would be cut off. */
+@media (min-width: 761px) {
+  .tripTrack:has(> div:only-child),
+  .tripTrack:has(> div:nth-child(2):last-child) {
+    justify-content: center;
+  }
 }
 .departureRows {
   display: grid;

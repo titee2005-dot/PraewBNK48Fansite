@@ -173,12 +173,16 @@ const { chromium } = require("playwright"),
       };
       look();
     });
-    await p.locator(".bookTabs button").last().click();
-    await tab("งานถัดไป").waitFor();
+    // A tab carries the name of its left page, so the last one changes with the events.
+    const lastTab = p.locator(".bookTabs button").last();
+    const name = (await lastTab.textContent()).replaceAll(".", "\\.");
+    const ending = tab(new RegExp("^" + name + "$"));
+    await lastTab.click();
+    await ending.waitFor();
     await p.waitForTimeout(900);
     assert.equal(await p.evaluate(() => window.lit.size), 2);
     await button(p, "หน้าก่อน").click();
-    await tab("งานถัดไป").waitFor({ state: "detached" });
+    await ending.waitFor({ state: "detached" });
     await p.locator(".bookTabs button").first().click();
     await tab("ข้อมูลของฉัน").waitFor();
     assert.equal(

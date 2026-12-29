@@ -39,11 +39,12 @@ async function announcements(known: Station[], today: string) {
         /src="(https:\/\/bnk48ota\.com\/wp-content\/uploads\/[^"]+)" class="attachment-full/,
       )?.[1];
       if (!image && !post) return null;
-      const { id, title, date, venue } = row;
+      const { id, title, date, endDate, venue } = row;
       return {
         id,
         title,
         date,
+        endDate,
         venue,
         source: post ?? image,
         image: image ?? "/images/praew/roadshow-white.webp",
