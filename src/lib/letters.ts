@@ -15,8 +15,9 @@ import { changeContent } from "./store";
 // Server only. Walks the post numbers of iAM48, with their permission, at most one page a second.
 const walkFile = "iam.json";
 const pace = 1000;
-const longest = 200000;
-const between = 2 * 3600000;
+const longest = 240000;
+// Two hours between runs, or one until the newest number is reached.
+const hour = 3600000;
 // Everything before this number is in content/letters.ts already.
 const start: Walk = {
   next: 865870,
@@ -80,7 +81,8 @@ async function run() {
   const saved = await storage.read(walkFile, true);
   const state: Walk = saved ? JSON.parse(saved.data.toString("utf8")) : start;
   const now = new Date();
-  if (+now - Date.parse(state.ranAt) < between) return false;
+  if (+now - Date.parse(state.ranAt) < (state.behind ? 1 : 2) * hour)
+    return false;
   state.ranAt = now.toISOString();
   // Another server that read the same file fails here, so only one of them walks.
   const save = (walk: Walk, version?: string) =>

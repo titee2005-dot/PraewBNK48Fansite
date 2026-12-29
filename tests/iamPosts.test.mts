@@ -94,6 +94,7 @@ test("the walk keeps only Praew's posts, of both kinds", async () => {
   const after = await iam.go(start);
   assert.deepEqual(iam.kept, [106, 108]);
   assert.equal(after.top, 110);
+  assert.equal(after.behind, false);
   assert.equal(after.next, 111);
 });
 test("a number tried too early is tried again", async () => {
@@ -111,6 +112,8 @@ test("a number tried too early is tried again", async () => {
 test("a walk cut short goes on where it stopped", async () => {
   const iam = site({ 103: { praew: true }, 109: { praew: true }, 112: {} });
   let state = start;
+  state = await iam.go(state, 3);
+  assert.equal(state.behind, true);
   for (let i = 0; i < 40; i++) state = await iam.go(state, 3);
   assert.deepEqual(iam.kept, [103, 109]);
   assert.equal(state.next, 113);

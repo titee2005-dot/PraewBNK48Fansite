@@ -117,6 +117,8 @@ export type Walk = {
   // The next number to try in search of a higher one.
   ahead: number;
   ranAt: string;
+  // The last run ended with numbers left to try.
+  behind?: boolean;
   // The number the last read failed at, and how often.
   failed?: { id: number; times: number };
 };
@@ -134,8 +136,12 @@ export async function walk(
   more: () => boolean,
   now = new Date(),
 ) {
-  const state = { ...from };
-  while (more()) {
+  const state = { ...from, behind: false };
+  while (true) {
+    if (!more()) {
+      state.behind = true;
+      break;
+    }
     const settling = state.next <= state.top;
     if (!settling) {
       state.ahead = Math.max(state.ahead, state.top + 1);
