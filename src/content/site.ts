@@ -50,11 +50,13 @@ export const sections: Record<string, string> = {
   follow: "follow",
   fanprojects: "stop7",
 };
-// Vercel fills in its own address until a domain is set.
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteName = "Beside Praew";
+// The address it was given first still works, and Vercel may name either of the two.
 export const base =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  (vercelHost ? "https://" + vercelHost : "http://localhost:3000");
+  (process.env.VERCEL
+    ? "https://beside-praew.vercel.app"
+    : "http://localhost:3000");
 export const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 // `credit` is the page or photographer, `source` the post the photo came from.
 export type Photo = {
@@ -497,7 +499,7 @@ export function pageMeta(
       description,
       url: path,
       images: [image],
-      siteName: "Praew BNK48 Fansite",
+      siteName,
       locale: "th_TH",
       type: "website" as const,
     },

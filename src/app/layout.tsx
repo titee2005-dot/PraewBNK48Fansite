@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SiteContent } from "@/components/SiteContent";
 import { pageContent } from "@/lib/store";
-import { base } from "@/content/site";
+import { base, siteName } from "@/content/site";
 import "./style.css";
 import "./journey.css";
 import "./media.css";
@@ -53,14 +53,14 @@ const thai = localFont({
 export const metadata = {
   metadataBase: new URL(base),
   title: {
-    default: "Praew BNK48 Fansite",
-    template: "%s | Praew BNK48 Fansite",
+    default: siteName + " · Praew BNK48 Fansite",
+    template: "%s | " + siteName,
   },
   description:
     "ออกเดินทางไปกับแพรว BNK48 ผ่านผลงานเพลง ตารางกิจกรรม และความทรงจำของแฟนคลับ",
   twitter: { card: "summary_large_image" },
   openGraph: {
-    siteName: "Praew BNK48 Fansite",
+    siteName,
     images: ["/images/praew/share.jpg"],
     locale: "th_TH",
     type: "website",

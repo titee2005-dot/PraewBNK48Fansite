@@ -13,7 +13,7 @@ import { Social } from "@/components/Social";
 import { Schedule } from "@/components/Stations";
 import "@/components/arrivals.css";
 import { channels, member } from "@/content/archive";
-import { base, sections } from "@/content/site";
+import { base, sections, siteName } from "@/content/site";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -93,7 +93,8 @@ const schema = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "Praew BNK48 Fansite",
+      name: siteName,
+      alternateName: "Praew BNK48 Fansite",
       url: base,
       inLanguage: "th",
     },

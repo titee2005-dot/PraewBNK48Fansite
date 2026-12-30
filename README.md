@@ -1,4 +1,4 @@
-# Praew BNK48 Fansite
+# Beside Praew
 
 เว็บไซต์แฟนคลับ Praew BNK48 แบบไม่เป็นทางการ ใช้ Next.js App Router, React, TypeScript และ Tailwind CSS ภาพประกอบเป็นการเดินทางริมทะเล ไม่มีการสร้างใบหน้าแพรวด้วย AI
 
@@ -17,7 +17,7 @@ npm run dev
 
 เพิ่มค่าต่อไปนี้ใน .env.local แล้ว build ใหม่ ใช้โดเมนจริงที่ไม่มี / ต่อท้ายและอีเมลสาธารณะของผู้ดูแล ห้ามใช้ secret ในตัวแปร NEXT_PUBLIC
 
-- `NEXT_PUBLIC_SITE_URL` สำหรับ canonical, Open Graph, sitemap และ robots หากเว้นว่างจะใช้ http://localhost:3000
+- `NEXT_PUBLIC_SITE_URL` สำหรับ canonical, Open Graph, sitemap และ robots หากเว้นว่างจะใช้ https://beside-praew.vercel.app บน Vercel และ http://localhost:3000 ในเครื่อง
 - `NEXT_PUBLIC_CONTACT_EMAIL` สำหรับลิงก์แจ้งลิขสิทธิ์ใน /privacy หากเว้นว่างจะแสดงว่าช่องทางยังไม่เปิด
 
 ```sh

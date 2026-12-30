@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { channels } from "@/content/archive";
-import { openPages, type Page } from "@/content/site";
+import { openPages, siteName, type Page } from "@/content/site";
 import { external } from "./BrandMark";
 import { LocalTrain } from "./TrainArt";
 
@@ -41,14 +41,14 @@ export function Footer() {
         </nav>
       </div>
       <p>
-        <span lang="en">Praew BNK48 Fansite · Unofficial</span>
+        <span lang="en">{siteName} · Unofficial Fansite</span>
         <br />
         เว็บไซต์แฟนคลับเพื่อสนับสนุนแพรว ไม่มีส่วนเกี่ยวข้องกับ BNK48 หรือ iAM
       </p>
       <p className="madeWith" lang="en">
-        © {new Date().getFullYear()} Made with
+        © {new Date().getFullYear()} {siteName} · Made with
         <Heart size={14} fill="currentColor" role="img" aria-label="love" />
-        BNK_Story
+        by BNK_Story
       </p>
     </footer>
   );

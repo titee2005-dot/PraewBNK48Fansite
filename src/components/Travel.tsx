@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Download, Stamp, Trash2 } from "lucide-react";
+import { siteName } from "@/content/site";
 import { Dropdown } from "./Dropdown";
 import { useToday } from "./useToday";
 function useSaved<T>(key: string) {
@@ -115,7 +116,7 @@ export function Souvenir({
     }
     text("P R A E W    /    B N K 4 8", 70, 100, 26);
     text(
-      book ? "My Passport" : card ? "Dear Praew," : "Praew BNK48 Fansite",
+      book ? "My Passport" : card ? "Dear Praew," : siteName,
       70,
       202,
       74,

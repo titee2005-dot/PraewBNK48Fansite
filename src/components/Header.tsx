@@ -156,8 +156,8 @@ export function Header() {
         <SectionLink section="home" className="brand">
           <Rail />
           <span>
-            Praew<span>.</span>
-            <small>BNK48 FANSITE</small>
+            Beside Praew<span>.</span>
+            <small>PRAEW BNK48 FANSITE</small>
           </span>
         </SectionLink>
         <nav aria-label="เมนูหลัก">

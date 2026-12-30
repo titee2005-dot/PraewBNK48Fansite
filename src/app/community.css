@@ -7,7 +7,8 @@ header.top {
 }
 
 .brand {
-  font-size: 25px;
+  font-size: 23px;
+  white-space: nowrap;
 }
 .brand > svg {
   width: 36px;
@@ -191,6 +192,15 @@ footer p {
 footer > svg {
   width: 36px;
 }
+/* The menu needs the room beside the name. */
+@media (max-width: 1080px) {
+  .brand {
+    font-size: 19px;
+  }
+  .brand > svg {
+    width: 30px;
+  }
+}
 @media (max-width: 1050px) {
   .followJump span {
     display: none;
@@ -217,10 +227,7 @@ footer > svg {
     top: 10px;
   }
   .brand {
-    font-size: 22px;
-  }
-  .brand > svg {
-    width: 30px;
+    font-size: 20px;
   }
   footer {
     text-align: center;
@@ -374,5 +381,17 @@ footer > svg {
   }
   .band-discography .trackPicker {
     margin-top: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .brand > svg {
+    width: 26px;
+  }
+  .brand small {
+    letter-spacing: 0.7px;
   }
 }
