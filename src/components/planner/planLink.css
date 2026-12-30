@@ -1,6 +1,8 @@
 /* From a ticket to Praew's rounds */
 .planLink {
   --tone: var(--event, #c63d6b);
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -19,6 +21,9 @@
 .planLink:hover {
   border-color: var(--tone);
   transform: none;
+}
+.planLink:active {
+  scale: 0.98;
 }
 .planLink .planFace {
   flex: none;
@@ -47,4 +52,44 @@
 }
 .planLink:hover svg {
   translate: 3px;
+}
+/* As the light arrives, Praew nods and the arrow points the way. */
+@media (prefers-reduced-motion: no-preference) {
+  .planLink .planFace {
+    animation: nod 5.5s ease-in-out 0.5s infinite;
+  }
+  .planLink svg {
+    animation: point 5.5s ease-in-out 0.5s infinite;
+  }
+}
+@keyframes nod {
+  0%,
+  16%,
+  100% {
+    rotate: 0deg;
+  }
+  4% {
+    rotate: -12deg;
+  }
+  8% {
+    rotate: 10deg;
+  }
+  12% {
+    rotate: -5deg;
+  }
+}
+@keyframes point {
+  0%,
+  12%,
+  26%,
+  100% {
+    translate: 0;
+  }
+  16%,
+  22% {
+    translate: 5px;
+  }
+  19% {
+    translate: 1px;
+  }
 }

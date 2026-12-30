@@ -174,23 +174,54 @@ header:has(.directory[open]) + .directoryShade {
   width: 16px;
   color: var(--blue);
 }
-.directory .detailList .menuRounds,
-.directory .detailList .menuRounds:is(:hover, [aria-current]) {
-  --tone: color-mix(in srgb, var(--event) 88%, #000);
-  margin-inline: 0;
-  border: 1.5px solid color-mix(in srgb, var(--event) 34%, transparent);
-  background: color-mix(in srgb, var(--event) 14%, var(--paper));
-  color: var(--tone);
-  font-weight: 650;
-}
-.directory .detailList .menuRounds:is(:hover, [aria-current]) {
-  background: color-mix(in srgb, var(--event) 24%, var(--paper));
-}
-[data-theme="night"] .directory .detailList .menuRounds {
-  --tone: color-mix(in srgb, var(--event) 32%, #fff);
+/* The way to Praew's rounds: the button of the passport below it, in the colour of the event. */
+.directory .detailList .menuRounds {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  margin: 2px 0;
+  padding: 0 15px;
+  border-radius: 16px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--event) 46%, #fff),
+    color-mix(in srgb, var(--event) 66%, #fff)
+  );
+  color: color-mix(in srgb, var(--event) 40%, #0c0312);
+  font: 600 16px/1.2 var(--rounded);
 }
 .directory .detailList .menuRounds svg {
+  width: 18px;
   color: inherit;
+}
+/* A light runs over a button to Praew's rounds now and then, behind its words. */
+:is(.menuRounds, .planLink) {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.menuRounds, .planLink)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, #ffffffb3, transparent);
+    pointer-events: none;
+    transform: translateX(-140%) skewX(-18deg);
+    animation: runLight 5.5s ease-in-out 0.5s infinite;
+  }
+  [data-theme="night"] .planLink::after {
+    opacity: 0.25;
+  }
+}
+@keyframes runLight {
+  22%,
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
 }
 @media (max-width: 360px), (max-height: 580px) {
   .directory {

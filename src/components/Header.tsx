@@ -23,6 +23,7 @@ import {
   Moon,
   Sun,
   BookHeart,
+  CalendarHeart,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { nav, openPages, pages } from "@/content/site";
@@ -291,22 +292,27 @@ export function Header() {
               <>
                 <p className="directoryTop">มุมแฟนคลับ</p>
                 <div className="detailList">
-                  {extras.map((slug) => (
-                    <Link
-                      key={slug}
-                      aria-current={path === "/" + slug ? "page" : undefined}
-                      href={"/" + slug}
-                      onClick={closeMenu}
-                      {...(slug === "planner" &&
-                        event?.color && {
-                          className: "menuRounds",
-                          style: { "--event": event.color } as CSSProperties,
-                        })}
-                    >
-                      {pages[slug][1]}
-                      <ArrowRight size={17} />
-                    </Link>
-                  ))}
+                  {extras.map((slug) => {
+                    const rounds = slug === "planner" && event?.color;
+                    return (
+                      <Link
+                        key={slug}
+                        className={rounds ? "menuRounds" : undefined}
+                        style={
+                          rounds
+                            ? ({ "--event": rounds } as CSSProperties)
+                            : undefined
+                        }
+                        aria-current={path === "/" + slug ? "page" : undefined}
+                        href={"/" + slug}
+                        onClick={closeMenu}
+                      >
+                        {rounds && <CalendarHeart size={18} aria-hidden />}
+                        {pages[slug][1]}
+                        {!rounds && <ArrowRight size={17} />}
+                      </Link>
+                    );
+                  })}
                 </div>
               </>
             )}
