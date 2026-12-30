@@ -118,7 +118,8 @@ export function PraewRounds({
           </button>
         )}
         <KeepPicture
-          title="รอบของแพรว"
+          title={["รอบของ", "แพรว"]}
+          planner={planner}
           event={event}
           slots={hers}
           total={`รวม ${hers.length} รอบ`}

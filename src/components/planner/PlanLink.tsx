@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Station } from "@/content/events";
@@ -17,12 +18,13 @@ export function PlanLink({ event }: { event: Station }) {
   return (
     <Link
       className="planLink"
+      style={{ "--event": planner?.color } as CSSProperties}
       href={"/planner?event=" + encodeURIComponent(String(event.id))}
     >
-      <Face name={praew} size={40} />
+      <Face name={praew} size={30} />
       <strong>รอบของแพรว</strong>
       <span>{count} รอบ</span>
-      <ArrowRight size={20} aria-hidden />
+      <ArrowRight size={17} aria-hidden />
     </Link>
   );
 }

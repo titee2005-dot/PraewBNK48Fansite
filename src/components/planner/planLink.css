@@ -1,23 +1,23 @@
 /* From a ticket to Praew's rounds */
 .planLink {
+  --tone: var(--event, #c63d6b);
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  margin-top: 10px;
-  padding: 7px 16px 7px 10px;
-  border: 1.5px solid #f3a9bd;
-  border-radius: 20px;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 5px 14px 5px 8px;
+  border: 1.5px solid color-mix(in srgb, var(--tone) 42%, var(--paper));
+  border-radius: 18px;
   background: linear-gradient(
     105deg,
-    color-mix(in srgb, #f7a8bb 16%, var(--paper)),
-    color-mix(in srgb, #f7a8bb 42%, var(--paper))
+    color-mix(in srgb, var(--tone) 5%, var(--paper)),
+    color-mix(in srgb, var(--tone) 17%, var(--paper))
   );
   color: var(--ink);
-  box-shadow: 0 6px 16px -6px #d6557a59;
 }
 .planLink:hover {
-  border-color: #cf4d74;
+  border-color: var(--tone);
   transform: none;
 }
 .planLink .planFace {
@@ -25,19 +25,19 @@
   border-radius: 50%;
   background: var(--paper);
   object-fit: cover;
-  box-shadow: 0 0 0 2.5px #f08fab;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 55%, #fff);
 }
 .planLink strong {
-  font: 600 17px/1.4 var(--rounded);
+  font: 600 15.5px/1.4 var(--rounded);
 }
 .planLink span:not(.planFace) {
   margin-left: auto;
-  padding: 3px 12px;
+  padding: 2px 10px;
   border-radius: 20px;
-  background: #c63d6b;
+  background: var(--tone);
   color: #fff;
   font:
-    650 14px/1.5 var(--body),
+    650 13px/1.5 var(--body),
     var(--thai);
   white-space: nowrap;
 }

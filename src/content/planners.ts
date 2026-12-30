@@ -18,6 +18,7 @@ export const planners: Planner[] = [
   {
     event: "ota-26961",
     source: "https://x.com/bnk48official/status/2138247621240369366",
+    color: "#7a4491",
     price: 250,
     closes: 15,
     groups: [

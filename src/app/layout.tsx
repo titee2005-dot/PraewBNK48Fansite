@@ -102,12 +102,12 @@ export default async function Layout({
         <a className="skip" href="#main">
           ข้ามไปเนื้อหา
         </a>
-        <SmoothScroll>
-          <Header />
-          <main id="main">
-            <SiteContent value={content}>{children}</SiteContent>
-          </main>
-        </SmoothScroll>
+        <SiteContent value={content}>
+          <SmoothScroll>
+            <Header />
+            <main id="main">{children}</main>
+          </SmoothScroll>
+        </SiteContent>
         <Footer />
         {/* Counts visits. Its script is only there on Vercel. */}
         {process.env.VERCEL && <Analytics />}

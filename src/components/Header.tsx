@@ -1,6 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { usePathname } from "next/navigation";
 import {
   UserRound,
@@ -21,7 +27,9 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { nav, openPages, pages } from "@/content/site";
 import { SectionLink } from "./Effects";
+import { useSiteContent } from "./SiteContent";
 import { Rail } from "./TrainArt";
+import { useToday } from "./useToday";
 
 // Only the reflected light moves. The controls and photo stay still.
 function reflectLight(event: PointerEvent<HTMLElement>) {
@@ -67,6 +75,11 @@ export function Header() {
   const path = usePathname(),
     reduce = useReducedMotion(),
     menu = useRef<HTMLDialogElement>(null);
+  const today = useToday();
+  // The link to the rounds wears the colour of the event they are at.
+  const event = useSiteContent().planners.find((p) =>
+    p.groups.some((g) => g.rounds.some((r) => today && r.day >= today)),
+  );
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   function closeMenu() {
@@ -284,6 +297,11 @@ export function Header() {
                       aria-current={path === "/" + slug ? "page" : undefined}
                       href={"/" + slug}
                       onClick={closeMenu}
+                      {...(slug === "planner" &&
+                        event?.color && {
+                          className: "menuRounds",
+                          style: { "--event": event.color } as CSSProperties,
+                        })}
                     >
                       {pages[slug][1]}
                       <ArrowRight size={17} />

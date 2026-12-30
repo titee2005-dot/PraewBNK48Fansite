@@ -41,7 +41,7 @@ export function font(
   ctx.font = `${weight} ${size}px ${families[family]}`;
 }
 // Thai has no spaces between words, so lines break where the browser finds words.
-function lines(ctx: Ctx, text: string, width: number, max: number) {
+export function lines(ctx: Ctx, text: string, width: number, max: number) {
   const words = [
     ...new Intl.Segmenter("th", { granularity: "word" }).segment(text),
   ].map((s) => s.segment);

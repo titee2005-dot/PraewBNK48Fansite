@@ -25,6 +25,8 @@ export type Planner = {
   event: string;
   // The post that announced the rounds.
   source?: string;
+  // The colour of the event, taken from its poster.
+  color?: string;
   // Baht for one ticket.
   price?: number;
   // Queues close this many minutes before the end of a round.
