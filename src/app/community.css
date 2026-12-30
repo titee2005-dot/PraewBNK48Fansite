@@ -200,6 +200,9 @@ footer > svg {
   .brand > svg {
     width: 30px;
   }
+  header nav a {
+    padding-inline: 7px;
+  }
 }
 @media (max-width: 1050px) {
   .followJump span {

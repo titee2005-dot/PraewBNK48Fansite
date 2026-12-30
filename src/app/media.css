@@ -498,11 +498,6 @@
     white-space: nowrap;
   }
 }
-@media (max-width: 1000px) and (min-width: 941px) {
-  header nav a {
-    padding-inline: 5px;
-  }
-}
 @media (max-width: 900px) {
   .introClip {
     display: block;
