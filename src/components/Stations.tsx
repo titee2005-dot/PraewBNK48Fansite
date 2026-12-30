@@ -20,6 +20,8 @@ import { useStationScroll } from "./useStationScroll";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Dropdown } from "./Dropdown";
 import { CheckIn, PassportInvite } from "./passport/CheckIn";
+import { PlanLink } from "./planner/PlanLink";
+import { usePlanners } from "./planner/usePlanners";
 import "./departures.css";
 
 // The whole poster shows inside a 4:5 frame. A soft copy of it fills the space beside other shapes.
@@ -81,6 +83,7 @@ function EventPoster({ event, close }: { event: Station; close: () => void }) {
 }
 export function Schedule({ compact = false }: { compact?: boolean }) {
   const { events, ready, next, past } = useSchedule();
+  const plannerOf = usePlanners();
   const [filter, setFilter] = useState("");
   const reduced = useReducedMotion();
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
@@ -131,7 +134,12 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
                   >
                     <a
                       className="departure"
-                      href={e.source ?? e.image ?? "/events/" + e.id + ".webp"}
+                      href={
+                        plannerOf(e)?.source ??
+                        e.source ??
+                        e.image ??
+                        "/events/" + e.id + ".webp"
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -156,6 +164,7 @@ export function Schedule({ compact = false }: { compact?: boolean }) {
                         </span>
                       </div>
                     </a>
+                    <PlanLink event={e} />
                     <CheckIn event={e} />
                   </motion.div>
                 );

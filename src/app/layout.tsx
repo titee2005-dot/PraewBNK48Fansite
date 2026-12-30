@@ -4,7 +4,10 @@ import { SmoothScroll } from "@/components/Effects";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SiteContent } from "@/components/SiteContent";
+import { mergePlanners } from "@/lib/content";
+import { onlyPraew } from "@/lib/planner";
 import { pageContent } from "@/lib/store";
+import { planners } from "@/content/planners";
 import { base, siteName } from "@/content/site";
 import "./style.css";
 import "./journey.css";
@@ -72,7 +75,12 @@ export default async function Layout({
   children: React.ReactNode;
 }) {
   // This goes to the browser whole. Hidden letters must not, so SavedLetters hands over the rest.
-  const content = { ...(await pageContent()), letters: [] };
+  const all = await pageContent();
+  const content = {
+    ...all,
+    letters: [],
+    planners: onlyPraew(mergePlanners(planners, all.planners)),
+  };
   return (
     <html
       lang="th"

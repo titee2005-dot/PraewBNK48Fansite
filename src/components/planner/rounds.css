@@ -1,0 +1,376 @@
+/* Each activity has its own colour: --act behind white letters, --act-ink for letters on paper. */
+.planPage {
+  --rose: #c63d6b;
+  --rose-ink: #b8345f;
+  display: grid;
+  gap: 18px;
+}
+[data-theme="night"] .planPage {
+  --rose-ink: var(--blush);
+}
+.planPage [data-tone] {
+  --act: #c43c4e;
+  --act-ink: var(--act);
+}
+.planPage [data-tone="1"] {
+  --act: #2a7c52;
+}
+.planPage [data-tone="2"] {
+  --act: #8c680b;
+}
+.planPage [data-tone="3"] {
+  --act: #2d6bb1;
+}
+.planPage [data-tone="4"] {
+  --act: #b45115;
+}
+.planPage [data-tone="5"] {
+  --act: #bb3c91;
+}
+.planPage [data-tone="6"] {
+  --act: #14777a;
+}
+.planPage [data-tone="7"] {
+  --act: #7350b8;
+}
+[data-theme="night"] .planPage [data-tone] {
+  --act-ink: color-mix(in srgb, var(--act) 42%, #fff);
+}
+.planPage button:hover {
+  transform: none;
+}
+.planEvents {
+  justify-self: center;
+}
+.planEvent {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+}
+.planEvent img {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 14px;
+}
+.planEvent h2 {
+  margin: 0 0 3px;
+  font: 600 clamp(18px, 2.2vw, 22px)/1.35 var(--rounded);
+}
+.planEvent :is(p, a) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.planEvent svg {
+  flex: none;
+}
+.planEvent a {
+  min-height: 44px;
+  padding-right: 8px;
+  font-weight: 650;
+  color: var(--blue);
+}
+
+/* A portrait */
+.planFace {
+  flex: none;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--blue);
+  font-family: var(--rounded);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.roundCard {
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.roundCard :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* When a round closes is what a fan must not miss. */
+.closes {
+  --shut: #b91c1c;
+  display: inline-block;
+  padding: 2px 11px;
+  border: 1.5px solid var(--shut);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--shut) 7%, var(--paper));
+  color: var(--shut);
+  font:
+    600 13px/1.5 var(--body),
+    var(--thai);
+  white-space: nowrap;
+}
+[data-theme="night"] .closes {
+  --shut: #ffaaa3;
+}
+[data-theme="night"] .closes[data-over="true"] {
+  --shut: #a9bacb;
+}
+.closes b {
+  letter-spacing: 0.02em;
+  font: 600 1.12em/1 var(--rounded);
+}
+.closes[data-over="true"] {
+  --shut: #5b6c7d;
+}
+
+.herNow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 14px;
+  border: 1.5px solid #f0b9c8;
+  border-radius: 18px;
+  background: color-mix(in srgb, #f7a8bb 18%, var(--paper));
+}
+.herNow .planFace {
+  box-shadow: 0 0 0 3px #f08fab;
+}
+.herNow p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.herNow h2 {
+  margin: 0;
+  font: 600 20px/1.35 var(--rounded);
+  color: var(--rose-ink);
+}
+/* A card for each day, beside each other where there is room. */
+.herDays {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.herDays h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 9px 16px;
+  background: var(--blue);
+  color: var(--paper);
+  font: 600 17px/1.5 var(--rounded);
+}
+.herDays h3 span {
+  font:
+    500 14px var(--body),
+    var(--thai);
+}
+.herDays li + li {
+  border-top: 1px solid var(--line);
+}
+.herRound {
+  display: grid;
+  grid-template-columns: 112px 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 11px 14px 11px 16px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.herRound:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  button.herRound:hover {
+    background: color-mix(in srgb, var(--act) 6%, transparent);
+  }
+}
+.herRound[data-next="true"] {
+  background: color-mix(in srgb, var(--act) 14%, var(--paper));
+  box-shadow: inset 5px 0 0 var(--act);
+}
+.herRound[data-state="past"] {
+  opacity: 0.55;
+}
+.herTime {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.herTime time {
+  letter-spacing: 0.01em;
+  font: 600 17px/1.25 var(--rounded);
+  white-space: nowrap;
+  color: var(--blue);
+}
+.herTime small {
+  font-size: 13px;
+}
+.herRound strong {
+  font: 600 16px/1.35 var(--rounded);
+}
+.herRound em {
+  display: block;
+  font:
+    650 13px/1.4 var(--body),
+    var(--thai);
+  color: var(--act-ink);
+}
+
+:is(.planSlot, .herRound) > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--blue);
+  font: 700 13px var(--body);
+}
+:is(.planSlot, .herRound) > i svg {
+  width: 15px;
+  height: 15px;
+}
+.herRound[data-picked="true"] > i {
+  background: var(--act);
+  color: #fff;
+}
+
+.slotSign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--act);
+  color: #fff;
+}
+
+/* Praew */
+.planActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.planPrimary,
+.planKeep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font:
+    650 15px var(--body),
+    var(--thai);
+  white-space: nowrap;
+}
+:is(.planPrimary, .planKeep) svg {
+  flex: none;
+}
+.planPrimary {
+  background: var(--rose);
+  color: #fff;
+}
+.planKeep {
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--blue);
+}
+:is(.planPrimary, .planKeep):disabled {
+  opacity: 0.6;
+}
+
+.planWait {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 30px 20px 28px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 26px;
+  background: var(--soft);
+}
+.planWait h2 {
+  margin: 0;
+  font: 600 21px/1.5 var(--rounded);
+}
+.planWait :is(.btn, .planPrimary) {
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .planPage {
+    gap: 10px;
+  }
+  .planEvent {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 6px 8px;
+    border-radius: 16px;
+  }
+  .planEvent img {
+    border-radius: 10px;
+  }
+  .planEvent h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .planEvent :is(p, a) {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .planEvent div {
+    min-width: 0;
+  }
+  .planEvent p span {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  /* Beside each other only where the words have room. */
+  .planActions {
+    width: 100%;
+  }
+  .planActions button {
+    flex: 1 0 auto;
+    padding: 0 16px;
+    font-size: 14.5px;
+  }
+}
+@media (max-width: 374px) {
+  .herRound {
+    grid-template-columns: 106px 30px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding-inline: 12px 10px;
+  }
+  .herRound .slotSign {
+    width: 30px;
+    height: 30px;
+  }
+  .herRound strong {
+    font-size: 15px;
+  }
+}

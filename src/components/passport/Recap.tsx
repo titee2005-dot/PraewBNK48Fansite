@@ -22,7 +22,8 @@ import {
   shortDay,
   type RecapFacts,
 } from "./recapData";
-import { monthOf, save } from "./ShareSheet";
+import { save } from "./draw";
+import { monthOf } from "./ShareSheet";
 import { nameOf } from "./stampArt";
 import { photoSource } from "./sticker";
 import { StickerMark } from "./StickerMark";

@@ -162,6 +162,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       "/gallery",
       "/videos",
       "/schedule",
+      "/planner",
     ]) {
       await goto(path);
       for (const w of [320, 1280]) {

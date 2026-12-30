@@ -10,6 +10,8 @@
   --line: #d9e7ef;
   --cream: #fff5e5;
   --coral: #efa8a6;
+  /* What the fixed bar covers, for things that stick below it. */
+  --bar-height: 78px;
   --sky: #a7cfe9;
   --rounded: var(--display), var(--thai), sans-serif;
   --gutter: 6vw;

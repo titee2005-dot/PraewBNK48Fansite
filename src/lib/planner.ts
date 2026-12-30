@@ -1,0 +1,179 @@
+import type { Station } from "@/content/events";
+
+// Who is where and when at one event, as entered on the admin page.
+export type PlanRound = {
+  day: string;
+  start: string;
+  end?: string;
+  members: string[];
+};
+// One way to join an activity, such as a print or a print with the file.
+export type TicketOption = { name?: string; tickets: number };
+export type PlanGroup = {
+  id: string;
+  activity: string;
+  // Empty when an activity needs no tickets.
+  options: TicketOption[];
+  // What to know before joining, such as where to get a coupon.
+  note?: string;
+  // Whether its queue closes early, see Planner. Left out, it does when it needs tickets.
+  queue?: boolean;
+  rounds: PlanRound[];
+};
+export type Planner = {
+  // The id of the event.
+  event: string;
+  // The post that announced the rounds.
+  source?: string;
+  // Baht for one ticket.
+  price?: number;
+  // Queues close this many minutes before the end of a round.
+  closes?: number;
+  groups: PlanGroup[];
+};
+export const praew = "Praew";
+
+const dayMs = 86400000;
+export function eventDays({ date, endDate, days }: Station) {
+  if (days) {
+    const month = date.slice(0, 8);
+    return (days.match(/\d+/g) ?? []).map((d) => month + d.padStart(2, "0"));
+  }
+  const from = Date.parse(date),
+    to = Math.max(from, Date.parse(endDate ?? date));
+  const count = Math.min(31, Math.round((to - from) / dayMs) + 1);
+  return Array.from({ length: count }, (_, i) =>
+    new Date(from + i * dayMs).toISOString().slice(0, 10),
+  );
+}
+
+// An announcement that is replaced comes back under another id. The planner made for the old one
+// follows it to the event on the same days. `events` and `hidden` tell which ids are still known.
+export function plannerFor(
+  event: Station,
+  planners: Planner[],
+  events: Station[],
+  hidden: string[] = [],
+) {
+  const days = eventDays(event);
+  return (
+    planners.find((p) => p.event === String(event.id)) ??
+    planners.find((p) => {
+      const rounds = p.groups.flatMap((g) => g.rounds);
+      return (
+        !event.promo &&
+        rounds.length > 0 &&
+        rounds.every((r) => days.includes(r.day)) &&
+        !hidden.includes(p.event) &&
+        !events.some((e) => String(e.id) === p.event)
+      );
+    })
+  );
+}
+// Every page gets the planners for its links, and those only need Praew's rounds.
+export const onlyPraew = (planners: Planner[]) =>
+  planners.map((p) => ({
+    ...p,
+    groups: p.groups.map((g) => ({
+      ...g,
+      rounds: g.rounds
+        .filter((r) => r.members.includes(praew))
+        .map((r) => ({ ...r, members: [praew] })),
+    })),
+  }));
+
+// One member at one activity in one round: what a fan picks.
+export type Slot = {
+  // What a plan remembers. It outlives a new name for the activity and a new end of the round.
+  key: string;
+  group: PlanGroup;
+  member: string;
+  day: string;
+  start: string;
+  end?: string;
+  // The last minute to join the queue.
+  closes?: string;
+};
+const minutes = (time: string) =>
+  Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+export function closesAt(planner: Planner, group: PlanGroup, r: PlanRound) {
+  const early = group.queue ?? group.options.length > 0;
+  if (!planner.closes || !early || !r.end) return undefined;
+  const last = minutes(r.end) - planner.closes;
+  return last > minutes(r.start)
+    ? String(Math.floor(last / 60)).padStart(2, "0") +
+        ":" +
+        String(last % 60).padStart(2, "0")
+    : undefined;
+}
+export const slotKey = (
+  group: Pick<PlanGroup, "id">,
+  round: Pick<PlanRound, "day" | "start">,
+  member: string,
+) => [group.id, round.day, round.start, member].join(" ");
+export const slotsIn = (planner: Planner, group: PlanGroup, r: PlanRound) =>
+  r.members.map((member): Slot => ({
+    key: slotKey(group, r, member),
+    group,
+    member,
+    day: r.day,
+    start: r.start,
+    end: r.end,
+    closes: closesAt(planner, group, r),
+  }));
+// In the order of the day.
+export const slotsOf = (planner: Planner) =>
+  planner.groups
+    .flatMap((group) => group.rounds.flatMap((r) => slotsIn(planner, group, r)))
+    .sort((a, b) => (a.day + a.start).localeCompare(b.day + b.start));
+export const daysOf = (list: { day: string }[]) =>
+  [...new Set(list.map((r) => r.day))].sort();
+
+// The moment in Thailand. A round without an end lasts an hour.
+export type When = Pick<PlanRound, "day" | "start" | "end">;
+export const startOf = (r: When) =>
+  Date.parse(r.day + "T" + r.start + ":00+07:00");
+export const endOf = (r: When) =>
+  r.end ? Date.parse(r.day + "T" + r.end + ":00+07:00") : startOf(r) + 3600000;
+
+export const stateOf = (r: When, now: number) =>
+  endOf(r) <= now ? "past" : startOf(r) <= now ? "now" : undefined;
+
+export const coming = (slots: Slot[], now: number) =>
+  slots.filter((s) => endOf(s) > now);
+// Whether the queue of a round has closed already.
+export const isClosed = ({ day, closes }: Slot, now: number) =>
+  Boolean(closes) && Date.parse(day + "T" + closes + ":00+07:00") <= now;
+
+// How many times for each ticket option, or [1] where there are none.
+export type Picks = Record<string, number[]>;
+export const timesOf = (picked?: number[]) =>
+  (picked ?? []).reduce((sum, n) => sum + n, 0);
+export const ticketsOf = ({ options }: PlanGroup, picked?: number[]) =>
+  options.reduce((sum, o, i) => sum + o.tickets * (picked?.[i] ?? 0), 0);
+export function totalOf(slots: Slot[], picks: Picks, price?: number) {
+  const chosen = slots.filter((s) => timesOf(picks[s.key]));
+  const tickets = chosen.reduce(
+    (sum, s) => sum + ticketsOf(s.group, picks[s.key]),
+    0,
+  );
+  return {
+    chosen,
+    members: new Set(chosen.map((s) => s.member)).size,
+    tickets,
+    baht: price ? tickets * price : 0,
+  };
+}
+
+// The times of a day, whatever the activity, each with everybody who is there.
+export type Band = When & { slots: Slot[] };
+export function bandsOf(slots: Slot[]) {
+  const bands = new Map<string, Band>();
+  for (const s of slots) {
+    const time = s.day + s.start + (s.end ?? "");
+    const { day, start, end } = s;
+    if (!bands.has(time)) bands.set(time, { day, start, end, slots: [] });
+    bands.get(time)!.slots.push(s);
+  }
+  return [...bands.values()];
+}

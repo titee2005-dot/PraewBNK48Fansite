@@ -11,6 +11,7 @@ import {
 } from "@/content/site";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { Souvenir } from "@/components/Travel";
 import { Passport } from "@/components/passport/Passport";
+import { PraewPage } from "@/components/planner/PraewPage";
 import { Profile } from "@/components/Profile";
 import { Social } from "@/components/Social";
 import { Birthday, Projects } from "@/components/Projects";
@@ -93,6 +95,11 @@ export default async function PageView({ params }: Props) {
     ),
     birthday: <Birthday />,
     schedule: <Schedule />,
+    planner: (
+      <Suspense fallback={<div className="eventLoading" aria-busy="true" />}>
+        <PraewPage />
+      </Suspense>
+    ),
     passport: <Passport />,
     ticket: <Souvenir mode="ticket" />,
     guestbook: <Souvenir mode="guestbook" />,

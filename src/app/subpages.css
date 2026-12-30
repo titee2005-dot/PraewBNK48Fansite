@@ -158,6 +158,9 @@
   font-size: 15px;
   min-height: 45px;
 }
+.inner[data-page="planner"] {
+  --page-width: 1110px;
+}
 .inner[data-page="fanprojects"],
 .inner[data-page="privacy"] {
   --page-width: 780px;
@@ -395,4 +398,21 @@
 }
 .souvenirDesign .dropdown {
   width: 100%;
+}
+/* At an event the rounds matter more than the heading. */
+@media (max-width: 600px) {
+  .inner[data-page="planner"] .mast {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .inner[data-page="planner"] .mast h1 {
+    font-size: 24px;
+  }
+  .inner[data-page="planner"] .mast .label {
+    display: none;
+  }
+  .inner[data-page="planner"] .backHome {
+    margin: 0;
+  }
 }

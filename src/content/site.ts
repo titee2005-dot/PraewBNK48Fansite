@@ -6,6 +6,7 @@ export const pages = {
   gallery: ["Captured Memories", "อัลบั้มภาพและบันทึกการเดินทาง"],
   videos: ["Video Archive", "คลังวิดีโอของแพรว"],
   schedule: ["Schedule", "ตารางกิจกรรมของแพรว"],
+  planner: ["Praew's Rounds", "รอบของแพรวในงานถัดไป"],
   fanprojects: ["Fan Projects", "กิจกรรมจากแฟนคลับ"],
   special: ["Travel Desk", "ของที่ระลึกและบันทึกการเดินทาง"],
   birthday: ["Happy Birthday, Praew.", "ฉลองวันเกิดแพรว"],

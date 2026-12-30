@@ -101,3 +101,10 @@ export const inks: Record<string, string> = {
 export const months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(
   " ",
 );
+export function save(blob: Blob, file: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}

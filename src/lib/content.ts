@@ -1,6 +1,7 @@
 import type { Station } from "@/content/events";
 import type { Letter } from "@/content/letters";
 import type { Photo } from "@/content/site";
+import type { Planner } from "./planner";
 
 // Everything the admin page can change. Saved as content.json by store.ts.
 export type Content = {
@@ -11,6 +12,8 @@ export type Content = {
   photos: Photo[];
   // Praew's posts found by lib/letters.ts, with any changes made by hand.
   letters: Letter[];
+  // Who is where and when at an event, for the planner page.
+  planners: Planner[];
   // Event ids, photo paths and letter keys taken off the site.
   hidden: string[];
 };
@@ -19,10 +22,16 @@ export const emptyContent: Content = {
   auto: [],
   photos: [],
   letters: [],
+  planners: [],
   hidden: [],
 };
 
 export const letterKey = (id: number) => "letter-" + id;
+// A planner saved on the admin page replaces the one of the same event that is built in.
+export const mergePlanners = (fixed: Planner[], saved: Planner[]) => [
+  ...saved,
+  ...fixed.filter((p) => !saved.some((s) => s.event === p.event)),
+];
 // Newest first. A letter built into the site wins over the same one found later.
 export function mergeLetters(
   fixed: Letter[],

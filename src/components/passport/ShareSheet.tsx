@@ -23,7 +23,7 @@ import {
   type Spot,
   type Style,
 } from "./cards";
-import { loadFonts, type Draw } from "./draw";
+import { loadFonts, save, type Draw } from "./draw";
 import { PlacedSticker } from "./PlacedSticker";
 import { StickerMark } from "./StickerMark";
 import {
@@ -70,13 +70,6 @@ type Layout = {
   worn: string[] | null;
   moved: Record<string, Record<string, Spot>>;
 };
-export function save(blob: Blob, file: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = file;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-}
 // The picture is ready before the button is pressed. Phones only open their share sheet
 // straight from a tap.
 export function ShareCard({
