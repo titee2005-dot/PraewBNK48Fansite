@@ -66,7 +66,6 @@ export function KeepPicture({
       );
       const blob = await drawPlan({
         title,
-        color: planner.color,
         event: event.title,
         when: daysName(eventDays(event)),
         place: event.venue,

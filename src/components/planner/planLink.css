@@ -34,6 +34,7 @@
 }
 .planLink strong {
   font: 600 15.5px/1.4 var(--rounded);
+  white-space: nowrap;
 }
 .planLink span:not(.planFace) {
   margin-left: auto;
@@ -53,43 +54,67 @@
 .planLink:hover svg {
   translate: 3px;
 }
-/* As the light arrives, Praew nods and the arrow points the way. */
-@media (prefers-reduced-motion: no-preference) {
-  .planLink .planFace {
-    animation: nod 5.5s ease-in-out 0.5s infinite;
+/* The name stays on one line on small phones. */
+@media (max-width: 370px) {
+  .planLink strong {
+    font-size: 14px;
   }
+}
+@media (max-width: 350px) {
   .planLink svg {
-    animation: point 5.5s ease-in-out 0.5s infinite;
+    display: none;
+  }
+}
+/* Pointed at or pressed: a light runs behind the words, Praew nods and the arrow points the way. */
+.planLink {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planLink::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, #ffffffb3, transparent);
+    pointer-events: none;
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  .planLink:is(:hover, :focus-visible, :active)::after {
+    animation: runLight 0.9s ease-in-out;
+  }
+  [data-theme="night"] .planLink::after {
+    opacity: 0.25;
+  }
+  .planLink:is(:hover, :focus-visible, :active) .planFace {
+    animation: nod 0.8s ease-in-out;
+  }
+  .planLink:is(:hover, :focus-visible, :active) svg {
+    animation: point 0.6s ease-in-out 0.3s;
+  }
+}
+@keyframes runLight {
+  to {
+    transform: translateX(320%) skewX(-18deg);
   }
 }
 @keyframes nod {
-  0%,
-  16%,
-  100% {
-    rotate: 0deg;
-  }
-  4% {
+  25% {
     rotate: -12deg;
   }
-  8% {
+  50% {
     rotate: 10deg;
   }
-  12% {
+  75% {
     rotate: -5deg;
   }
 }
 @keyframes point {
-  0%,
-  12%,
-  26%,
-  100% {
-    translate: 0;
+  30%,
+  80% {
+    translate: 7px;
   }
-  16%,
-  22% {
-    translate: 5px;
-  }
-  19% {
-    translate: 1px;
+  55% {
+    translate: 2px;
   }
 }

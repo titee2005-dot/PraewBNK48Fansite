@@ -166,7 +166,7 @@ header:has(.directory[open]) + .directoryShade {
   border-radius: 14px;
   min-height: 44px;
 }
-.directory .detailList a:is(:hover, [aria-current]) {
+.directory .detailList a:not(.menuRounds):is(:hover, [aria-current]) {
   background: var(--lens-tint);
   color: var(--blue);
 }
@@ -174,7 +174,8 @@ header:has(.directory[open]) + .directoryShade {
   width: 16px;
   color: var(--blue);
 }
-/* The way to Praew's rounds: the button of the passport below it, in the colour of the event. */
+/* The way to Praew's rounds: the button of the passport below it, in the colour of the event.
+   Like that one it keeps its colour when it is pointed at. */
 .directory .detailList .menuRounds {
   position: relative;
   display: flex;
@@ -196,32 +197,6 @@ header:has(.directory[open]) + .directoryShade {
 .directory .detailList .menuRounds svg {
   width: 18px;
   color: inherit;
-}
-/* A light runs over a button to Praew's rounds now and then, behind its words. */
-:is(.menuRounds, .planLink) {
-  isolation: isolate;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :is(.menuRounds, .planLink)::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 auto 0 0;
-    width: 34%;
-    background: linear-gradient(90deg, transparent, #ffffffb3, transparent);
-    pointer-events: none;
-    transform: translateX(-140%) skewX(-18deg);
-    animation: runLight 5.5s ease-in-out 0.5s infinite;
-  }
-  [data-theme="night"] .planLink::after {
-    opacity: 0.25;
-  }
-}
-@keyframes runLight {
-  22%,
-  100% {
-    transform: translateX(320%) skewX(-18deg);
-  }
 }
 @media (max-width: 360px), (max-height: 580px) {
   .directory {

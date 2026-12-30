@@ -11,8 +11,6 @@ import {
 export type PlanPicture = {
   // Two short lines.
   title: [string, string];
-  // The colour of the event.
-  color?: string;
   event: string;
   when: string;
   place: string;
@@ -43,7 +41,18 @@ const width = 1080,
   above = 22,
   gap = 24;
 const ground = "#1f3d7a",
-  muted = "#5b7189";
+  muted = "#5b7189",
+  rose = "#c63d6b";
+// The colours that the days of the week have in Thailand, dark enough for white letters.
+const dayTones: Record<string, string> = {
+  MON: "#946a00",
+  TUE: "#c63d6b",
+  WED: "#2a7c52",
+  THU: "#b8500f",
+  FRI: "#1a74b8",
+  SAT: "#7a4491",
+  SUN: "#c8324a",
+};
 // Praew down to her waist, with the title on the wall beside her and the tickets below. The part
 // of the photo from `left` and `up` on is shown, without the studio lamp above her.
 const photo = {
@@ -119,15 +128,15 @@ function drawRow(
   const middle = y + row / 2,
     left = edge + stub + 34,
     right = width - edge - 34;
-  ctx.fillStyle = navy;
-  font(ctx, 42, "round", 700);
-  ctx.fillText(r.start, left, middle + 14);
-  const after = left + ctx.measureText(r.start).width + 10;
-  ctx.fillStyle = muted;
-  font(ctx, 28);
-  if (r.end) ctx.fillText("– " + r.end, after, middle + 13);
+  // The time is what people look for, so it is the largest and the only one in the day's colour.
+  ctx.fillStyle = tone;
+  font(ctx, 54, "round", 700);
+  ctx.fillText(r.start, left, middle + 18);
+  const after = left + ctx.measureText(r.start).width + 9;
+  font(ctx, 28, "round", 700);
+  if (r.end) ctx.fillText("– " + r.end, after, middle + 17);
 
-  const x = left + 270,
+  const x = left + 288,
     size = 34;
   const image = pictures.get(r.face ?? r.sign ?? "");
   ctx.save();
@@ -163,9 +172,10 @@ function drawRow(
 
   if (!r.closes) return;
   ctx.textAlign = "right";
-  ctx.fillStyle = tone;
+  ctx.fillStyle = muted;
   font(ctx, 23, "body", 700);
   ctx.fillText("ปิดรอบ", right, middle - 12);
+  ctx.fillStyle = navy;
   font(ctx, 36, "round", 700);
   ctx.fillText(r.closes, right, middle + 27);
   ctx.textAlign = "left";
@@ -173,7 +183,6 @@ function drawRow(
 
 // The rounds as a poster to keep on a phone, a ticket for each day. It grows with them.
 export async function drawPlan(plan: PlanPicture) {
-  const tone = plan.color ?? "#c63d6b";
   const wanted = plan.days.flatMap((d) =>
     d.rows.flatMap((r) => r.face ?? r.sign ?? []),
   );
@@ -221,7 +230,7 @@ export async function drawPlan(plan: PlanPicture) {
   ctx.fillStyle = navy;
   font(ctx, 100, "round", 700);
   plan.title.forEach((line, i) => ctx.fillText(line, edge + 8, 138 + i * 106));
-  ctx.fillStyle = tone;
+  ctx.fillStyle = rose;
   font(ctx, 42, "round", 700);
   const long = lines(ctx, plan.event, 345, 9).length > 2;
   if (long) font(ctx, 34, "round", 700);
@@ -232,7 +241,8 @@ export async function drawPlan(plan: PlanPicture) {
 
   let y = top;
   plan.days.forEach((day, i) => {
-    const height = heights[i];
+    const height = heights[i],
+      tone = dayTones[day.name.slice(0, 3)] ?? rose;
     ctx.save();
     ctx.shadowColor = "#0d1f4759";
     ctx.shadowBlur = 34;

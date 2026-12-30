@@ -22,7 +22,7 @@ export function PlanLink({ event }: { event: Station }) {
       href={"/planner?event=" + encodeURIComponent(String(event.id))}
     >
       <Face name={praew} size={30} />
-      <strong>รอบของแพรว</strong>
+      <strong lang="en">Praew’s Schedule</strong>
       <span>{count} รอบ</span>
       <ArrowRight size={17} aria-hidden />
     </Link>

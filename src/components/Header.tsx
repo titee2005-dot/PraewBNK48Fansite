@@ -308,7 +308,11 @@ export function Header() {
                         onClick={closeMenu}
                       >
                         {rounds && <CalendarHeart size={18} aria-hidden />}
-                        {pages[slug][1]}
+                        {rounds ? (
+                          <span lang="en">Praew’s Schedule</span>
+                        ) : (
+                          pages[slug][1]
+                        )}
                         {!rounds && <ArrowRight size={17} />}
                       </Link>
                     );
