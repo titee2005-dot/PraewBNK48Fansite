@@ -70,7 +70,8 @@ const quickLinks = { ...nav, follow: "Follow", fanprojects: "Fan Club" };
 const stops = Object.keys(nav);
 // Pages the bar and the shortcuts do not already reach.
 const extras = openPages.filter(
-  (slug) => !(slug in nav) && slug !== "special" && slug !== "passport",
+  (slug) =>
+    !(slug in nav) && !["special", "passport", "interviews"].includes(slug),
 );
 export function Header() {
   const path = usePathname(),

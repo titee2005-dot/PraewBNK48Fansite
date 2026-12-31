@@ -5,7 +5,6 @@ import type { Station } from "@/content/events";
 import { useToday } from "../useToday";
 import { addStamp, canVisit, usePassport, useTrips } from "./store";
 import { StickerMark } from "./StickerMark";
-import "./checkin.css";
 
 // Under a ticket once its day has come.
 export function CheckIn({ event }: { event: Station }) {

@@ -11,6 +11,18 @@ export const dayName = (day: string) =>
     .map((part) => part.format(new Date(day)))
     .join(" ")
     .toUpperCase();
+// The colours that the days of the week have in Thailand, dark enough for white letters.
+const dayTones: Record<string, string> = {
+  MON: "#946a00",
+  TUE: "#c63d6b",
+  WED: "#2a7c52",
+  THU: "#b8500f",
+  FRI: "#1a74b8",
+  SAT: "#7a4491",
+  SUN: "#c8324a",
+};
+// By the name that dayName gives.
+export const dayTone = (name: string) => dayTones[name.slice(0, 3)];
 // The days of an event, which may leave some out in between.
 export function daysName(days: string[]) {
   const [first, last] = [days[0], days[days.length - 1]];

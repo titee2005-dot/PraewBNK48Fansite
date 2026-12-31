@@ -662,6 +662,296 @@
 .clipNote {
   margin: -6px 0 18px;
 }
+.clipNote a {
+  color: var(--blue);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Interviews: three kinds, then the newest one across the page and the rest below it. */
+.talkKinds {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.talkKinds button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    700 15px/1.3 var(--body),
+    var(--thai);
+  white-space: nowrap;
+}
+.talkKinds svg {
+  color: var(--blue);
+}
+.talkKinds small {
+  color: var(--blue);
+  font-size: 13px;
+}
+.talkKinds button:hover {
+  border-color: var(--sky);
+  background: var(--soft);
+}
+.talkKinds button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+}
+.talkKinds button[aria-pressed="true"] :is(svg, small) {
+  color: inherit;
+}
+.talksPage .videoGrid > .feature {
+  grid-column: 1 / -1;
+}
+/* Its cover is wider than a video's, and has words up to its edges. */
+.videoTicket .talkFrame,
+.talkFrame .thumb {
+  aspect-ratio: 1200 / 628;
+}
+/* An article to read: its cover, then what Praew was asked and said, as stops on a line. */
+.inner[data-page="article"] {
+  --page-width: 720px;
+}
+.talkBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding: 0 16px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 650;
+}
+.talk figure {
+  position: relative;
+  margin: 0 0 18px;
+}
+.talk figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+}
+.talk figcaption {
+  margin-top: 6px;
+  color: var(--blue);
+  font-size: 13px;
+  text-align: right;
+}
+.talk .clipMeta {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+}
+.talk .clipMeta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font-weight: 800;
+}
+.talk .clipMeta a:hover {
+  text-decoration: underline;
+}
+.talk h1 {
+  margin: 4px 0 6px;
+  font: 600 clamp(27px, 4vw, 36px) / 1.35 var(--rounded);
+}
+.talkStops {
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+.talkStops li {
+  position: relative;
+  padding: 0 0 28px 34px;
+}
+.talkStops li:last-child {
+  padding-bottom: 0;
+}
+.talkStops li:before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--coral);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.talkStops li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: 27px;
+  bottom: -3px;
+  left: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sky);
+}
+.talkStops h2 {
+  margin: 0;
+  font:
+    700 17px/1.6 var(--body),
+    var(--thai);
+  overflow-wrap: anywhere;
+}
+.talkNote {
+  margin: 2px 0 0;
+  color: var(--blue);
+  font-size: 14px;
+}
+/* What she says, in the colour of the bubble beside her photo in About. */
+.talkStops blockquote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 14px 18px 16px 14px;
+  border-radius: 6px 20px 20px;
+  background: color-mix(in srgb, var(--coral) 13%, var(--paper));
+}
+.talkStops blockquote img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--coral) 55%, var(--paper));
+  object-fit: cover;
+}
+/* The lines of a paragraph sit close, so a new paragraph is plain to see. */
+.talkStops blockquote p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.62;
+}
+.talkStops blockquote p + p {
+  margin-top: 22px;
+}
+/* On a phone her photo is a stop on the line beside the answer, so the words have the whole
+   width of the bubble. */
+@media (max-width: 700px) {
+  .talkStops {
+    margin-block: 24px;
+  }
+  .talkStops li {
+    padding: 0 0 22px 28px;
+  }
+  .talkStops h2 {
+    font-size: 16px;
+  }
+  .talkStops blockquote {
+    position: relative;
+    display: block;
+    margin-top: 8px;
+    padding: 11px 14px 13px;
+  }
+  .talkStops blockquote img {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: -34px;
+    width: 28px;
+    height: 28px;
+    background: var(--page);
+  }
+  .talkStops blockquote p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .talkStops blockquote p + p {
+    margin-top: 18px;
+  }
+}
+.talkOriginal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 8px 22px;
+  border-radius: 24px;
+  background: var(--blue);
+  color: var(--paper);
+  font:
+    700 16px/1.4 var(--body),
+    var(--thai);
+}
+.talkOriginal:hover {
+  filter: brightness(1.08);
+}
+.talk nav {
+  margin-top: 32px;
+}
+.talk nav h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+.talk nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.talk nav a + a {
+  margin-top: 8px;
+}
+.talk nav a:hover {
+  border-color: var(--sky);
+}
+.talk nav img {
+  flex: none;
+  width: 92px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.talk nav span {
+  flex: 1;
+  min-width: 0;
+}
+.talk nav :is(strong, small) {
+  display: block;
+}
+.talk nav strong {
+  font:
+    700 16px/1.4 var(--body),
+    var(--thai);
+}
+.talk nav :is(small, svg) {
+  color: var(--blue);
+}
+.talk nav small {
+  font-size: 13px;
+}
+.talk nav svg {
+  flex: none;
+}
+@media (max-width: 360px) {
+  .talkKinds button > svg {
+    display: none;
+  }
+}
 .moreClips {
   display: flex;
   width: fit-content;

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -20,6 +21,7 @@ import {
   Disc3,
   Gamepad2,
   LayoutGrid,
+  MessagesSquare,
   MicVocal,
   Music2,
   Play,
@@ -34,6 +36,7 @@ import {
 } from "lucide-react";
 import { clips, firstSong, watch, type Clip } from "@/content/archive";
 import { videos } from "@/content/videos";
+import { dateLabel } from "@/lib/dateLabel";
 const PlayerContext = createContext<{
   active: string;
   select: (id: string) => void;
@@ -64,7 +67,8 @@ const icons: Record<string, LucideIcon> = {
   "Official Content": BadgeCheck,
   "NAKA Channel": Gamepad2,
   "Behind the Scenes": Video,
-  "Live & Interview": Radio,
+  Interview: MessagesSquare,
+  Live: Radio,
   "Shorts & Teaser": Smartphone,
   Fancam: Camera,
 };
@@ -72,22 +76,19 @@ const categories = Object.keys(icons);
 // The one introduction clip sits with the official content.
 const categoryOf = (clip: Clip) =>
   clip.kind === "Introduction" ? "Official Content" : clip.kind;
-const notes: Record<string, string> = {
+const notes: Record<string, ReactNode> = {
   "Shock Me Girls": "ซีรีส์ รักช็อตใจ ยัยช็อตฟีล ที่แพรวรับบท “มินตรา”",
   "NAKA Channel": "รายการที่แพรวร่วมเล่น ปัจจุบันช่องใช้ชื่อ iAM ORIGINALS",
+  Interview: (
+    <>
+      แพรวให้สัมภาษณ์กับช่องข่าวและรายการต่าง ๆ{" "}
+      <Link href="/interviews">ดูรวมกับบทความ</Link>
+    </>
+  ),
   Fancam: "คลิปจากแฟน ๆ ที่ตามถ่ายแพรวบนเวที",
 };
 // How many of a kind show before the visitor asks for the rest.
 const preview = 6;
-const dateFormat = new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-// A clip whose day is unknown carries the year alone.
-const dateLabel = (date: string) =>
-  date.length === 4 ? date : dateFormat.format(new Date(date));
 // hqdefault exists for every video, so it is always the base. The large cover adds
 // maxresdefault on top. YouTube answers a missing size with a 120px placeholder.
 function Cover({ clip, large = false }: { clip: Clip; large?: boolean }) {
@@ -122,15 +123,28 @@ function Cover({ clip, large = false }: { clip: Clip; large?: boolean }) {
     </>
   );
 }
-// Every clip, for the list beside the player: the opened one, its own kind, then the rest.
-// The order holds while the player is open, so the list does not jump under the finger.
+// Every clip by its kind, for the list beside the player: the opened one and its own kind
+// first. The order holds while the player is open, so the list does not jump under the finger.
 function playlist(clip: Clip) {
-  const rest = archive.filter((c) => c.id !== clip.id);
-  return [
-    clip,
-    ...rest.filter((c) => c.kind === clip.kind),
-    ...rest.filter((c) => c.kind !== clip.kind),
-  ];
+  const own = categoryOf(clip);
+  const first = (c: Clip) => (c.id === clip.id ? 0 : 1);
+  return [own, ...categories.filter((kind) => kind !== own)]
+    .map((kind) => ({
+      kind,
+      clips: archive
+        .filter((c) => categoryOf(c) === kind)
+        .sort((a, b) => first(a) - first(b)),
+    }))
+    .filter(({ clips }) => clips.length);
+}
+function Kind({ name }: { name: string }) {
+  const Icon = icons[name];
+  return (
+    <>
+      <Icon size={16} aria-hidden />
+      <span lang="en">{name}</span>
+    </>
+  );
 }
 function Cinema({
   clip: opened,
@@ -232,6 +246,9 @@ function Cinema({
         <div className="cinemaBar">
           <TrainFront size={20} aria-hidden />
           <span lang="en">Now playing</span>
+          <span className="cinemaKind">
+            <Kind name={categoryOf(clip)} />
+          </span>
           <button onClick={dismiss} aria-label="ปิดวิดีโอ">
             <X size={22} />
           </button>
@@ -257,7 +274,6 @@ function Cinema({
           <div className="cinemaInfo">
             <div aria-live="polite">
               <p>
-                {clip.kind} ·{" "}
                 <time dateTime={clip.date}>{dateLabel(clip.date)}</time>
               </p>
               <h2>{clip.title}</h2>
@@ -281,29 +297,35 @@ function Cinema({
           </div>
           <section className="cinemaNext" aria-label="เลือกคลิปอื่น">
             <h3>เลือกคลิปอื่น</h3>
-            <div>
-              {list.map((c) => (
-                <button
-                  key={c.id}
-                  aria-label={"เล่น " + c.title + " · " + c.kind}
-                  aria-current={c.id === clip.id ? "true" : undefined}
-                  onClick={() => setClip(c)}
-                >
-                  <span className="cinemaStill">
-                    <Cover clip={c} />
-                    <Play size={16} fill="currentColor" aria-hidden />
-                  </span>
-                  <span>
-                    <strong>{c.title}</strong>
-                    <small>
-                      {c.id === clip.id
-                        ? "กำลังเล่น"
-                        : c.kind + " · " + c.date.slice(0, 4)}
-                    </small>
-                  </span>
-                </button>
-              ))}
-            </div>
+            {list.map(({ kind, clips }) => (
+              <div key={kind} className="cinemaGroup">
+                <h4 className="cinemaKind">
+                  <Kind name={kind} />
+                  <small>{clips.length}</small>
+                </h4>
+                <div>
+                  {clips.map((c) => (
+                    <button
+                      key={c.id}
+                      aria-label={"เล่น " + c.title + " · " + c.kind}
+                      aria-current={c.id === clip.id ? "true" : undefined}
+                      onClick={() => setClip(c)}
+                    >
+                      <span className="cinemaStill">
+                        <Cover clip={c} />
+                        <Play size={16} fill="currentColor" aria-hidden />
+                      </span>
+                      <span>
+                        <strong>{c.title}</strong>
+                        <small>
+                          {c.id === clip.id ? "กำลังเล่น" : dateLabel(c.date)}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </section>
         </div>
       </div>

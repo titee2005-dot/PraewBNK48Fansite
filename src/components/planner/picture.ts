@@ -7,6 +7,7 @@ import {
   write,
   type Ctx,
 } from "../passport/draw";
+import { dayTone } from "./days";
 
 export type PlanPicture = {
   // Two short lines.
@@ -43,16 +44,6 @@ const width = 1080,
 const ground = "#1f3d7a",
   muted = "#5b7189",
   rose = "#c63d6b";
-// The colours that the days of the week have in Thailand, dark enough for white letters.
-const dayTones: Record<string, string> = {
-  MON: "#946a00",
-  TUE: "#c63d6b",
-  WED: "#2a7c52",
-  THU: "#b8500f",
-  FRI: "#1a74b8",
-  SAT: "#7a4491",
-  SUN: "#c8324a",
-};
 // Praew down to her waist, with the title on the wall beside her and the tickets below. The part
 // of the photo from `left` and `up` on is shown, without the studio lamp above her.
 const photo = {
@@ -242,7 +233,7 @@ export async function drawPlan(plan: PlanPicture) {
   let y = top;
   plan.days.forEach((day, i) => {
     const height = heights[i],
-      tone = dayTones[day.name.slice(0, 3)] ?? rose;
+      tone = dayTone(day.name);
     ctx.save();
     ctx.shadowColor = "#0d1f4759";
     ctx.shadowBlur = 34;

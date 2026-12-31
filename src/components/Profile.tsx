@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Cake, Heart, Popcorn } from "lucide-react";
 import { member } from "@/content/archive";
+import { TalksLink } from "./Interviews";
 import { Introduction } from "./Media";
 import { Sayings } from "./Sayings";
 
@@ -40,6 +41,7 @@ export function Profile() {
           ))}
         </dl>
         <Introduction />
+        <TalksLink />
       </div>
     </div>
   );

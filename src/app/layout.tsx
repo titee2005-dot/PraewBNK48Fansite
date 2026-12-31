@@ -20,6 +20,8 @@ import "./directory.css";
 import "./stations.css";
 import "./line.css";
 import "./night.css";
+// The bar and the menu of every page have the passport's button.
+import "@/components/passport/checkin.css";
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2",
   variable: "--display",

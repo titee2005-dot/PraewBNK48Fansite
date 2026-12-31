@@ -157,12 +157,15 @@
   font: 600 20px/1.35 var(--rounded);
   color: var(--rose-ink);
 }
-/* A card for each day, beside each other where there is room. */
+/* A card for each day in the colour of the day, beside each other where there is room. */
 .herDays {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   align-items: start;
   gap: 12px;
+}
+.herDays .roundCard {
+  border-color: var(--day);
 }
 .herDays h3 {
   display: flex;
@@ -170,8 +173,8 @@
   justify-content: space-between;
   margin: 0;
   padding: 9px 16px;
-  background: var(--blue);
-  color: var(--paper);
+  background: var(--day);
+  color: #fff;
   font: 600 17px/1.5 var(--rounded);
 }
 .herDays h3 span {

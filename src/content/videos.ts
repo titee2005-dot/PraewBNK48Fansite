@@ -275,28 +275,79 @@ export const videos: Clip[] = [
     ["2025-11-03", "nJNxYPgJ8_A", "จะยังไงก็รักเธอ", "เบื้องหลังการถ่ายทำ MV"],
     ["2025-10-18", "9BQjT0fgezU", "จะยังไงก็รักเธอ", "MV Reaction"],
   ]),
-  ...list("Live & Interview", [
+  // Told to a news channel or a show. `info` begins with who made it.
+  ...list("Interview", [
     [
       "2026-12-22",
       "BbJbKjxJnuM",
       "Your Idol EP.140",
-      "แพรวและเพื่อนร่วมวงในรายการ Your Idol",
+      "Your Idol · แพรวและเพื่อนร่วมวง",
     ],
-    ["2026-12-11", "MFf0GQ4XGXs", "BNK48 Live Talk", "11 ธ.ค. 2026"],
-    ["2026-11-09", "lNVgj8JFbFk", "BNK48 & CGM48 Live Talk", "9 พ.ย. 2026"],
-    ["2026-10-13", "eBj5_tRacfA", "อยากจะคุยกับเธอ", "Special Event & Live Talk"],
+    [
+      "2026-11-25",
+      "4Yyqw6zmKuE",
+      "Shock Me Girls 2 เปิดรั้วภาคเรียนใหม่",
+      "Mango Zero · แพรว แจนรี่ มารีน และซินดี้",
+    ],
+    [
+      "2026-10-20",
+      "KlmcXedNn64",
+      "Your Idol EP.131",
+      "Your Idol · แพรว แพร CGM48 และเพื่อนร่วมวง",
+    ],
     [
       "2026-10-12",
       "dH7ZzKayXjc",
       "เล่านาทีหนีน้ำท่วม",
-      "แพร CGM48 และแพรว · Thai PBS",
+      "Thai PBS · แพร CGM48 และแพรว",
+    ],
+    [
+      "2026-10-08",
+      "RxtxB6znsZQ",
+      "ออกเดินทางไปกับ “อยากจะไปกับเธอ”",
+      "Mango Zero · แพรว ฮูพ แอล และสมาชิก CGM48",
+    ],
+    [
+      "2026-08-31",
+      "TK7eVCDYvd0",
+      "Your Idol EP.125",
+      "Your Idol · แพร CGM48 แพรว และเพื่อนร่วมวง",
+    ],
+    [
+      "2026-04-27",
+      "1Mnjf2t4g2Y",
+      "พันทิปมาแล้ว",
+      "Pantip · โมเน่ต์ แพรว แจนรี่ และมารีน",
+    ],
+    [
+      "2026-03-11",
+      "8567R22lrX4",
+      "Yriety Exclusive Interview",
+      "Yriety · โมเน่ต์ แพรว แจนรี่ และมารีน",
+    ],
+    [
+      "2026-02-19",
+      "Cd1vPU3qUvo",
+      "MellowPOP Showtime",
+      "Mellow POP · โมเน่ต์ แพรว แจนรี่ และมารีน",
     ],
     [
       "2026-02-19",
       "6mpekyC3yBk",
       "Popcycle Live EP.219",
-      "แพรวและนักแสดงซีรีส์ Shock Me Girls",
+      "Popcycle · แพรวและนักแสดงซีรีส์ Shock Me Girls",
     ],
+    [
+      "2025-10-20",
+      "zBd5xDAa1xw",
+      "Spacebar VIBE LIVE",
+      "Spacebar VIBE · แพรว ลูกศร มิริน เมล เกรป และมิ้นท์",
+    ],
+  ]),
+  ...list("Live", [
+    ["2026-12-11", "MFf0GQ4XGXs", "BNK48 Live Talk", "11 ธ.ค. 2026"],
+    ["2026-11-09", "lNVgj8JFbFk", "BNK48 & CGM48 Live Talk", "9 พ.ย. 2026"],
+    ["2026-10-13", "eBj5_tRacfA", "อยากจะคุยกับเธอ", "Special Event & Live Talk"],
     ["2025-07-25", "CHz3pwB_GqQ", "BNK48 & CGM48 Special Live", "25 ก.ค. 2025"],
     [
       "2025-06-02",

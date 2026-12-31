@@ -1,4 +1,5 @@
 import { StationTimeline, Schedule } from "@/components/Stations";
+import { Interviews } from "@/components/Interviews";
 import { Library } from "@/components/Media";
 import {
   pages,
@@ -87,6 +88,7 @@ export default async function PageView({ params }: Props) {
     journey: <StationTimeline />,
     discography: <Library music />,
     videos: <Library />,
+    interviews: <Interviews />,
     fanprojects: (
       <div className="projectPanel">
         <HeartHandshake size={36} />
@@ -155,7 +157,7 @@ export default async function PageView({ params }: Props) {
     <div
       data-page={slug}
       className={
-        slug === "videos" || slug === "discography" || slug === "journey"
+        ["videos", "interviews", "discography", "journey"].includes(slug)
           ? "inner mediaPage"
           : "inner"
       }

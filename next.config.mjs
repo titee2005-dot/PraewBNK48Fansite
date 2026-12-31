@@ -30,6 +30,12 @@ export default {
       { protocol: "https", hostname: "bnk48ota.com" },
       { protocol: "https", hostname: "**.fbcdn.net" },
       { protocol: "https", hostname: "i.ytimg.com" },
+      // The covers of the articles in src/content/interviews.ts.
+      {
+        protocol: "https",
+        hostname: "thestandard.co",
+        pathname: "/wp-content/uploads/**",
+      },
       {
         protocol: "https",
         hostname: "img.bnk48cdn.net",

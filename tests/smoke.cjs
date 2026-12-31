@@ -161,6 +161,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       "/discography",
       "/gallery",
       "/videos",
+      "/interviews",
       "/schedule",
       "/planner",
     ]) {
@@ -242,6 +243,51 @@ require("node:fs").mkdirSync("checks", { recursive: true });
         await btn("Roadshow").click();
         assert.equal(await p.locator(".departure").count(), 8);
       }
+      if (path === "/interviews") {
+        const cards = p.locator(".talksPage .videoTicket");
+        const all = await cards.count();
+        const days = await p
+          .locator(".talksPage time")
+          .evaluateAll((list) => list.map((t) => t.dateTime));
+        assert.deepEqual(days, [...days].sort().reverse(), "newest first");
+        await p.getByRole("button", { name: /^บทความ/ }).click();
+        const read = p.locator(".talksPage a.thumb");
+        const articles = await cards.count();
+        assert.equal(await read.count(), articles);
+        // Each one is read here, and leads to the page that made it.
+        for (const a of await read.evaluateAll((list) =>
+          list.map((one) => one.getAttribute("href")),
+        )) {
+          await goto(a);
+          const asked = await p.locator(".talkStops h2").count();
+          assert.ok(asked > 3, a);
+          assert.equal(await p.locator(".talkStops blockquote").count(), asked);
+          const original = p.locator(".talkOriginal");
+          assert.match(await original.getAttribute("href"), /^https:/);
+          assert.equal(
+            await original.getAttribute("rel"),
+            "noopener noreferrer",
+          );
+          await size(320, 800);
+          const sw = await p.evaluate(
+            () => document.documentElement.scrollWidth,
+          );
+          assert.ok(sw <= 320, a + " horizontal overflow " + sw);
+          await size(1280, 800);
+        }
+        await p.locator(".talkBack").click();
+        await p.waitForURL("**/interviews");
+        await p.getByRole("button", { name: /^วิดีโอ/ }).click();
+        assert.equal(await cards.count(), all - articles);
+        await p.locator(".talksPage .thumb").nth(1).click();
+        await p.locator("dialog.cinema[open] iframe").waitFor();
+        await btn("ปิดวิดีโอ").click();
+        await p.locator("dialog.cinema").waitFor({ state: "detached" });
+        // The way there is in her profile.
+        await goto("/about");
+        await p.locator(".talksLink").click();
+        await p.waitForURL("**/interviews");
+      }
       if (path === "/videos") {
         assert.equal(await p.locator("iframe").count(), 0);
         await p.locator(".thumb").first().click();
@@ -251,6 +297,18 @@ require("node:fs").mkdirSync("checks", { recursive: true });
           .first()
           .click();
         assert.equal(await p.locator("iframe").count(), 1);
+        // The kind of the clip is told in the bar, and over its part of the list.
+        const kind = p.locator(".cinemaBar .cinemaKind");
+        assert.match(
+          await p.locator(".cinemaGroup:has([aria-current]) h4").innerText(),
+          new RegExp("^" + (await kind.innerText()).trim()),
+        );
+        const last = p.locator(".cinemaGroup").last();
+        await last.locator("button").first().click();
+        assert.match(
+          await last.locator("h4").innerText(),
+          new RegExp("^" + (await kind.innerText()).trim()),
+        );
         // The list scrolls and the film stays where it is.
         const wide = p.viewportSize();
         await size(375, 812);

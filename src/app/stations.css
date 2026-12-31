@@ -123,6 +123,100 @@
   font-size: 18px;
   line-height: 1.2;
 }
+/* From her profile to every interview, with the newest covers laid out like prints. */
+.talksLink {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(105deg, var(--paper), var(--soft));
+  box-shadow: 0 6px 20px #29496c0c;
+  color: var(--ink);
+}
+.talksLink:hover {
+  border-color: var(--sky);
+}
+.talksLink > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.talksLink strong,
+.talksLink small {
+  display: block;
+}
+.talksLink strong {
+  font:
+    700 17px/1.4 var(--body),
+    var(--thai);
+}
+.talksLink small {
+  color: var(--blue);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.talksLink > svg {
+  flex: none;
+  color: var(--blue);
+  transition: translate 0.25s var(--ease);
+}
+.talksLink:is(:hover, :focus-visible) > svg {
+  translate: 4px;
+}
+.talkCovers {
+  display: flex;
+  flex: none;
+}
+.talkCovers img {
+  width: 76px;
+  height: 46px;
+  border: 2px solid var(--paper);
+  border-radius: 11px;
+  object-fit: cover;
+  box-shadow: 0 2px 7px #1c3c5c2e;
+  transition: rotate 0.25s var(--ease);
+}
+.talkCovers img + img {
+  margin-left: -52px;
+}
+.talkCovers img:nth-child(1) {
+  z-index: 2;
+  rotate: -4deg;
+}
+.talkCovers img:nth-child(2) {
+  z-index: 1;
+  rotate: 3deg;
+}
+.talkCovers img:nth-child(3) {
+  rotate: 8deg;
+}
+@media (max-width: 360px) {
+  .talksLink {
+    gap: 10px;
+    padding-right: 12px;
+  }
+  .talksLink small {
+    font-size: 13px;
+  }
+  .talkCovers img {
+    width: 58px;
+    height: 38px;
+  }
+  .talkCovers img + img {
+    margin-left: -42px;
+  }
+  .talkCovers img:nth-child(3) {
+    display: none;
+  }
+}
+.talksLink:is(:hover, :focus-visible) .talkCovers img:nth-child(1) {
+  rotate: -9deg;
+}
+.talksLink:is(:hover, :focus-visible) .talkCovers img:nth-child(3) {
+  rotate: 14deg;
+}
 .stationYears {
   justify-content: center;
   margin: 0 auto 16px;

@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import { Check, ListPlus, Plus } from "lucide-react";
 import type { Station } from "@/content/events";
 import {
@@ -15,7 +16,7 @@ import {
   type Slot,
 } from "@/lib/planner";
 import { Closes } from "./Closes";
-import { dayName, hours, until } from "./days";
+import { dayName, dayTone, hours, until } from "./days";
 import { Face } from "./Face";
 import { KeepPicture } from "./KeepPicture";
 import { lookOf } from "./look";
@@ -66,10 +67,15 @@ export function PraewRounds({
       <div className="herDays">
         {daysOf(hers).map((day) => {
           const list = hers.filter((s) => s.day === day);
+          const name = dayName(day);
           return (
-            <section className="roundCard" key={day}>
+            <section
+              className="roundCard"
+              key={day}
+              style={{ "--day": dayTone(name) } as CSSProperties}
+            >
               <h3>
-                {dayName(day)} <span>{list.length} รอบ</span>
+                {name} <span>{list.length} รอบ</span>
               </h3>
               <ul>
                 {list.map((s) => (
