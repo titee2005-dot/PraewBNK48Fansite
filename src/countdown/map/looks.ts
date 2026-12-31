@@ -103,12 +103,13 @@ export const facesUrl = art + "p/kinds.webp";
 export const pickUrl = (kind: string, color: string) =>
   `${art}p/${kind}-${color}.webp`;
 
-// Praew and Monet share one sheet. Nobody else can choose it.
-export const duo = "duo2";
+// Praew and Monet share one sheet. Nobody else can choose it. A second one holds their gestures.
+export const duo = "duo3";
 const kindOf = (look: string) => (look === duo ? "duo" : look.split("-")[0]);
 const an = sheets.an as unknown as Record<string, Sheet["an"]>;
 const step = sheets.step as Record<string, number>;
 const rows = sheets.rows as unknown as Record<string, number[]>;
+const more = sheets.more as unknown as Record<string, Sheet["more"]>;
 export function sheetOf(look: string): Sheet {
   const sp = kindOf(look);
   const [w, h, x, y, top] = rows[look];
@@ -122,6 +123,7 @@ export function sheetOf(look: string): Sheet {
     s: step[sp],
     c: Math.floor(1536 / w),
     an: an[sp],
+    more: more[look],
   };
 }
 

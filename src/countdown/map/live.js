@@ -190,16 +190,22 @@ const HABIT = {
   ],
   // Praew and Monet
   duo: [
-    ["idle", 2.6, 3.6],
-    ["dance", 2, 3.9],
-    ["front", 1.6, 2.5],
-    ["shy", 1.6, 3.6],
-    ["jump", 0.8, 1.8],
+    ["idle", 2.4],
+    ["front", 1.2],
+    ["dance", 1.5],
+    ["shy", 1.1],
+    ["jump", 0.6],
+    ["wai", 1.2],
+    ["peace", 1.3],
+    ["selfie", 1.3],
+    ["sing", 1.4],
+    ["sparkler", 1.3],
+    ["clap", 0.9],
   ],
 };
 // and at midnight
 const PARTY = {
-  duo: ["jump", "dance", "gaze", "front"],
+  duo: ["jump", "dance", "gaze", "front", "sparkler", "clap"],
   alpaca: ["jump", "dance", "gaze", "wave"],
   penguin: ["jump", "dance", "gaze", "fly"],
 };
@@ -219,11 +225,26 @@ const DUR = {
   shake: 0.95,
 };
 const PACE = {
-  duo: { idle: 3.6, front: 2.5, dance: 3.9, shy: 2.4, jump: 0.9 },
+  duo: {
+    idle: 3.6,
+    front: 2.5,
+    dance: 3.9,
+    shy: 2.9,
+    jump: 0.9,
+    wai: 3.2,
+    peace: 2.9,
+    selfie: 3.4,
+    sing: 4.4,
+    sparkler: 3.9,
+    clap: 3,
+  },
 };
 const dur = (a, n) => PACE[a.sp]?.[n] ?? DUR[n];
 // a tapped alpaca waves; the others look at you their own way
 const hello = (a) => (a.m.an.wave ? "wave" : "front");
+// Praew and Monet turn round step by step: 1 is to the right, -1 to the left, 0 towards you
+const facing = (a) =>
+  !a.pair || a.st === "walk" || a.st === "idle" ? a.dir : 0;
 const FX = {
   idol: { k: "n", c: ["#ffd86b", "#ff9fc4", "#9fdcff"], v: -15 },
   witch: { k: "s", c: ["#d3a6ff", "#a56bff", "#ffe27a"], v: -7 },
@@ -319,7 +340,8 @@ function mount(cv, o) {
   cam = cl((o.x ?? 750 + O) - vw / 2, 0, WW - vw);
   const U = (n) => o.art(n, k);
   // The town appears when all of it is here, never half painted.
-  let ready = false;
+  let ready = false,
+    later = false; // the gestures of Praew and Monet come after everything else
   Promise.all(firstOnes(vw).map((n) => pic(U(n)))).then(() => {
     if (!live) return;
     ready = true;
@@ -335,6 +357,7 @@ function mount(cv, o) {
     );
     for (const n of sides) await pic(U(n));
     if (navigator.connection?.saveData) return;
+    later = true;
     const here = new Set();
     while (live) {
       const far = (a) => abs(a.x - cam - vw / 2),
@@ -418,6 +441,7 @@ function mount(cv, o) {
       bn: 4 + r() * 12,
       foot: 0,
       u: o.url(c.id),
+      u2: m.more && o.url(m.more.id),
     };
     a.pair = c.pair?.map((n, i) => ({
       n,
@@ -439,7 +463,6 @@ function mount(cv, o) {
       a.home = [c.at[0], c.at[1] + d, c.at[2], c.at[3]];
       a.y += d;
     }
-    a.f = a.dir;
     if (o.sleepy && a.m.an.nap && i % 5 < 3) {
       a.st = "nap";
       a.len = 1e9;
@@ -448,6 +471,7 @@ function mount(cv, o) {
       a.st = c.st;
       a.len = c.len || 3;
     }
+    a.f = facing(a);
     return a;
   });
   // Praew and Monet carry their own light with them
@@ -460,7 +484,7 @@ function mount(cv, o) {
             ? "rgb(255,246,230)"
             : "rgb(176,170,222)",
       ),
-    worn = (a) => robes.get(a.u)?.picture;
+    worn = (a, u = a.u) => robes.get(u)?.picture;
   // the ones in view first, everybody else a moment later
   const near = (a, edge = 90) => abs(a.x - cam - vw / 2) < vw / 2 + edge;
   const middle = cam + vw / 2;
@@ -470,7 +494,11 @@ function mount(cv, o) {
     dress(a.u, a.pair);
   // A crowd of hundreds would fill the memory of a phone, so only those around the view keep theirs.
   const rest = setInterval(() => {
-    for (const a of act) if (near(a, 130)) dress(a.u, a.pair);
+    for (const a of act)
+      if (near(a, 130)) {
+        dress(a.u, a.pair);
+        if (later && a.u2) dress(a.u2, a.pair);
+      }
     tidy();
   }, 1500);
   // What stands in the way, sorted into strips of 100, because this is asked thousands of times.
@@ -583,11 +611,21 @@ function mount(cv, o) {
       return;
     }
   };
+  // what Praew and Monet can do right now (their second sheet may still be on its way), nothing twice in a row
+  const able = (a, all, name = (q) => q) => {
+    if (!a.pair) return all;
+    const here = all.filter(
+        (q) => a.m.an[name(q)] || (a.m.more?.an[name(q)] && worn(a, a.u2)),
+      ),
+      other = here.filter((q) => name(q) !== a.did);
+    return other.length ? other : here;
+  };
   const next = (a) => {
     a.way = null;
     a.hop = 0;
+    if (a.st !== "walk") a.did = a.st;
     if (o.party) {
-      const q = PARTY[a.sp] || ["jump", "gaze", "front"];
+      const q = able(a, PARTY[a.sp] || ["jump", "gaze", "front"]);
       a.st = q[floor(r() * q.length)];
       a.len =
         dur(a, a.st) * (a.st === "gaze" || a.pair ? 1 : 1 + floor(r() * 3));
@@ -596,16 +634,16 @@ function mount(cv, o) {
       return;
     }
     if (o.gaze) {
-      a.st = r() < 0.8 ? "gaze" : "front";
-      a.len = 2.6 + r() * 2;
+      a.st = r() < 0.8 && (!a.pair || worn(a, a.u2)) ? "gaze" : "front";
+      a.len = a.pair ? dur(a, a.st) : 2.6 + r() * 2;
       a.t = 0;
       return;
     }
-    if (r() < (!a.pair ? 0.34 : a.st !== "walk" ? 0.85 : 0.55)) {
+    if (r() < (!a.pair ? 0.34 : a.st !== "walk" ? 0.7 : 0.4)) {
       go(a);
       return;
     }
-    const H = HABIT[a.sp];
+    const H = able(a, HABIT[a.sp], (q) => q[0]);
     let w = 0;
     for (const q of H) w += q[1];
     let v = r() * w;
@@ -666,7 +704,18 @@ function mount(cv, o) {
       if (a.out > 1.1) act.splice(act.indexOf(a), 1);
       return;
     }
-    a.f += cl(a.dir - a.f, -dt * 11, dt * 11);
+    if (a.pair) {
+      const on = a.st === "walk";
+      if (on && !a.on) a.ph = 0.125; // the first step begins with the feet side by side
+      a.on = on;
+      if (on && abs(a.tx - a.x) > 3) a.dir = a.tx < a.x ? -1 : 1;
+    }
+    const to = facing(a),
+      quick = dt * (a.pair ? 4.6 : 11);
+    a.f += cl(to - a.f, -quick, quick);
+    // the two finish turning before they go on
+    const turning = a.pair && a.f !== to;
+    if (turning) a.t = 0;
     a.sq *= Math.pow(0.002, dt);
     if (a.z > 0 || a.vz) {
       a.vz -= (a.z > 120 ? 120 : 300) * dt;
@@ -710,6 +759,10 @@ function mount(cv, o) {
       a.len = 1e9;
       return;
     }
+    if (turning) {
+      a.v = 0;
+      return;
+    }
     if (a.st === "walk") {
       const dx = a.tx - a.x,
         dy = (a.ty - a.y) * 1.5,
@@ -723,6 +776,15 @@ function mount(cv, o) {
         return;
       }
       if (abs(dx) > 3) a.dir = dx < 0 ? -1 : 1;
+      if (a.pair && d > 20) a.end = 0;
+      else if (a.pair && !a.end && d < 14) {
+        // and so does the last one
+        const e = a.ph + d / a.m.s - 0.125,
+          k = ((round(e * 4) / 4 - e) * a.m.s) / d;
+        a.tx += dx * k;
+        a.ty += (dy / 1.5) * k;
+        a.end = 1;
+      }
       const q = a.v * dt;
       a.x += (dx / d) * q;
       a.y += ((dy / d) * q) / 1.5;
@@ -753,9 +815,12 @@ function mount(cv, o) {
       }
       if (a.st === "shy" && !a.pair && r() < dt * 0.9)
         heart(a.x + (r() - 0.5) * 18, a.y - a.m.top * 0.85);
-      if (a.st === "dance" && r() < dt * 1.5)
+      if (
+        (a.st === "dance" || a.st === "sing") &&
+        r() < dt * (a.pair ? 2.4 : 1.5)
+      )
         P(
-          a.x + (r() - 0.5) * 30,
+          a.x + (r() - 0.5) * (a.pair ? 96 : 30),
           a.y - a.m.top * (0.7 + r() * 0.3),
           (r() - 0.5) * 12,
           -15,
@@ -1119,17 +1184,23 @@ function mount(cv, o) {
   };
   const R2 = (v) => round(v * s * dpr) / (s * dpr); // whole device pixels keep the pixels square while everything still glides
   function frameOf(a) {
-    if (abs(a.f) < 0.74) return a.m.an.front[0];
+    if (a.pair && (a.f !== facing(a) || !(a.m.an[a.st] || a.two))) {
+      const q = a.m.an.turn;
+      return q[0] + round(((1 - a.f) / 2) * (q[1] - 1));
+    }
+    if (!a.pair && abs(a.f) < 0.74) return a.m.an.front[0];
     // the pair is drawn facing both ways, so that nobody changes sides
     const n = a.st,
-      q = (a.f < 0 && a.m.an[n + "L"]) || a.m.an[n];
+      q = a.two ? a.m.more.an[n] : (a.f < 0 && a.m.an[n + "L"]) || a.m.an[n];
     if (n === "walk") return q[0] + (floor(a.ph * q[1]) % q[1]);
     const d = dur(a, n);
     return q[0] + (floor((a.t / d) * q[1]) % q[1]);
   }
   function beast(a) {
     const m = a.m,
-      i = worn(a);
+      extra = a.pair && a.f === facing(a) && m.more?.an[a.st];
+    a.two = extra && worn(a, a.u2);
+    const i = a.two || worn(a);
     if (!i) {
       dress(a.u, a.pair);
       return;
@@ -1167,7 +1238,7 @@ function mount(cv, o) {
     g.globalAlpha = (night ? 0.36 : 0.26) * (1 - min(0.6, z / 70));
     g.fillStyle = night ? "#100a2c" : "#3a2b55";
     // in step with the walk one of the two is a little closer
-    const e = a.st === "walk" || a.st === "idle" ? a.f * 2.9 : 0.6;
+    const e = a.f * 2.9 + (1 - abs(a.f)) * 0.6;
     for (const [dx, dy] of a.pair
       ? [
           [-SIDE, e],
@@ -1971,8 +2042,8 @@ function mount(cv, o) {
     for (const a of act) {
       a.z = 0;
       a.vz = 0;
-      a.f = a.dir;
       if (pick === a) a.st = hello(a);
+      a.f = facing(a);
     }
     for (let i = act.length; i--;) if (act[i].out) act.splice(i, 1);
   };
@@ -2057,7 +2128,7 @@ function mount(cv, o) {
   // Sheets nobody wears any more leave the memory of the phone.
   const tidy = () => {
     const used = new Set(
-      act.filter((a) => a === pick || near(a, 340)).map((a) => a.u),
+      act.filter((a) => a === pick || near(a, 340)).flatMap((a) => [a.u, a.u2]),
     );
     for (const [u, { picture }] of robes)
       if (picture && !used.has(u)) {

@@ -8,6 +8,8 @@ export type Sheet = {
   top: number;
   sp: string;
   an: Record<string, [number, number]>;
+  // a second picture with more movements, fetched later
+  more?: { id: string; an: Record<string, [number, number]> };
 };
 export type Home = [x: number, y: number, dx: number, dy: number];
 export type Animal<T> = {
