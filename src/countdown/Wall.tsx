@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { Post } from "./map/town";
 import { keepOwn, pictureOf, readOwn } from "./own";
 import { Portrait } from "./Find";
 import { Cross } from "./icons";
 import { fetchPosts, written } from "./list";
+import { dress } from "./frames";
 
 // Everything that was written on the map, together on one wall to scroll through: a card for each
-// person, with their animal looking over it.
+// person, with their animal standing next to it. The frame goes with what the animal wears.
 export function Wall({
   letters,
   onClose,
@@ -21,6 +22,7 @@ export function Wall({
   const shut = useCallback(() => setFull(null), []);
   const columns = useColumns();
   const [mine] = useState(() => new Set(readOwn().map((own) => own.id)));
+  const frames = dress(letters ?? []);
 
   return (
     <section
@@ -55,12 +57,11 @@ export function Wall({
         <div className="cards">
           {share(letters, columns).map((column, c) => (
             <ul key={c}>
-              {column.map((post, i) => (
+              {column.map((post) => (
                 <Wish
                   key={post.id}
                   post={post}
-                  paper={(c * 2 + i) % 6}
-                  right={(c + i) % 2 > 0}
+                  frame={frames.get(post.id)}
                   mine={mine.has(post.id)}
                   onFull={setFull}
                 />
@@ -80,27 +81,26 @@ export function Wall({
 
 function Wish({
   post,
-  paper,
-  right,
+  frame,
   mine,
   onFull,
 }: {
   post: Post;
-  paper: number;
-  right: boolean;
+  frame?: CSSProperties;
   mine: boolean;
   onFull: (src: string) => void;
 }) {
   const picture = pictureOf(post);
   const [width, height] = post.photo ?? [4, 3];
   return (
-    <li className={right ? "wish right" : "wish"}>
-      <Portrait look={post.look} height={64} />
-      <article className={"paper" + paper}>
+    <li className="wish">
+      <Portrait look={post.look} />
+      <article style={frame}>
         <h2>
           {post.name}
           {mine && <span className="mine">ของฉัน</span>}
         </h2>
+        {post.text && <p>{post.text}</p>}
         {picture && (
           <button
             type="button"
@@ -112,11 +112,10 @@ function Wish({
               src={picture}
               alt=""
               loading="lazy"
-              style={{ aspectRatio: Math.max(width / height, 3 / 4) }}
+              style={{ aspectRatio: Math.max(width / height, 4 / 5) }}
             />
           </button>
         )}
-        {post.text && <p>{post.text}</p>}
       </article>
     </li>
   );
@@ -147,15 +146,11 @@ export function Full({ src, onClose }: { src: string; onClose: () => void }) {
   );
 }
 
-const fitting = () =>
-  innerWidth < 700
-    ? innerWidth < 340
-      ? 1
-      : 2
-    : Math.min(5, Math.floor((Math.min(innerWidth, 1320) - 20) / 250));
+// One below the other on a phone, up to three side by side on a wide screen
+const fitting = () => (innerWidth < 720 ? 1 : innerWidth < 1160 ? 2 : 3);
 function useColumns() {
   const [columns, setColumns] = useState(() =>
-    typeof window === "undefined" ? 2 : fitting(),
+    typeof window === "undefined" ? 1 : fitting(),
   );
   useEffect(() => {
     const look = () => setColumns(fitting());
@@ -166,22 +161,21 @@ function useColumns() {
   return columns;
 }
 // The next card always goes where the wall is shortest, so the order stays from top to bottom.
-// How tall a card will be is only guessed here, in widths of a column.
+// How tall a card will be is only guessed here.
 function share(letters: Post[], columns: number) {
   const wall = Array.from({ length: columns }, () => ({
     tall: 0,
     cards: [] as Post[],
   }));
   for (const post of letters) {
-    const to = wall.reduce((a, b) => (b.tall < a.tall - 0.01 ? b : a));
+    const to = wall.reduce((a, b) => (b.tall < a.tall - 1 ? b : a));
     const [width, height] = post.photo ?? [1, 0];
+    const lines = post.text
+      .split("\n")
+      .reduce((sum, line) => sum + Math.ceil(line.length / 32), 0);
     to.cards.push(post);
     to.tall +=
-      0.62 +
-      Math.min(height / width, 4 / 3) * 0.9 +
-      post.text
-        .split("\n")
-        .reduce((sum, line) => sum + Math.ceil(line.length / 19) * 0.15, 0);
+      Math.max(112, 76 + lines * 27) + Math.min(height / width, 5 / 4) * 270;
   }
   return wall.map(({ cards }) => cards);
 }

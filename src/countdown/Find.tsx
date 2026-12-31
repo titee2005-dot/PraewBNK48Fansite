@@ -4,21 +4,22 @@ import { cells, pickUrl, wears } from "./map/looks";
 import { tells, type Someone } from "./map/town";
 import { Cross, Letter } from "./icons";
 
-// The animal of a look, from the front, as in the list of costumes.
-export function Portrait({ look, height }: { look: string; height: number }) {
+// The animal of a look, from the front, as in the list of costumes. Without a height all of it is there.
+export function Portrait({ look, height }: { look: string; height?: number }) {
   const [kind, coat, wear] = look.split("-");
   const { w, h, n } = cells[kind];
   const row = wears.findIndex((q) => q.id === wear);
+  const top = row * h + (height ? 4 : 0);
   return (
     <span
       aria-hidden="true"
       className="portrait"
       style={{
         width: w,
-        height,
+        height: height ?? h,
         // All of them take the same room, so the names stand in line.
         marginInline: (60 - w) / 2,
-        background: `url(${pickUrl(kind, coat)}) ${-(n - 1) * w}px ${-row * h - 4}px no-repeat`,
+        background: `url(${pickUrl(kind, coat)}) ${-(n - 1) * w}px ${-top}px no-repeat`,
       }}
     />
   );
