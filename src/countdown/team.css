@@ -1,0 +1,140 @@
+.team {
+  min-height: 100dvh;
+  padding: 18px max(17px, calc(50% - 560px)) 60px;
+  background: #efe7dc;
+  color: var(--ink);
+}
+.team h1 {
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 44px;
+}
+.team > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.team > header h1 {
+  flex: 1;
+}
+.team > header button {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 3px 20px;
+  padding: 8px 8px 8px 16px;
+  font-size: 17px;
+  background: var(--paper);
+  box-shadow: var(--thin);
+}
+.gate button {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  background: #f1e6d8;
+  box-shadow: var(--thin);
+}
+.team ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+  align-items: start;
+  margin: 0 3px;
+  list-style: none;
+}
+.team li {
+  background: var(--paper);
+  box-shadow: var(--frame);
+}
+.wrote {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.wrote > div {
+  flex: 1;
+  min-width: 0;
+}
+.who {
+  flex: none;
+  image-rendering: pixelated;
+}
+.wrote h2 {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.wrote time {
+  font-size: 14px;
+  color: var(--dim);
+}
+.wrote p {
+  margin-top: 4px;
+  font-family: var(--read);
+  font-size: 16.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.team li img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  background: #e2d8ca;
+}
+.pick {
+  display: flex;
+  gap: 14px;
+  padding: 15px;
+}
+.pick .main,
+.pick .no {
+  flex: 1;
+  height: 48px;
+  font-size: 17px;
+}
+.pick .no {
+  background: #f1e6d8;
+  box-shadow: var(--thin);
+}
+.pick .sure {
+  color: #fff;
+  background: #b3204f;
+}
+.empty {
+  padding: 60px 0;
+  text-align: center;
+  font-size: 17px;
+}
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.door form {
+  width: min(100%, 320px);
+  text-align: left;
+}
+.door .main {
+  width: calc(100% - 6px);
+  margin: 20px 3px 0;
+}
+.door .problem {
+  margin: 12px 0 0;
+}
+.door p {
+  max-width: 460px;
+  line-height: 1.7;
+}

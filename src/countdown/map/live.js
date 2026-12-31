@@ -1,0 +1,2097 @@
+// One map, many small animals. Everything here only draws ready-made pictures and small squares.
+const TAU = Math.PI * 2,
+  { sin, cos, PI, max, min, abs, floor, round, hypot, sqrt } = Math,
+  cl = (x, a, b) => (x < a ? a : x > b ? b : x),
+  lerp = (a, b, t) => a + (b - a) * t,
+  ease = (t) => t * t * (3 - 2 * t);
+const WW = 1500,
+  WH = 844,
+  pics = {};
+const pic = (u) =>
+  pics[u] ||
+  (pics[u] = new Promise((r) => {
+    // A crowded network drops things. Three more tries, then it may be asked for again later.
+    let tries = 0;
+    const go = () => {
+      const i = new Image();
+      i.onload = async () => {
+        await i.decode?.().catch(() => {});
+        i.ok = 1;
+        r(i);
+      };
+      i.onerror = () => {
+        if (++tries < 4) return setTimeout(go, 700 * tries);
+        delete pics[u];
+        r(i);
+      };
+      i.src = u;
+    };
+    go();
+  }).then((i) => (pics[u + "#"] = i)));
+const layers = ["sky", "far", "river", "ground", "mid", "front", "hem", "bits"];
+const got = (u) => {
+  const i = pics[u + "#"];
+  return i && i.ok ? i : null;
+};
+const cloth = (w, h) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+};
+const mul = (s) => () => {
+  s |= 0;
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+// what each kind likes to do when it stands still: [movement, how often, seconds]
+const HABIT = {
+  alpaca: [
+    ["idle", 2.4, 3],
+    ["graze", 1.8, 4.2],
+    ["sit", 1.2, 7],
+    ["front", 1.2, 2.4],
+    ["wave", 1.8, 3],
+    ["dance", 1.8, 3.4],
+    ["shake", 1.4, 1.5],
+    ["shy", 1.4, 3],
+    ["nap", 0.5, 9],
+  ],
+  dog: [
+    ["idle", 2, 2.4],
+    ["sit", 4, 4.5],
+    ["graze", 2, 3.4],
+    ["front", 2, 2.6],
+    ["jump", 1.4, 1],
+    ["nap", 0.5, 8],
+  ],
+  cat: [
+    ["idle", 4, 5],
+    ["sit", 4, 4.6],
+    ["graze", 1.4, 2.6],
+    ["front", 1, 2.6],
+    ["nap", 1.6, 10],
+  ],
+  rabbit: [
+    ["idle", 3, 3],
+    ["sit", 3, 4],
+    ["graze", 3, 3.6],
+    ["front", 1, 2.4],
+    ["jump", 1, 1],
+    ["nap", 0.6, 8],
+  ],
+  penguin: [
+    ["idle", 2.2, 3],
+    ["sit", 2.2, 4],
+    ["front", 1.8, 3],
+    ["jump", 0.8, 1],
+    ["graze", 2.4, 3.4],
+    ["dance", 2, 3.4],
+    ["shy", 1.6, 3.2],
+    ["fly", 1.6, 2.6],
+    ["nap", 0.6, 7],
+  ],
+};
+// and at midnight
+const PARTY = {
+  alpaca: ["jump", "dance", "gaze", "wave"],
+  penguin: ["jump", "dance", "gaze", "fly"],
+};
+const DUR = {
+  walk: 1,
+  idle: 3.2,
+  sit: 3.4,
+  graze: 3.6,
+  front: 1.5,
+  jump: 0.85,
+  gaze: 2.6,
+  nap: 3.4,
+  dance: 1.7,
+  shy: 2.4,
+  fly: 1.1,
+  wave: 1.5,
+  shake: 0.95,
+};
+// a tapped alpaca waves; the others look at you their own way
+const hello = (a) => (a.m.an.wave ? "wave" : "front");
+const FX = {
+  idol: { k: "n", c: ["#ffd86b", "#ff9fc4", "#9fdcff"], v: -15 },
+  witch: { k: "s", c: ["#d3a6ff", "#a56bff", "#ffe27a"], v: -7 },
+  xmas: { k: "s", c: ["#ffffff", "#bfe4ff"], v: 9 },
+  santa: { k: "s", c: ["#ffffff", "#bfe4ff"], v: 9 },
+  thai: { k: "s", c: ["#ffe27a", "#ffc23d", "#fff4c4"], v: -6 },
+  crown: { k: "s", c: ["#ffe27a", "#fff4c4"], v: -6 },
+  yukata: { k: "p", c: ["#ffb0cb", "#ff8fb4"], v: 11 },
+  flower: { k: "p", c: ["#ffb0cb", "#fff0a8", "#ffffff"], v: 11 },
+  berry: { k: "h", c: ["#ff7f95"], v: -13 },
+  bow: { k: "h", c: ["#ff9fc4"], v: -13 },
+  bee: { k: "s", c: ["#ffd23d", "#fff0a0"], v: -7 },
+  sport: { k: "s", c: ["#ffffff", "#ffe27a"], v: -7 },
+  stick: { k: "s", c: ["#ff9fc4", "#ffffff"], v: -9 },
+  rain: { k: "p", c: ["#8fd3ff", "#c9ecff"], v: 20 },
+  party: { k: "p", c: ["#ff8fb8", "#ffd36b", "#7fd0ff"], v: 12 },
+};
+const SPEED = { alpaca: 23, dog: 30, cat: 25, rabbit: 34, penguin: 14 },
+  SH = {
+    alpaca: [17, 4.4],
+    dog: [13, 3.6],
+    cat: [11, 3.2],
+    rabbit: [11, 3.2],
+    penguin: [10, 3.2],
+  };
+const snowy = (x, y) => x < 372 - (y - 560) * 0.12,
+  paved = (x, y) => abs(x - 750) < 150 + ((y - 486) / 358) * 170;
+function mount(cv, o) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)"),
+    W = o.world,
+    k = o.kind || "n",
+    night = k === "n",
+    g = cv.getContext("2d");
+  let cw = 0,
+    ch = 0,
+    dpr = 2,
+    s = 1,
+    vw = 390,
+    top = 0,
+    cam = 0,
+    base = 0,
+    lift = 0,
+    liftTo = 0;
+  const size = () => {
+    const w = cv.clientWidth || 390,
+      h = cv.clientHeight || 844;
+    if (w === cw && h === ch) return;
+    const mid = cam + vw / 2;
+    cw = w;
+    ch = h;
+    // a very large canvas is drawn a little coarser, to stay smooth
+    dpr = max(w * h > 1.6e6 ? 1.5 : 2, min(3, window.devicePixelRatio || 1));
+    cv.width = round(w * dpr);
+    cv.height = round(h * dpr);
+    s =
+      Math.ceil(
+        max(h < 480 ? min(1, (h / WH) * 1.3) : 1, h / WH, w / WW) * dpr - 0.02,
+      ) / dpr;
+    vw = w / s;
+    base = WH - h / s;
+    lift = min(lift, base);
+    liftTo = min(liftTo, base);
+    top = base - lift;
+    cam = cl(mid - vw / 2, 0, WW - vw);
+  };
+  size();
+  cam = cl((o.x ?? 750) - vw / 2, 0, WW - vw);
+  const U = (n) => o.art(n, k);
+  // The town appears when all of it is here, never half painted.
+  let ready = false;
+  Promise.all(layers.map((n) => pic(U(n)))).then(() => {
+    if (!live) return;
+    ready = true;
+    o.onReady?.();
+  });
+  const off = new AbortController();
+  let aim = null,
+    vel = 0,
+    drag = null,
+    t = 0,
+    last = 0,
+    raf = 0,
+    live = true,
+    vis = true,
+    pick = null,
+    hint = null,
+    flash = [0, 0, 0, 0],
+    slow = 0,
+    skip = 0;
+  const r = mul(o.seed || 7);
+  const L = W.lights;
+  const glow = (x, y) => {
+    if (!night) return 1;
+    let v = 0;
+    for (const l of L) {
+      const d = hypot((x - l[0]) / l[2], (y - l[1]) / l[3]);
+      if (d < 1) v += (1 - d) * l[4] * 1.5;
+    }
+    return min(1, v);
+  };
+  const parts = [],
+    prints = [],
+    P = (x, y, vx, vy, life, c, z, q) => {
+      if (parts.length < (slow ? 140 : 420))
+        parts.push({ x, y, vx, vy, l: life, m: life, c, z, ...q });
+    };
+  // ---- the animals ----
+  const make = (c, h) => {
+    const m = o.meta(c.id);
+    return {
+      c,
+      m,
+      sp: m.sp,
+      n: c.name || "",
+      home: h,
+      x: h[0] + (r() * 2 - 1) * h[2],
+      y: h[1] + (r() * 2 - 1) * h[3],
+      dir: r() < 0.5 ? -1 : 1,
+      f: 1,
+      st: "idle",
+      t: r() * 3,
+      len: 0.6 + r() * 3,
+      ph: r(),
+      v: 0,
+      z: 0,
+      vz: 0,
+      sq: 0,
+      mine: c.mine,
+      fx: FX[c.wear],
+      k: floor(r() * 9),
+      b: 0,
+      bn: 4 + r() * 12,
+      foot: 0,
+      u: o.url(c.id),
+    };
+  };
+  const act = o.cast.map((c, i) => {
+    const a = make(c, c.at);
+    a.f = a.dir;
+    if (o.sleepy && i % 5 < 3) {
+      a.st = "nap";
+      a.len = 1e9;
+    }
+    if (c.st) {
+      a.st = c.st;
+      a.len = c.len || 3;
+    }
+    return a;
+  });
+  // the ones in view first, everybody else a moment later
+  const near = (a, edge = 90) => abs(a.x - cam - vw / 2) < vw / 2 + edge;
+  for (const a of act) if (near(a)) pic(a.u);
+  const rest = setTimeout(() => {
+    for (const a of act) pic(a.u);
+  }, 2600);
+  const free = (x, y) =>
+    !W.rects.some(
+      (q) =>
+        !/jar|balls|bench|basket|fire/.test(q.k) &&
+        x > q.x + q.w * 0.12 - 10 &&
+        x < q.x + q.w * 0.88 + 10 &&
+        y > q.b - 10 &&
+        y < q.b + 5,
+    ) && !(hypot((x - 1306) / 104, (y - 704) / 38) < 1);
+  const room = (a, x, y) => {
+    let m = 9;
+    for (const b of act)
+      if (b !== a)
+        m = min(
+          m,
+          hypot(
+            (x - (b.st === "walk" || b.way ? b.tx : b.x)) / 52,
+            (y - (b.st === "walk" || b.way ? b.ty : b.y)) / 25,
+          ),
+        );
+    return m;
+  };
+  const go = (a) => {
+    const h = a.home;
+    let bx = 0,
+      by = 0,
+      bs = -1;
+    for (let i = 0; i < 12; i++) {
+      const x = cl(h[0] + (r() * 2 - 1) * h[2], 20, WW - 20),
+        y = cl(h[1] + (r() * 2 - 1) * h[3], 628, 735);
+      if (abs(x - a.x) < 16 || !free(x, y)) continue;
+      const q = room(a, x, y);
+      if (q > bs) {
+        bs = q;
+        bx = x;
+        by = y;
+      }
+      if (q > 1.1) break;
+    }
+    if (bs > 0.5) {
+      a.tx = bx;
+      a.ty = by;
+      a.st = "walk";
+      a.t = 0;
+      return;
+    }
+    a.st = "idle";
+    a.len = 2;
+    a.t = 0;
+  };
+  for (let n = 0; n < 14; n++)
+    for (const a of act) {
+      if (room(a, a.x, a.y) >= 1 && free(a.x, a.y)) continue;
+      let bs = room(a, a.x, a.y);
+      for (let i = 0; i < 14; i++) {
+        const h = a.home,
+          x = cl(h[0] + (r() * 2 - 1) * (h[2] + 8), 20, WW - 20),
+          y = cl(h[1] + (r() * 2 - 1) * (h[3] + 4), 628, 735);
+        if (!free(x, y)) continue;
+        const q = room(a, x, y);
+        if (q > bs) {
+          bs = q;
+          a.x = x;
+          a.y = y;
+        }
+      }
+    }
+  // a penguin lets itself fall and slides along on its belly
+  const slide = (a) => {
+    for (let i = 0; i < 12; i++) {
+      const d = i % 3 === 2 ? -a.dir : a.dir,
+        x = a.x + d * (30 + r() * 44),
+        y = cl(a.y + (r() - 0.5) * 14, 628, 735);
+      if (
+        abs(x - a.home[0]) > a.home[2] + 24 ||
+        x < 20 ||
+        x > WW - 20 ||
+        !free(x, y) ||
+        !free((x + a.x) / 2, (y + a.y) / 2) ||
+        room(a, x, y) < 0.8
+      )
+        continue;
+      a.dir = d;
+      a.way = [a.x, a.y];
+      a.tx = x;
+      a.ty = y;
+      return;
+    }
+  };
+  const next = (a) => {
+    a.way = null;
+    a.hop = 0;
+    if (o.party) {
+      const q = PARTY[a.sp] || ["jump", "gaze", "front"];
+      a.st = q[floor(r() * q.length)];
+      a.len = DUR[a.st] * (a.st === "gaze" ? 1 : 1 + floor(r() * 3));
+      a.t = 0;
+      if (r() < 0.14) go(a);
+      return;
+    }
+    if (o.gaze) {
+      a.st = r() < 0.8 ? "gaze" : "front";
+      a.len = 2.6 + r() * 2;
+      a.t = 0;
+      return;
+    }
+    if (r() < 0.55) {
+      go(a);
+      return;
+    }
+    const H = HABIT[a.sp];
+    let w = 0;
+    for (const q of H) w += q[1];
+    let v = r() * w;
+    for (const q of H) {
+      v -= q[1];
+      if (v <= 0) {
+        a.st = q[0];
+        a.len = q[2] * (0.7 + r() * 0.7);
+        if (q[0] === "jump") a.len = DUR.jump * (1 + floor(r() * 2));
+        if (q[0] === "graze" && a.sp === "penguin") slide(a);
+        break;
+      }
+    }
+    a.t = 0;
+  };
+  const heart = (x, y, c) =>
+    P(
+      x,
+      y,
+      (r() - 0.5) * 14,
+      -26 - r() * 16,
+      1.1 + r() * 0.5,
+      c || ["#ff7fa8", "#ffb0cb", "#ff5f7f"][floor(r() * 3)],
+      1,
+      { k: "h", w: r() * 6 },
+    );
+  const step = (a, dt) => {
+    a.t += dt;
+    if (a.out) {
+      a.out += dt;
+      a.z += dt * (30 + a.out * 520);
+      if (r() < dt * 40)
+        P(
+          a.x + (r() - 0.5) * 18,
+          a.y - a.z - r() * 50,
+          0,
+          -8,
+          0.9,
+          ["#ffe27a", "#ffffff", "#ff9fc4"][floor(r() * 3)],
+          1,
+          { k: "s", w: r() * 6 },
+        );
+      if (a.out > 1.1) act.splice(act.indexOf(a), 1);
+      return;
+    }
+    a.f += cl(a.dir - a.f, -dt * 11, dt * 11);
+    a.sq *= Math.pow(0.002, dt);
+    if (a.z > 0 || a.vz) {
+      a.vz -= (a.z > 120 ? 120 : 300) * dt;
+      if (a.z > 40 && a.born && r() < dt * 40)
+        P(
+          a.x + (r() - 0.5) * 18,
+          a.y - a.z - r() * 50,
+          0,
+          -8,
+          0.9,
+          ["#ffe27a", "#ffffff", "#ff9fc4"][floor(r() * 3)],
+          1,
+          { k: "s", w: r() * 6 },
+        );
+      a.z += a.vz * dt;
+      if (a.z <= 0) {
+        a.z = 0;
+        if (a.vz < -120)
+          for (let i = 0; i < 14; i++)
+            P(
+              a.x + (r() - 0.5) * 30,
+              a.y - r() * 30,
+              (r() - 0.5) * 60,
+              -20 - r() * 30,
+              1.1 + r() * 0.7,
+              ["#ffe27a", "#ffffff", "#ff9fc4"][i % 3],
+              1,
+              { k: "s", w: r() * 6, gr: 20 },
+            );
+        a.sq = a.vz < -120 ? 0.95 : 0.5;
+        a.vz = 0;
+        puff(a, a.sq > 0.6 ? 12 : 5);
+      }
+    }
+    if (pick === a) {
+      if (a.st !== hello(a)) {
+        a.st = hello(a);
+        a.way = null;
+        a.t = 0;
+      }
+      a.len = 1e9;
+      return;
+    }
+    if (a.st === "walk") {
+      const dx = a.tx - a.x,
+        dy = (a.ty - a.y) * 1.5,
+        d = hypot(dx, dy),
+        V = SPEED[a.sp] * (o.party ? 1.3 : 1),
+        want = min(V, sqrt(2 * 26 * max(0, d)) + 3);
+      a.v += cl(want - a.v, -60 * dt, 34 * dt);
+      if (d < 1.2) {
+        a.v = 0;
+        next(a);
+        return;
+      }
+      if (abs(dx) > 3) a.dir = dx < 0 ? -1 : 1;
+      const q = a.v * dt;
+      a.x += (dx / d) * q;
+      a.y += ((dy / d) * q) / 1.5;
+      const p0 = a.ph;
+      a.ph = (a.ph + q / a.m.s) % 1;
+      const hits =
+        a.sp === "rabbit"
+          ? [0.8]
+          : a.sp === "penguin"
+            ? [0.02, 0.52]
+            : [0.0, 0.25, 0.5, 0.75];
+      for (const e of hits)
+        if ((p0 < e && a.ph >= e) || (p0 > a.ph && (e > p0 || e <= a.ph))) {
+          a.foot++;
+          track(a);
+        }
+    } else {
+      a.v = 0;
+      if (a.way) {
+        const p = 1 - Math.pow(1 - min(1, a.t / 2), 2.4);
+        a.x = lerp(a.way[0], a.tx, p);
+        a.y = lerp(a.way[1], a.ty, p);
+        if (r() < dt * 34 * (1 - p)) puff(a, 1);
+      }
+      if (a.st === "fly" && !a.hop && a.t > a.len * 0.5) {
+        a.hop = 1;
+        a.vz = 92;
+      }
+      if (a.st === "shy" && r() < dt * 0.9)
+        heart(a.x + (r() - 0.5) * 18, a.y - a.m.top * 0.85);
+      if (a.st === "dance" && r() < dt * 1.5)
+        P(
+          a.x + (r() - 0.5) * 30,
+          a.y - a.m.top * (0.7 + r() * 0.3),
+          (r() - 0.5) * 12,
+          -15,
+          1.2 + r() * 0.6,
+          FX.idol.c[floor(r() * 3)],
+          1,
+          { k: "n", w: r() * 6 },
+        );
+      if (a.st === "shake" && r() < dt * 26)
+        P(
+          a.x + (r() - 0.5) * 26,
+          a.y - a.m.top * (0.25 + r() * 0.6),
+          (r() - 0.5) * 80,
+          -14 - r() * 18,
+          0.4 + r() * 0.3,
+          "#ffffff",
+          1,
+          { gr: 70 },
+        );
+      if ((a.t >= a.len && a.st !== "nap") || (a.st === "nap" && a.t > a.len))
+        next(a);
+    }
+    if (a.st === "nap" && floor(a.t * 0.55) !== floor((a.t - dt) * 0.55))
+      P(
+        a.x + a.dir * 10,
+        a.y - a.m.top * 0.62,
+        5 * a.dir,
+        -11,
+        2.4,
+        "#ffffff",
+        1,
+        { k: "z", w: r() * 6 },
+      );
+    if (!o.party) {
+      a.bn -= dt;
+      if (a.bn < 0) {
+        a.b = 2.6;
+        a.bn = 9 + r() * 17;
+      }
+      if (a.b > 0) a.b -= dt;
+    }
+    if (a.st !== "nap" && night && snowy(a.x, a.y) && r() < dt * 0.35)
+      for (let i = 0; i < 4; i++)
+        P(
+          a.x + a.dir * 15,
+          a.y - a.m.top * 0.62,
+          a.dir * (5 + r() * 7),
+          -3 - r() * 3,
+          0.8 + r() * 0.5,
+          "#dfe9ff",
+          1 + r() * 1.4,
+          { a: 0.6 },
+        );
+    if (o.party && r() < dt * 0.35)
+      heart(a.x + (r() - 0.5) * 14, a.y - a.m.top - 2);
+    if (a.fx && a.st !== "nap" && r() < dt * (a.st === "walk" ? 2.1 : 1.1)) {
+      const q = a.fx;
+      P(
+        a.x + (r() - 0.5) * 24,
+        a.y - a.m.top * (0.25 + r() * 0.8),
+        (r() - 0.5) * 10,
+        q.v,
+        1 + r() * 0.8,
+        q.c[floor(r() * q.c.length)],
+        1,
+        { k: q.k, w: r() * 6 },
+      );
+    }
+  };
+  const puff = (a, n) => {
+    const sn = snowy(a.x, a.y),
+      pv = paved(a.x, a.y);
+    for (let i = 0; i < n; i++)
+      P(
+        a.x + (r() - 0.5) * 16,
+        a.y - 1,
+        (r() - 0.5) * 34,
+        -10 - r() * 16,
+        0.35 + r() * 0.35,
+        sn
+          ? r() < 0.5
+            ? "#ffffff"
+            : "#c9d9f5"
+          : pv
+            ? "#cdbccc"
+            : r() < 0.5
+              ? "#8fcf6d"
+              : "#5fae5e",
+        1 + floor(r() * 2),
+        { gr: 52 },
+      );
+  };
+  const track = (a) => {
+    const sn =
+        snowy(a.x, a.y) && !(hypot((a.x - 196) / 104, (a.y - 716) / 33) < 1),
+      pv = paved(a.x, a.y),
+      w = a.sp === "alpaca" ? 8 : 5,
+      dx = a.foot % 2 ? w : -w;
+    if (sn) {
+      prints.push({
+        x: a.x + dx * 0.8,
+        y: a.y - (a.foot % 4 < 2 ? 0 : 2),
+        l: 9,
+      });
+      if (prints.length > 90) prints.shift();
+    }
+    if (slow && a.foot % 2) return;
+    const n = a.sp === "rabbit" ? 4 : pv ? 1 : 2;
+    for (let i = 0; i < n; i++)
+      P(
+        a.x + dx - a.dir * 4,
+        a.y - 1,
+        -a.dir * (4 + r() * 12),
+        -5 - r() * 12,
+        0.3 + r() * 0.32,
+        sn
+          ? "#ffffff"
+          : pv
+            ? "#d9c8d2"
+            : ["#8fcf6d", "#5fae5e", "#b4dd7c"][floor(r() * 3)],
+        r() < 0.6 ? 1 : 2,
+        { gr: 46, a: pv ? 0.55 : 0.9 },
+      );
+  };
+  // ---- fireworks ----
+  const fw = [],
+    FC = [
+      ["#fff3c4", "#ffcf57", "#ff9a3d"],
+      ["#ffe3ee", "#ff8fb8", "#ff4f86"],
+      ["#e3f6ff", "#7fd0ff", "#3f8cff"],
+      ["#efe3ff", "#b48cff", "#7a4fe0"],
+      ["#e6ffe9", "#86ecA0", "#34b56a"],
+      ["#fff", "#ffd6e6", "#ffd36b"],
+    ];
+  let shoot = 0,
+    nth = 0;
+  const D5 = {
+    2: ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+    0: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    7: ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+  };
+  const burst = (x, y, kind, c, R) => {
+    const q = [],
+      add = (vx, vy, cc, l, w) =>
+        q.push({
+          x,
+          y,
+          vx,
+          vy,
+          c: cc || c,
+          l: l || 1.5 + r() * 0.8,
+          m: l || 2.2,
+          tw: r() * 9,
+          w: w || 1,
+        }),
+      c2 = FC[floor(r() * 5)];
+    if (kind === "heart")
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * TAU,
+          X = 16 * sin(a) ** 3,
+          Y = -(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a));
+        add((X * R) / 15, (Y * R) / 15, c, 2.3);
+        if (i % 2 === 0) add((X * R) / 24, (Y * R) / 24, FC[5], 1.9);
+      }
+    else if (kind === "year")
+      [..."2027"].forEach((d, n) =>
+        D5[d].forEach((row, j) =>
+          [...row].forEach((v, i) => {
+            if (v === "1")
+              for (const [a, b] of [
+                [0, 0],
+                [0.5, 0],
+                [0, 0.5],
+                [0.5, 0.5],
+              ])
+                add(
+                  ((n * 6.5 + i + a - 12) * R) / 8.8,
+                  ((j + b - 3.2) * R) / 8.8,
+                  FC[0],
+                  3,
+                );
+          }),
+        ),
+      );
+    else if (kind === "ring") {
+      for (let i = 0; i < 54; i++) {
+        const a = (i / 54) * TAU,
+          k = 0.96 + r() * 0.08;
+        add(cos(a) * R * k, sin(a) * R * 0.42 * k + cos(a) * R * 0.18, c, 1.9);
+      }
+      for (let i = 0; i < 46; i++) {
+        const a = i * 2.39996,
+          e = sqrt((i + 0.5) / 46) * 0.5;
+        add(cos(a) * R * e, sin(a) * R * e, c2, 1.6);
+      }
+    } else if (kind === "palm") {
+      for (let i = 0; i < 17; i++) {
+        const a = (i / 17) * TAU + r() * 0.2,
+          v = R * (0.8 + r() * 0.3);
+        for (let k = 0; k < 4; k++)
+          add(
+            cos(a) * v * (1 - k * 0.07),
+            sin(a) * v * (1 - k * 0.07) - R * 0.2,
+            k ? c : FC[5],
+            2 - k * 0.12,
+            2,
+          );
+      }
+    } else {
+      const w = kind === "willow",
+        n = w ? 110 : 168;
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.39996,
+          z = 1 - (2 * (i + 0.5)) / n,
+          e = sqrt(1 - z * z),
+          v = R * (0.9 + r() * 0.14);
+        add(
+          cos(a) * e * v,
+          sin(a) * e * v,
+          w ? FC[0] : i % 9 === 0 ? FC[5] : c,
+          w ? 2.5 + r() * 0.9 : 1.6 + r() * 0.6,
+          w ? 2.2 : 1,
+        );
+      }
+      if (!w)
+        for (let i = 0; i < 60; i++) {
+          const a = i * 2.39996,
+            z = 1 - (2 * (i + 0.5)) / 60,
+            e = sqrt(1 - z * z),
+            v = R * 0.46;
+          add(cos(a) * e * v, sin(a) * e * v, c2, 1.3 + r() * 0.5);
+        }
+    }
+    fw.push({
+      q,
+      g: kind === "willow" ? 30 : kind === "palm" ? 26 : 14,
+      d:
+        kind === "year" || kind === "heart"
+          ? 0.12
+          : kind === "willow"
+            ? 0.2
+            : 0.15,
+      kind,
+      c,
+      x,
+      y,
+      t: 0,
+      R,
+    });
+  };
+  const rockets = [];
+  const SHOW = [
+    "year",
+    "peony",
+    "willow",
+    "ring",
+    "peony",
+    "heart",
+    "palm",
+    "peony",
+    "willow",
+    "peony",
+    "palm",
+    "ring",
+  ];
+  const launch = (kx) => {
+    const kind = SHOW[nth % SHOW.length],
+      i = nth++,
+      hill = 290 - top,
+      y1 = cl(hill - 150, 70, 130),
+      y0 = y1 + top,
+      yh = max(10, hill - 20 - y1);
+    let c = FC[(i * 3 + 1) % 5],
+      R = 86 + r() * 34,
+      X = cam * FF + vw * (kx ?? 0.16 + ((i * 0.381966) % 1) * 0.68),
+      y = y0 + ((i * 0.618) % 1) * yh;
+    if (kind === "year") {
+      X = cam * FF + vw * 0.5;
+      y = y0 + 34;
+      R = min(104, vw * 0.25);
+    }
+    if (kind === "heart") {
+      c = FC[1];
+      R = 88;
+    }
+    if (kind === "willow") R *= 1.08;
+    rockets.push({
+      x: X + (r() - 0.5) * 24,
+      X,
+      y: 404,
+      Y: y,
+      t: 0,
+      m: 0.85 + r() * 0.3,
+      kind,
+      c,
+      R,
+    });
+  };
+  // ---- small moving things ----
+  const few = cw < 800,
+    flakes = Array.from({ length: few ? 26 : 54 }, () => [
+      r() * 430,
+      r() * WH,
+      0.6 + r() * 0.9,
+      r() * 9,
+    ]),
+    petals = Array.from({ length: few ? 8 : 17 }, () => [
+      1100 + r() * 420,
+      430 + r() * 380,
+      r() * 9,
+    ]),
+    fly = Array.from({ length: few ? 8 : 16 }, () => [
+      1080 + r() * 410,
+      560 + r() * 230,
+      r() * 9,
+      r(),
+    ]),
+    stars = Array.from({ length: 42 }, () => [
+      r() * WW,
+      r() * 250,
+      r() * 9,
+      0.6 + r() * 1.6,
+    ]),
+    glint = Array.from({ length: few ? 30 : 64 }, () => [
+      r() * WW,
+      400 + r() * 46,
+      r() * 9,
+      0.5 + r() * 1.4,
+    ]),
+    lan = Array.from({ length: few ? 5 : 9 }, (_, i) => [r(), r(), r() * 9, i]),
+    cloud = [
+      [60, 96, 0, 5],
+      [520, 60, 1, 4],
+      [880, 140, 3, 3.4],
+      [1200, 84, 2, 5],
+      [300, 214, 1, 2.4],
+    ];
+  let train = -9,
+    boats = [
+      [260, 416, 5],
+      [900, 430, -4],
+    ];
+  const FF = 0.34,
+    FB = 0.6; // how fast the sky and the far bank slide compared with the ground
+  const tmp = cloth(170, 190),
+    tg = tmp.getContext("2d");
+  const B = (n, x, y, fl) => {
+    const i = got(U("bits")),
+      q = W.bits[n];
+    if (!i || !q) return;
+    if (fl) {
+      g.save();
+      g.translate(x, y);
+      g.scale(-1, 1);
+      g.drawImage(i, q[0], q[1], q[2], q[3], -q[4], -q[5], q[2], q[3]);
+      g.restore();
+    } else
+      g.drawImage(i, q[0], q[1], q[2], q[3], x - q[4], y - q[5], q[2], q[3]);
+  };
+  const R2 = (v) => round(v * s * dpr) / (s * dpr); // whole device pixels keep the pixels square while everything still glides
+  function frameOf(a) {
+    if (abs(a.f) < 0.74) return a.m.an.front[0];
+    const n = a.st,
+      q = a.m.an[n];
+    if (n === "walk") return q[0] + (floor(a.ph * q[1]) % q[1]);
+    const d = DUR[n];
+    return q[0] + (floor((a.t / d) * q[1]) % q[1]);
+  }
+  function beast(a) {
+    const m = a.m,
+      i = got(a.u);
+    if (!i) {
+      pic(a.u);
+      return;
+    }
+    if (!a.in) {
+      a.in = 1;
+      if (!a.z) a.sq = 0.75;
+    }
+    const x = R2(a.x),
+      y = R2(a.y),
+      f = frameOf(a),
+      J =
+        a.st === "jump"
+          ? (() => {
+              const p = (a.t / DUR.jump) % 1;
+              return p > 0.2 && p < 0.75
+                ? sin(((p - 0.2) / 0.55) * PI) * (a.sp === "alpaca" ? 15 : 17)
+                : 0;
+            })()
+          : 0,
+      z = a.z + J,
+      h = SH[a.sp];
+    g.globalAlpha = (night ? 0.36 : 0.26) * (1 - min(0.6, z / 70));
+    g.fillStyle = night ? "#100a2c" : "#3a2b55";
+    g.beginPath();
+    g.ellipse(
+      x + 1,
+      y - 0.5,
+      h[0] * (1 - min(0.45, z / 90)),
+      h[1] * (1 - min(0.45, z / 90)),
+      0,
+      0,
+      TAU,
+    );
+    g.fill();
+    g.globalAlpha = 1;
+    const w = m.w,
+      H = m.h;
+    tg.globalCompositeOperation = "source-over";
+    tg.clearRect(0, 0, w + 2, H + 2);
+    tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
+    const li = glow(a.x, a.y),
+      mx = (p, q) => round(lerp(p, q, li));
+    tg.globalCompositeOperation = "multiply";
+    let q0 = night ? mx(176, 255) : 255,
+      q1 = night ? mx(170, 246) : 240,
+      q2 = night ? mx(246, 230) : 226;
+    if (flash[3] > 0.02) {
+      const e = min(0.5, flash[3] * 0.55);
+      q0 = lerp(q0, 150 + flash[0] * 0.41, e);
+      q1 = lerp(q1, 150 + flash[1] * 0.41, e);
+      q2 = lerp(q2, 150 + flash[2] * 0.41, e);
+    }
+    tg.fillStyle = `rgb(${q0 | 0},${q1 | 0},${q2 | 0})`;
+    tg.fillRect(0, 0, w, H);
+    tg.globalCompositeOperation = "destination-in";
+    tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
+    const fx = a.f < 0 ? -1 : 1,
+      sq = 1 - a.sq * 0.24 + (a.z > 2 ? 0.05 : 0);
+    g.save();
+    g.translate(x, y - R2(z));
+    g.scale(fx * (1 + a.sq * 0.16), sq);
+    if (a.out) g.globalAlpha = cl(1.6 - a.out * 1.6, 0, 1);
+    g.drawImage(tmp, 0, 0, w, H, -m.x, -m.y, w, H);
+    g.restore();
+  }
+  function bubble(a) {
+    const i = a.k;
+    if (a.b <= 0) return;
+    const p = a.b > 2.3 ? (2.6 - a.b) / 0.3 : a.b < 0.25 ? a.b / 0.25 : 1,
+      x = R2(a.x + a.dir * 4),
+      y = R2(a.y - a.m.top - 13 - sin(t * 3 + i) * 1.2);
+    g.save();
+    g.translate(x, y);
+    g.scale(ease(p), ease(p));
+    g.fillStyle = "#2a1d4a";
+    g.fillRect(-9, -8, 18, 14);
+    g.fillRect(-8, -9, 16, 16);
+    g.fillRect(-2, 7, 4, 2);
+    g.fillRect(-1, 9, 2, 1);
+    g.fillStyle = "#fffaf0";
+    g.fillRect(-8, -7, 16, 12);
+    g.fillRect(-7, -8, 14, 14);
+    g.fillRect(-1, 6, 2, 2);
+    const I = ICON[(i * 7 + floor(a.bn)) % ICON.length];
+    g.fillStyle = I[0];
+    I[1].forEach((row, j) =>
+      [...row].forEach((c, n) => {
+        if (c !== ".") {
+          g.fillStyle = c === "#" ? I[0] : "#ffffff";
+          g.fillRect(n - 4, j - 5, 1, 1);
+        }
+      }),
+    );
+    g.restore();
+  }
+  const ICON = [
+    [
+      "#ff5f8a",
+      [".##.##..", "#o#####.", "#######.", ".#####..", "..###...", "...#...."],
+    ],
+    [
+      "#7a5fe0",
+      ["..####..", "..#..#..", "..#..#..", ".##.##..", "###.###.", ".#...#.."],
+    ],
+    [
+      "#f2a21f",
+      ["...#....", "..###...", "#######.", ".#####..", ".##.##..", ".#...#.."],
+    ],
+    [
+      "#ff5f8a",
+      [".##.##..", "#o#####.", "#######.", ".#####..", "..###...", "...#...."],
+    ],
+  ];
+  function part(p) {
+    const a = min(1, (p.l / p.m) * 1.7) * (p.a ?? 1);
+    g.globalAlpha = a;
+    if (p.k === "h") {
+      const x = R2(p.x + sin(p.w + p.l * 5) * 3),
+        y = R2(p.y);
+      g.fillStyle = p.c;
+      g.fillRect(x - 2.5, y - 2, 2, 1);
+      g.fillRect(x + 0.5, y - 2, 2, 1);
+      g.fillRect(x - 3, y - 1, 6, 2);
+      g.fillRect(x - 2, y + 1, 4, 1);
+      g.fillRect(x - 1, y + 2, 2, 1);
+      g.fillStyle = "#fff";
+      g.fillRect(x - 2, y - 1, 1, 1);
+    } else if (p.k === "z") {
+      const z = 1 + (1 - p.l / p.m) * 0.7,
+        x = R2(p.x + sin(p.w + p.l * 2) * 3),
+        y = R2(p.y);
+      g.fillStyle = "#fff";
+      g.fillRect(x, y, 4 * z, 1);
+      g.fillRect(x + 2 * z, y + z, z, z);
+      g.fillRect(x + z, y + 2 * z, z, z);
+      g.fillRect(x, y + 3 * z, 4 * z, 1);
+    } else if (p.k === "n") {
+      const x = R2(p.x + sin(p.w + p.l * 4) * 2.5),
+        y = R2(p.y);
+      g.fillStyle = "#2a1d4a";
+      g.fillRect(x - 1, y - 4, 5, 2);
+      g.fillStyle = p.c;
+      g.fillRect(x + 1, y - 4, 1, 6);
+      g.fillRect(x + 1, y - 4, 3, 1);
+      g.fillRect(x + 3, y - 3, 1, 2);
+      g.fillRect(x - 1, y + 1, 3, 2);
+    } else if (p.k === "s") {
+      const x = R2(p.x + sin(p.w + p.l * 2) * 2),
+        y = R2(p.y),
+        v = sin(p.w + p.l * 9);
+      g.fillStyle = p.c;
+      g.fillRect(x, y, 1, 1);
+      if (v > -0.2) {
+        g.fillRect(x - 1, y, 3, 1);
+        g.fillRect(x, y - 1, 1, 3);
+      }
+      if (v > 0.75) {
+        g.fillRect(x - 2, y, 5, 1);
+        g.fillRect(x, y - 2, 1, 5);
+      }
+    } else if (p.k === "p") {
+      const v = sin(p.w + p.l * 5);
+      g.fillStyle = p.c;
+      g.fillRect(R2(p.x + v * 3), R2(p.y), v > 0 ? 2 : 1, v > 0 ? 1 : 2);
+    } else {
+      g.fillStyle = p.c;
+      g.fillRect(R2(p.x), R2(p.y), p.z, p.z);
+    }
+    g.globalAlpha = 1;
+  }
+  function draw() {
+    size();
+    const X = R2(cam);
+    g.setTransform(s * dpr, 0, 0, s * dpr, 0, -top * s * dpr);
+    g.imageSmoothingEnabled = false;
+    const I = (n) => got(U(n));
+    let i;
+    const sx = R2(cam * FF);
+    const sy = max(0, top - 42);
+    if ((i = I("sky"))) g.drawImage(i, sx, 0, vw, 404, 0, R2(sy), vw, 404);
+    else {
+      g.fillStyle = night ? "#171246" : "#94c1f4";
+      g.fillRect(0, 0, vw, WH);
+    }
+    if (night)
+      for (const q of stars) {
+        const v = sin(t * q[3] + q[2]);
+        if (v > 0.35) {
+          const x = round(q[0] - sx),
+            y = round(q[1] + sy);
+          g.globalAlpha = (v - 0.35) * 1.4;
+          g.fillStyle = "#fff";
+          g.fillRect(x, y, 1, 1);
+          if (v > 0.82) {
+            g.fillRect(x - 1, y, 3, 1);
+            g.fillRect(x, y - 1, 1, 3);
+          }
+        }
+      }
+    g.globalAlpha = 1;
+    cloud.forEach((q, n) => {
+      const x =
+        ((((q[0] + t * q[3]) % (WW + 260)) + WW + 260) % (WW + 260)) - 200;
+      g.globalAlpha = night ? 0.5 : 0.92;
+      B("cloud" + (n % 5), R2(x - sx * 1.12), R2(q[1] + sy));
+    });
+    g.globalAlpha = 1;
+    // lanterns let go into the sky, a balloon with a heart
+    if (night)
+      for (const q of lan) {
+        const p = (t * 0.009 * (1 + q[1] * 0.5) + q[0]) % 1,
+          x = R2(((q[3] * 171) % WW) - sx * 1.1 + sin(t * 0.3 + q[2]) * 12),
+          y = R2(392 - p * (380 - top)),
+          z = q[3] % 3 ? 1 : 1.5;
+        if (x < -20 || x > vw + 20) continue;
+        g.globalAlpha = min(1, p * 8, (1 - p) * 4);
+        g.fillStyle = "rgba(255,170,80,.16)";
+        g.beginPath();
+        g.arc(x, y, 11 * z, 0, TAU);
+        g.fill();
+        g.fillStyle = "#b5511f";
+        g.fillRect(x - 4 * z, y - 5 * z, 8 * z, 10 * z);
+        g.fillStyle = "#ff9c38";
+        g.fillRect(x - 3 * z, y - 6 * z, 6 * z, 11 * z);
+        g.fillStyle = "#ffd77a";
+        g.fillRect(x - 2 * z, y - 1 * z, 4 * z, 6 * z);
+        g.fillStyle = "#fff6d0";
+        g.fillRect(x - 1 * z, y + 2 * z, 2 * z, 3 * z);
+        g.globalAlpha = 1;
+      }
+    B(
+      "float",
+      R2(1090 + sin(t * 0.11) * 60 - cam * 0.45),
+      R2(330 + sin(t * 0.6) * 5),
+    );
+    if (o.fire || fw.length || rockets.length) sparks();
+    const fx = R2(cam * FB);
+    if ((i = I("far"))) g.drawImage(i, fx, 0, vw, 176, 0, 228, vw, 176);
+    if ((i = I("river"))) {
+      const e = slow ? 5 : 2;
+      for (let y = 0; y < 70; y += e) {
+        const d = sin(t * 1.7 + y * 0.55) * (0.4 + y * 0.018);
+        g.drawImage(i, cl(fx + d, 0, WW - vw), y, vw, e, 0, 396 + y, vw, e);
+      }
+    }
+    if (flash[3] > 0.01) {
+      g.globalCompositeOperation = "lighter";
+      for (const w of fw) {
+        const a = max(0, 1 - w.t / 1.5) * 0.5;
+        if (a <= 0) continue;
+        for (let y = 0; y < 50; y += 3) {
+          const n = w.R * (0.5 + y / 70) * (0.6 + 0.4 * sin(y * 2.1 + t * 7));
+          g.globalAlpha = a * (1 - y / 64) * 0.6;
+          g.fillStyle = w.c[1];
+          g.fillRect(R2(w.x - cam * FF - n / 2), 398 + y, n, 1);
+        }
+      }
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+    }
+    for (const q of glint) {
+      const v = sin(t * q[3] + q[2]);
+      if (v < 0.5) continue;
+      const x = R2(q[0] - fx);
+      if (x < -6 || x > vw) continue;
+      g.globalAlpha = (v - 0.5) * 1.5;
+      g.fillStyle = night ? "#cfd6ff" : "#ffffff";
+      g.fillRect(x, round(q[1]), 3 + (q[1] - 396) / 16, 1);
+    }
+    g.globalAlpha = 1;
+    for (const b of boats) {
+      const x =
+        ((((b[0] + t * b[2]) % (WW + 240)) + WW + 240) % (WW + 240)) - 120;
+      B("boat", R2(x - fx), R2(b[1] + sin(t * 1.3 + b[0]) * 0.8), b[2] < 0);
+    }
+    for (let n = 0; n < 7; n++) {
+      const x = ((n * 223 + t * (2 + (n % 3))) % (WW + 60)) - 30;
+      B(
+        "krathong",
+        R2(x - fx),
+        R2(426 + ((n * 37) % 26) + sin(t * 1.6 + n) * 0.6),
+      );
+    }
+    if ((i = I("ground")))
+      g.drawImage(i, X, 0, vw, WH - 452, 0, 452, vw, WH - 452);
+    // the last train of the year
+    const tx = -260 + ((t + (train < -8 ? 0 : train)) % 46) * 62;
+    if (tx < WW + 260) {
+      B("train", R2(tx - X), R2(482 + (floor(t * 9) % 2 ? 0.5 : 0)));
+      if (night) {
+        g.globalCompositeOperation = "lighter";
+        for (let n = 0; n < 9; n++) {
+          g.globalAlpha = 0.1 * (1 - n / 9);
+          g.fillStyle = "#ffe2a0";
+          g.fillRect(
+            R2(tx + 228 + n * 9 - X),
+            R2(470 - n * 1.2),
+            9,
+            8 + n * 1.6,
+          );
+        }
+        g.globalCompositeOperation = "source-over";
+        g.globalAlpha = 1;
+      }
+    }
+    for (const q of prints) {
+      g.globalAlpha = min(0.5, (q.l / 9) * 0.6);
+      g.fillStyle = night ? "#5a68b8" : "#a9b6d6";
+      g.fillRect(R2(q.x - X), R2(q.y), 2, 1);
+      g.fillRect(R2(q.x - X), R2(q.y) - 1, 1, 1);
+    }
+    g.globalAlpha = 1;
+    // the big wheel turns, the cabins stay upright
+    const wa = t * 0.1,
+      wn = floor(
+        ((((wa % (TAU / 12)) + TAU / 12) % (TAU / 12)) / (TAU / 12)) * 12,
+      );
+    B("w" + wn, 1050 - X, 566);
+    for (let n = 0; n < 12; n++) {
+      const a = (n / 12) * TAU + wa;
+      B(
+        "c" + (n % 6),
+        R2(1050 + cos(a) * 82 - X),
+        R2(460 + sin(a) * 82 + 21 + sin(t * 1.4 + n) * 0.4),
+      );
+    }
+    if ((i = I("mid"))) g.drawImage(i, X, 0, vw, 330, 0, 300, vw, 330);
+    B(o.y27 ? "g27" : "g26", 750 - X, 606);
+    if (slow < 2) smoke();
+    // animals and things, the nearest last
+    const fr = I("front"),
+      li = [];
+    for (const q of W.rects)
+      if (q.x + q.w > X - 10 && q.x < X + vw + 10) li.push([q.b, 0, q]);
+    for (const a of act)
+      if (a.x > X - 70 && a.x < X + vw + 70)
+        li.push([a === pick ? WH : a.y, 1, a]);
+    li.sort((a, b) => a[0] - b[0]);
+    g.save();
+    g.translate(-X, 0);
+    for (const q of li) {
+      if (q[1] === 0) {
+        if (fr)
+          g.drawImage(
+            fr,
+            q[2].u,
+            q[2].v,
+            q[2].w,
+            q[2].h,
+            q[2].x,
+            q[2].y,
+            q[2].w,
+            q[2].h,
+          );
+        if (q[2].k === "fire") flame(q[2].x + q[2].w / 2, q[2].b - 5);
+      } else beast(q[2]);
+    }
+    for (const p of parts) part(p);
+    for (const a of act)
+      if (
+        a.in &&
+        !a.out &&
+        a.x > X - 40 &&
+        a.x < X + vw + 40 &&
+        !pick &&
+        a !== hint
+      )
+        bubble(a);
+    if (night)
+      for (const q of fly) {
+        const v = sin(t * 1.7 + q[2]);
+        if (v < 0) continue;
+        const x = q[0] + sin(t * 0.5 + q[2]) * 16,
+          y = q[1] + cos(t * 0.7 + q[2] * 2) * 9;
+        g.globalAlpha = v * 0.18;
+        g.fillStyle = "#e6ff8a";
+        g.fillRect(R2(x) - 2, R2(y) - 2, 5, 5);
+        g.globalAlpha = v;
+        g.fillStyle = "#f7ffc4";
+        g.fillRect(R2(x), R2(y), 1, 1);
+      }
+    g.globalAlpha = 1;
+    g.restore();
+    if ((i = I("hem"))) g.drawImage(i, X, 0, vw, 60, 0, WH - 60, vw, 60);
+    for (const q of flakes) {
+      const x = q[0] + sin(t * q[2] + q[3]) * 9 - X,
+        y = (q[1] + t * 17 * q[2]) % WH;
+      if (x < -4 || x > vw || (y < 330 && q[2] > 1.1)) continue;
+      g.globalAlpha = cl((420 - q[0]) / 90, 0, 0.9) * (y < 420 ? 0.6 : 1);
+      g.fillStyle = "#fff";
+      const z = q[2] > 1.15 ? 2 : 1;
+      g.fillRect(R2(x), R2(y), z, z);
+    }
+    g.globalAlpha = 1;
+    for (const q of petals) {
+      const p = (t * 13 + q[2] * 50) % 420,
+        x = q[0] - p * 0.42 + sin(t * 1.4 + q[2]) * 9 - X,
+        y = 430 + ((q[1] - 430 + p) % 390);
+      if (x < -4 || x > vw) continue;
+      g.fillStyle = floor(t * 3 + q[2]) % 2 ? "#ffc4d6" : "#ff9dbd";
+      g.fillRect(R2(x), R2(y), 2, floor(t * 3 + q[2]) % 2 ? 1 : 2);
+    }
+    if (o.party) {
+      for (const q of conf) {
+        const y = ((q[1] + t * q[2]) % (WH + 20)) - 10,
+          x =
+            ((((q[0] + sin(t * 1.7 + q[3]) * 16) % (vw + 20)) + vw + 20) %
+              (vw + 20)) -
+            10;
+        g.fillStyle = q[4];
+        const v = abs(sin(t * 5 + q[3]));
+        g.fillRect(R2(x), R2(y), 3, max(1, 3 * v));
+      }
+    }
+    if (flash[3] > 0.02) {
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = min(0.16, flash[3] * 0.16);
+      g.fillStyle = `rgb(${flash[0] | 0},${flash[1] | 0},${flash[2] | 0})`;
+      g.fillRect(0, 396, vw, WH - 396);
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+    }
+    names(X);
+  }
+  const conf = Array.from({ length: 46 }, () => [
+    r() * vw,
+    r() * WH,
+    26 + r() * 30,
+    r() * 9,
+    ["#ff8fb8", "#ffd36b", "#7fd0ff", "#b48cff", "#86eca0"][floor(r() * 5)],
+  ]);
+  // Names never cover each other: one that is already written stays, the others wait for room.
+  let wrote = 0;
+  const rank = (a) =>
+    (a === pick || a === hint ? 4 : 0) +
+    (a.mine ? 2 : 0) +
+    (a.nl > 0.5 ? 1 : 0);
+  function names(X) {
+    const now = performance.now(),
+      fade = min(1, ((now - wrote) / 1000) * 5),
+      taken = [];
+    wrote = now;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    const f = round(12 * min(1.25, s)),
+      called = act.filter((a) => a.n && a.in && !a.out);
+    for (const a of called.sort((a, b) => rank(b) - rank(a) || b.y - a.y)) {
+      const x = (a.x - X) * s,
+        y = (a.y - top + 8.5) * s;
+      if (x < -60 || x > cw + 60) continue;
+      g.font =
+        (a.mine ? "600 " : "500 ") + f + "px " + (o.font || "sans-serif");
+      if (a.nf !== g.font) {
+        a.nf = g.font;
+        a.nw = g.measureText(a.n).width / 2 + 3;
+      }
+      const clear = !taken.some(
+        (q) => abs(q[0] - x) < q[2] + a.nw && abs(q[1] - y) < f * 1.12,
+      );
+      if (clear) taken.push([x, y, a.nw]);
+      a.nl =
+        a.nl === undefined ? +clear : cl(a.nl + (clear ? fade : -fade), 0, 1);
+      if (!a.nl) continue;
+      g.globalAlpha = a.nl;
+      g.lineWidth = 3.2;
+      g.strokeStyle = night ? "rgba(24,14,58,.82)" : "rgba(60,40,84,.7)";
+      g.strokeText(a.n, x, y);
+      g.fillStyle = a.mine ? "#ffe27a" : a.sp === "dog" ? "#ffd0e2" : "#fff";
+      g.fillText(a.n, x, y);
+    }
+    g.globalAlpha = 1;
+    if (hint && !pick && hint.in && act.includes(hint) && o.hintText) {
+      const a = hint;
+      g.font = "500 14px " + (o.font || "sans-serif");
+      const w = round(g.measureText(o.hintText).width) + 22,
+        x = round(cl((a.x - X) * s, w / 2 + 8, cw - w / 2 - 8)),
+        y = round((a.y - a.m.top - top) * s - 32 - sin(t * 3) * 2),
+        h = 30;
+      g.fillStyle = "#2a1d4a";
+      g.fillRect(x - w / 2 - 2, y - h / 2, w + 4, h);
+      g.fillRect(x - w / 2, y - h / 2 - 2, w, h + 4);
+      g.fillStyle = "#fffaf0";
+      g.fillRect(x - w / 2, y - h / 2, w, h);
+      const p = round((a.x - X) * s);
+      g.fillStyle = "#2a1d4a";
+      g.fillRect(p - 6, y + h / 2, 12, 4);
+      g.fillRect(p - 4, y + h / 2 + 4, 8, 2);
+      g.fillStyle = "#fffaf0";
+      g.fillRect(p - 4, y + h / 2, 8, 4);
+      g.fillStyle = "#2a1d4a";
+      g.fillRect(p - 2, y + h / 2 + 4, 4, 2);
+      g.fillStyle = "#33204f";
+      g.fillText(o.hintText, x, y + 1);
+    }
+  }
+  function flame(x, y) {
+    for (let n = 0; n < (slow ? 10 : 20); n++) {
+      const p = (t * 1.5 + n * 0.137) % 1,
+        w = (1 - p) * 7 * (n % 2 ? 1 : 0.72),
+        q = sin(t * 7 + n * 2.1) * (1 - p) * 3.4,
+        z = max(1, round((1 - p) * 5));
+      g.globalAlpha = 1 - p * 0.55;
+      g.fillStyle =
+        p < 0.22
+          ? "#fff6c4"
+          : p < 0.46
+            ? "#ffd257"
+            : p < 0.72
+              ? "#ff9a3c"
+              : "#f0592f";
+      g.fillRect(
+        round(x + q + ((n % 5) - 2) * w * 0.28 - z / 2),
+        round(y - p * 23),
+        z,
+        z,
+      );
+    }
+    g.globalAlpha = 1;
+    if (r() < 0.12)
+      P(
+        x + (r() - 0.5) * 6,
+        y - 18,
+        (r() - 0.5) * 10,
+        -22 - r() * 14,
+        1,
+        "#ffc65c",
+        1,
+        {},
+      );
+  }
+  function smoke() {
+    const x = 196 - cam,
+      y = 500;
+    if (x < -60 || x > vw + 40) return;
+    for (let n = 0; n < 7; n++) {
+      const p = (t * 0.12 + n / 7) % 1;
+      g.globalAlpha = (1 - p) * 0.42 * min(1, p * 7);
+      g.fillStyle = night ? "#a9a7e0" : "#ffffff";
+      const z = 3 + p * 9;
+      g.beginPath();
+      g.arc(R2(x + p * 22 + sin(p * 7 + n) * 3), R2(y - p * 52), z, 0, TAU);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function sparks() {
+    const off = cam * FF;
+    g.save();
+    g.translate(-off, 0);
+    for (const q of rockets) {
+      const p = q.t / q.m;
+      for (let n = 0; n < 9; n++) {
+        const pe = 1 - (1 - max(0, p - n * 0.018)) ** 2.2;
+        g.globalAlpha = (1 - n / 9) * 0.9;
+        g.fillStyle = n < 2 ? "#fff" : n < 5 ? "#ffe2a0" : "#ff9a4a";
+        g.fillRect(
+          R2(lerp(q.x, q.X, pe) + (n > 3 ? sin(n * 9 + t * 40) : 0)),
+          R2(lerp(q.y, q.Y, pe)),
+          n < 3 ? 2 : 1,
+          2,
+        );
+      }
+    }
+    for (const w of fw) {
+      const gl = max(0, 1 - w.t / 1.1);
+      if (gl > 0) {
+        const a = g.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.R * 1.9);
+        a.addColorStop(0, w.c[1]);
+        a.addColorStop(1, "rgba(0,0,0,0)");
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = gl * 0.5;
+        g.fillStyle = a;
+        g.fillRect(w.x - w.R * 1.9, w.y - w.R * 1.9, w.R * 3.8, w.R * 3.8);
+        if (w.t < 0.12) {
+          g.globalAlpha = 1 - w.t / 0.12;
+          g.fillStyle = "#fff";
+          g.fillRect(w.x - 5, w.y - 1.5, 10, 3);
+          g.fillRect(w.x - 1.5, w.y - 5, 3, 10);
+        }
+        g.globalCompositeOperation = "source-over";
+      }
+      const N = slow ? 2 : w.kind === "willow" || w.kind === "palm" ? 9 : 6,
+        fix = w.kind === "year" || w.kind === "heart";
+      let id = 0;
+      for (const p of w.q) {
+        id++;
+        if (p.l <= 0) continue;
+        const k = p.l / p.m;
+        if (k < 0.36 && sin(t * 26 + p.tw) < -0.05) continue;
+        const c0 = k > 0.74 ? p.c[0] : k > 0.42 ? p.c[1] : p.c[2],
+          al = min(1, k * 2.6),
+          L = 0.03 * p.w;
+        if (!slow && k > 0.3 && id % 2) {
+          g.globalAlpha = al * (fix ? 0.2 : 0.15);
+          g.fillStyle = p.c[1];
+          g.fillRect(R2(p.x) - 3, R2(p.y) - 3, 7, 7);
+        }
+        for (let n = N; n > 0 && !fix; n--) {
+          g.globalAlpha = al * (1 - n / (N + 1)) * 0.78;
+          g.fillStyle = n > N / 2 ? p.c[2] : p.c[1];
+          const e = n < N / 2 ? 2 : 1;
+          g.fillRect(
+            R2(p.x - p.vx * L * n),
+            R2(p.y - (p.vy - w.g * 0.12 * n) * L * n),
+            e,
+            e,
+          );
+        }
+        g.globalAlpha = al;
+        g.fillStyle = c0;
+        const z = k > 0.6 ? 3 : 2;
+        g.fillRect(R2(p.x - z / 2), R2(p.y - z / 2), z, z);
+        if (p.tw > 7.4 && k < 0.5 && k > 0.1 && sin(t * 17 + p.tw) > 0.2) {
+          g.fillStyle = "#fff";
+          g.fillRect(R2(p.x) - 2, R2(p.y), 5, 1);
+          g.fillRect(R2(p.x), R2(p.y) - 2, 1, 5);
+        }
+      }
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+  function fire(dt) {
+    if (o.fire) {
+      shoot -= dt;
+      if (shoot <= 0) {
+        if (nth % 6 === 5 && o.fire > 0.5) {
+          launch(0.24);
+          launch(0.76);
+        } else launch();
+        shoot = (0.3 + r() * 0.36) / o.fire;
+      }
+    }
+    for (let i = rockets.length; i--;) {
+      const q = rockets[i];
+      q.t += dt;
+      if (q.t >= q.m) {
+        burst(q.X, q.Y, q.kind, q.c, q.R);
+        rockets.splice(i, 1);
+        const c = q.c[1];
+        flash = [
+          parseInt(c.slice(1, 3), 16),
+          parseInt(c.slice(3, 5), 16),
+          parseInt(c.slice(5, 7), 16),
+          1,
+        ];
+      }
+    }
+    for (let i = fw.length; i--;) {
+      const w = fw[i];
+      w.t += dt;
+      let any = 0;
+      for (const p of w.q) {
+        p.l -= dt;
+        if (p.l <= 0) continue;
+        any = 1;
+        const d = Math.pow(w.d * 0.16, dt);
+        p.vx *= d;
+        p.vy =
+          p.vy * d +
+          w.g * dt * (w.kind === "year" || w.kind === "heart" ? 0.25 : 1);
+        p.x += p.vx * dt * 2.6;
+        p.y += p.vy * dt * 2.6;
+      }
+      if (!any) fw.splice(i, 1);
+    }
+    flash[3] *= Math.pow(0.09, dt);
+  }
+  function tick(dt) {
+    t += dt;
+    for (const a of act) step(a, dt);
+    for (let i = parts.length; i--;) {
+      const p = parts[i];
+      p.l -= dt;
+      if (p.l <= 0) {
+        parts.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.gr) p.vy += p.gr * dt;
+    }
+    for (let i = prints.length; i--;) {
+      prints[i].l -= dt;
+      if (prints[i].l <= 0) prints.splice(i, 1);
+    }
+    if (o.fire || fw.length || rockets.length) fire(dt);
+    lift += (liftTo - lift) * min(1, dt * 4.5);
+    if (abs(liftTo - lift) < 0.2) lift = liftTo;
+    top = base - lift;
+    if (!drag && abs(vel) > 2) {
+      cam = cl(cam + vel * dt, 0, WW - vw);
+      vel *= Math.pow(0.02, dt);
+    }
+    if (aim != null && !drag) {
+      cam += (aim - cam) * min(1, dt * 5.5);
+      if (abs(aim - cam) < 0.3) aim = null;
+    }
+  }
+  let acc = 0,
+    nf = 0;
+  const loop = (now) => {
+    if (!live) return;
+    raf = requestAnimationFrame(loop);
+    if (!vis || !ready || document.hidden) {
+      last = now;
+      return;
+    }
+    if (slow > 1 && (skip ^= 1)) return;
+    const dt = min(0.05, (now - last) / 1000);
+    last = now;
+    const c0 = performance.now();
+    tick(dt);
+    draw();
+    acc += performance.now() - c0;
+    if (++nf === 60) {
+      const m = acc / nf;
+      slow = m > 22 ? 2 : m > 10 ? 1 : slow && m > 7 ? 1 : 0;
+      acc = 0;
+      nf = 0;
+    }
+  };
+  let calm = 0;
+  const settle = () => {
+    if (aim != null) cam = aim;
+    aim = null;
+    lift = liftTo;
+    top = base - lift;
+    for (const a of act) {
+      a.z = 0;
+      a.vz = 0;
+      a.f = a.dir;
+      if (pick === a) a.st = hello(a);
+    }
+    for (let i = act.length; i--;) if (act[i].out) act.splice(i, 1);
+  };
+  const run = () => {
+    cancelAnimationFrame(raf);
+    clearInterval(calm);
+    if (still.matches)
+      calm = setInterval(() => {
+        if (!live) return clearInterval(calm);
+        if (!ready || document.hidden) return;
+        settle();
+        draw();
+      }, 200);
+    else {
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+  };
+  // somebody new drops from the sky into the middle of the view; the others make room
+  // (or into the place of one that has just left)
+  const drop = (c, home) =>
+    pic(o.url(c.id)).then(() => {
+      if (!live) return null;
+      const x = home ? home[0] : cl(cam + vw / 2, 40, WW - 40),
+        a = Object.assign(make(c, home || [x, 728, 60, 8]), {
+          x,
+          y: home ? home[1] : 731,
+          dir: 1,
+          f: 1,
+          st: "front",
+          t: 0,
+          len: 3.4,
+          z: 330,
+          vz: -40,
+          bn: 20,
+          born: 1,
+          in: 1,
+        });
+      for (const b of act)
+        if (abs(b.x - a.x) < 62 && abs(b.y - a.y) < 40 && b !== pick) {
+          const d = b.x < a.x ? -1 : 1;
+          b.tx = cl(a.x + d * (74 + r() * 34), 20, WW - 20);
+          b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), 628, 735);
+          if (!home) b.home = [b.tx, b.ty, 40, 10];
+          b.st = "walk";
+          b.t = 0;
+        }
+      act.push(a);
+      for (let i = 0; i < 26; i++) {
+        const q = (i / 26) * TAU;
+        P(
+          a.x + cos(q) * 8,
+          a.y - 20 + sin(q) * 8,
+          cos(q) * (30 + r() * 30),
+          sin(q) * (22 + r() * 22) - 10,
+          1.6 + r() * 0.9,
+          ["#ffe27a", "#ffffff", "#ff9fc4"][i % 3],
+          1,
+          { k: "s", w: r() * 6 },
+        );
+      }
+      return a;
+    });
+  // out of sight one animal quietly takes the place of another; in sight it flies off first
+  // Sheets nobody wears any more leave the memory of the phone.
+  const tidy = () => {
+    const used = new Set(act.map((a) => a.u));
+    for (const u of Object.keys(pics))
+      if (
+        u.includes("/c/") &&
+        !u.endsWith("#") &&
+        !used.has(u) &&
+        pics[u + "#"]
+      ) {
+        delete pics[u];
+        delete pics[u + "#"];
+      }
+  };
+  const swap = (a, c) =>
+    pic(o.url(c.id)).then(() => {
+      const i = act.indexOf(a);
+      if (!live || i < 0 || a === pick || near(a)) return false;
+      const b = make(c, a.home);
+      b.x = a.x;
+      b.y = a.y;
+      b.in = 1;
+      act[i] = b;
+      tidy();
+      if (hint === a) hint = null;
+      return true;
+    });
+  const leave = (a) => {
+    if (a !== pick && !a.out) {
+      a.out = 0.01;
+      a.st = hello(a);
+      if (hint === a) hint = null;
+    }
+  };
+  const pos = (e) => {
+    const b = cv.getBoundingClientRect();
+    return [
+      ((e.clientX - b.left) * cw) / b.width / s,
+      ((e.clientY - b.top) * ch) / b.height / s + top,
+    ];
+  };
+  cv.style.touchAction = "pan-y pinch-zoom";
+  cv.style.cursor = "grab";
+  const dn = (e) => {
+      const p = pos(e);
+      drag = { p, cam, m: 0, x: p[0], t: performance.now() };
+      vel = 0;
+      aim = null;
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch {}
+    },
+    mv = (e) => {
+      if (!drag) return;
+      const p = pos(e),
+        n = performance.now(),
+        d = drag.p[0] - p[0];
+      drag.m = max(drag.m, abs(d));
+      vel = lerp(vel, (drag.x - p[0]) / max(0.008, (n - drag.t) / 1000), 0.4);
+      drag.x = p[0];
+      drag.t = n;
+      cam = cl(drag.cam + d, 0, WW - vw);
+      if (still.matches) draw();
+      if (pick && drag.m > 14) tap(null);
+    };
+  const up = (e) => {
+    if (!drag) return;
+    const p = pos(e),
+      m = drag.m;
+    drag = null;
+    if (m >= 5) return;
+    vel = 0;
+    const x = p[0] + cam,
+      y = p[1];
+    let best = -1,
+      bd = 1e9;
+    act.forEach((a, i) => {
+      if (!a.in || a.out) return;
+      const h = a.m.top,
+        dx = abs(a.x - x),
+        dy = a.y - y;
+      if (dx < (a.sp === "alpaca" ? 25 : 21) && dy > -9 && dy < h + 9) {
+        const d = dx + abs(dy - h / 2) * 0.6;
+        if (d < bd) {
+          bd = d;
+          best = i;
+        }
+      }
+    });
+    tap(best < 0 ? null : act[best]);
+  };
+  // where the card can go: the camera slides sideways, and looks up when the card needs the room
+  const place = (a) => {
+    const c = cl(a.x - vw / 2, 0, WW - vw),
+      T = base - liftTo;
+    return {
+      x: (a.x - c) * s,
+      head: (a.y - a.m.top - T) * s,
+      foot: (a.y - T) * s,
+    };
+  };
+  const rise = (a) => {
+    const head = (a.y - a.m.top - base) * s,
+      foot = (a.y - base) * s;
+    liftTo = cl(
+      max(o.tilt || 0, min(o.room(a.c) - head, ch - 26 - foot) / s),
+      0,
+      base,
+    );
+  };
+  const release = () => {
+    const a = pick;
+    pick = null;
+    liftTo = min(base, o.tilt || 0);
+    if (a) {
+      a.st = "idle";
+      a.len = 1.4;
+      a.t = 0;
+    }
+  };
+  const tap = (a, calm) => {
+    const reads = a && o.reads(a.c);
+    if (pick && pick !== a) release();
+    if (a) {
+      a.b = 0;
+      a.st = hello(a);
+      a.way = null;
+      a.t = 0;
+      a.len = 1.8;
+      if (!calm) {
+        a.vz = 92;
+        a.z = 0.1;
+        for (let n = 0; n < 7; n++)
+          heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);
+        puff(a, 4);
+      }
+    }
+    if (reads) {
+      pick = a;
+      hint = null;
+      aim = cl(a.x - vw / 2, 0, WW - vw);
+      rise(a);
+    }
+    o.onPick(reads ? a : null, reads ? place(a) : null);
+  };
+  cv.addEventListener("pointerdown", dn, { signal: off.signal });
+  cv.addEventListener("pointermove", mv, { signal: off.signal });
+  cv.addEventListener("pointerup", up, { signal: off.signal });
+  cv.addEventListener(
+    "pointercancel",
+    () => {
+      drag = null;
+    },
+    { signal: off.signal },
+  );
+  cv.addEventListener(
+    "wheel",
+    (e) => {
+      const d = abs(e.deltaX) > abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (d && !e.ctrlKey) {
+        cam = cl(cam + d / s, 0, WW - vw);
+        aim = null;
+        if (pick) tap(null);
+        e.preventDefault();
+      }
+    },
+    { passive: false, signal: off.signal },
+  );
+  still.addEventListener("change", run, { signal: off.signal });
+  const io = window.IntersectionObserver
+    ? new IntersectionObserver((e) => {
+        vis = e[e.length - 1].isIntersecting;
+      })
+    : null;
+  io?.observe(cv);
+  for (let i = 0; i < 60; i++) tick(0.05);
+  run();
+  return {
+    act,
+    tap,
+    drop,
+    swap,
+    leave,
+    release,
+    near,
+    set: (q) => {
+      const was = o.party,
+        look = o.gaze,
+        lit = o.fire;
+      Object.assign(o, q);
+      if ("tilt" in q && !pick) liftTo = min(base, o.tilt || 0);
+      if (o.fire && !lit) {
+        shoot = 0;
+        nth = 0;
+      }
+      if (!!was !== !!o.party || !!look !== !!o.gaze)
+        for (const a of act)
+          if (a !== pick && !a.out && !a.vz) {
+            a.st = "idle";
+            a.t = 9;
+            a.len = r() * 0.6;
+          }
+    },
+    hint: (a) => {
+      hint = a;
+    },
+    pan: (d) => {
+      aim = cl((aim ?? cam) + d, 0, WW - vw);
+      if (pick) tap(null);
+    },
+    look: (a) => {
+      hint = a;
+      aim = cl(a.x - vw / 2, 0, WW - vw);
+    },
+    stop: () => {
+      live = false;
+      off.abort();
+      cancelAnimationFrame(raf);
+      clearInterval(calm);
+      clearTimeout(rest);
+      io?.disconnect();
+    },
+    stat: () => ({ slow, cam, vw, s, top, n: act.length, fw: fw.length }),
+  };
+}
+// the chosen animal strolls through the town, close up; it turns round whenever something changes
+function stroll(cv, o) {
+  const W = o.world,
+    k = o.kind || "n",
+    U = (n) => o.art(n, k),
+    D = max(2, min(3, window.devicePixelRatio || 1));
+  for (const n of ["ground", "mid", "front"]) pic(U(n));
+  const g = cv.getContext("2d"),
+    tm = cloth(150, 170),
+    tg = tm.getContext("2d"),
+    r = mul(5);
+  let live = true,
+    last = 0,
+    t = 0,
+    x = o.x || 690,
+    dir = 1,
+    ph = 0,
+    hold = 0,
+    cw = 0,
+    ch = 0,
+    cur = null,
+    f = 1,
+    bits = [],
+    hop = 0;
+  const Y = o.y || 742;
+  const spark = (n) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      bits.push([
+        x + cos(a) * 14,
+        Y - 34 + sin(a) * 20,
+        cos(a) * (16 + r() * 22),
+        sin(a) * (14 + r() * 18) - 6,
+        1 + r() * 0.5,
+        ["#ffe27a", "#ffffff", "#ff9fc4"][i % 3],
+        r() * 6,
+      ]);
+    }
+  };
+  const draw = () => {
+    const w = cv.clientWidth || 390,
+      h = cv.clientHeight || 300;
+    if (!w || !h) return;
+    if (w !== cw || h !== ch) {
+      cw = w;
+      ch = h;
+      cv.width = round(w * D);
+      cv.height = round(h * D);
+    }
+    const z = cl(floor(((h - (o.head || 0)) / 124) * D) / D, 1, 3),
+      vw = w / z,
+      vh = h / z,
+      cx = cl(x - vw / 2, 0, WW - vw),
+      cy = min(WH - vh, Y - vh + (o.foot || 22)),
+      q = D * z,
+      R = (v) => round(v * q) / q;
+    g.setTransform(q, 0, 0, q, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = k === "n" ? "#2c3478" : "#98c4e2";
+    g.fillRect(0, 0, vw, vh);
+    g.translate(-R(cx), -R(cy));
+    let i;
+    if ((i = got(U("ground")))) g.drawImage(i, 0, 452);
+    if ((i = got(U("mid")))) g.drawImage(i, 0, 300);
+    const fr = got(U("front")),
+      put = (a) => {
+        if (fr)
+          for (const b of W.rects)
+            if (
+              a &&
+              b.b <= Y &&
+              b.k !== "balls" &&
+              b.x < cx + vw &&
+              b.x + b.w > cx
+            )
+              g.drawImage(fr, b.u, b.v, b.w, b.h, b.x, b.y, b.w, b.h);
+      };
+    put(true);
+    const m = o.look();
+    i = got(m.url);
+    if (!i) pic(m.url);
+    else cur = m;
+    if (cur && (i = got(cur.url))) {
+      const n =
+          hold > 0 || abs(f) < 0.74
+            ? cur.an.front[0]
+            : cur.an.walk[0] + (floor(ph * cur.an.walk[1]) % cur.an.walk[1]),
+        H = hop > 0 ? sin((1 - hop / 0.5) * PI) * 13 : 0,
+        b = SH[cur.sp];
+      g.globalAlpha = 0.34;
+      g.fillStyle = "#100a2c";
+      g.beginPath();
+      g.ellipse(
+        R(x) + 1,
+        Y - 0.5,
+        b[0] * (1 - H / 50),
+        b[1] * (1 - H / 50),
+        0,
+        0,
+        TAU,
+      );
+      g.fill();
+      g.globalAlpha = 1;
+      tg.clearRect(0, 0, 150, 170);
+      tg.drawImage(
+        i,
+        (n % cur.c) * cur.w,
+        floor(n / cur.c) * cur.h,
+        cur.w,
+        cur.h,
+        0,
+        0,
+        cur.w,
+        cur.h,
+      );
+      const sq = hop > 0.42 ? 0.92 : 1 + 0.012 * sin(t * 5);
+      g.save();
+      g.translate(R(x), Y - R(H));
+      g.scale((f < 0 ? -1 : 1) * (2 - sq), sq);
+      g.drawImage(tm, 0, 0, cur.w, cur.h, -cur.x, -cur.y, cur.w, cur.h);
+      g.restore();
+    }
+    put(false);
+    for (const p of bits) {
+      g.globalAlpha = min(1, p[4] * 1.6);
+      g.fillStyle = p[5];
+      const X = R(p[0]),
+        V = R(p[1]);
+      g.fillRect(X, V, 1, 1);
+      if (sin(p[6] + t * 9) > -0.2) {
+        g.fillRect(X - 1, V, 3, 1);
+        g.fillRect(X, V - 1, 1, 3);
+      }
+    }
+    g.globalAlpha = 1;
+  };
+  const tick = (dt) => {
+    t += dt;
+    hop = max(0, hop - dt);
+    if (hold > 0) hold -= dt;
+    else if (cur) {
+      x += dir * 25 * dt;
+      ph = (ph + (25 * dt) / cur.s) % 1;
+      if (x > (o.to || 1080)) dir = -1;
+      if (x < (o.from || 560)) dir = 1;
+    }
+    f += cl(dir - f, -dt * 11, dt * 11);
+    if (hold > 0) f = 1;
+    for (let i = bits.length; i--;) {
+      const p = bits[i];
+      p[4] -= dt;
+      p[0] += p[2] * dt;
+      p[1] += p[3] * dt;
+      if (p[4] <= 0) bits.splice(i, 1);
+    }
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const loop = (n) => {
+    if (!live) return;
+    requestAnimationFrame(loop);
+    const dt = min(0.05, (n - last) / 1000);
+    if (o.fps && n - last < 1000 / o.fps - 3) return;
+    last = n;
+    if (!still.matches) tick(dt);
+    draw();
+  };
+  requestAnimationFrame(loop);
+  return {
+    stop: () => {
+      live = false;
+    },
+    show: (s2) => {
+      hold = s2 ?? 1.5;
+      hop = 0.5;
+      spark(16);
+    },
+    hold: (v) => {
+      hold = v;
+    },
+  };
+}
+export { mount, stroll, pic, layers };

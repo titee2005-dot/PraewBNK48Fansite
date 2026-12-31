@@ -23,7 +23,7 @@ export function PlanShell({
   const { ready, next, past } = useSchedule();
   const plannerOf = usePlanners(planners);
   const router = useRouter();
-  const wanted = useSearchParams().get("event");
+  const wanted = useSearchParams()?.get("event");
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
   const has = (e: Station) =>
     Boolean(plannerOf(e)?.groups.some((g) => g.rounds.length));

@@ -74,7 +74,7 @@ const extras = openPages.filter(
     !(slug in nav) && !["special", "passport", "interviews"].includes(slug),
 );
 export function Header() {
-  const path = usePathname(),
+  const path = usePathname() ?? "",
     reduce = useReducedMotion(),
     menu = useRef<HTMLDialogElement>(null);
   const today = useToday();
