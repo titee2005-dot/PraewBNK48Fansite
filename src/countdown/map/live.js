@@ -245,6 +245,9 @@ const hello = (a) => (a.m.an.wave ? "wave" : "front");
 // Praew and Monet turn round step by step: 1 is to the right, -1 to the left, 0 towards you
 const facing = (a) =>
   !a.pair || a.st === "walk" || a.st === "idle" ? a.dir : 0;
+// While they walk or rest each of the two is drawn by herself and looks where she likes: 0 is at the
+// other one, 4 far away from her. The one behind has the way ahead at 2, the one in front at 3.
+const wayOn = (n, dir) => (n ? dir > 0 : dir < 0) + 2;
 const FX = {
   idol: { k: "n", c: ["#ffd86b", "#ff9fc4", "#9fdcff"], v: -15 },
   witch: { k: "s", c: ["#d3a6ff", "#a56bff", "#ffe27a"], v: -7 },
@@ -443,6 +446,20 @@ function mount(cv, o) {
       u: o.url(c.id),
       u2: m.more && o.url(m.more.id),
     };
+    a.who =
+      c.pair &&
+      [0, 1].map((n) => ({
+        way: wayOn(n, a.dir),
+        to: wayOn(n, a.dir),
+        hold: 1 + r() * 3, // until she looks somewhere else
+        late: 0, // until she looks back at the one who looked at her
+        lid: 1 + r() * 4, // until she blinks
+        talk: 0,
+        joy: 0,
+      }));
+    a.chat = 9 + r() * 9; // until one of them says something to the other
+    a.lag = a.off = 0; // the steps of the two are not the same to the dot
+    a.set = 1; // 1 while they stand, 0 while they walk
     a.pair = c.pair?.map((n, i) => ({
       n,
       sp: a.sp,
@@ -622,7 +639,10 @@ function mount(cv, o) {
   const able = (a, all, name = (q) => q) => {
     if (!a.pair) return all;
     const here = all.filter(
-        (q) => a.m.an[name(q)] || (a.m.more?.an[name(q)] && worn(a, a.u2)),
+        (q) =>
+          name(q) === "idle" ||
+          a.m.an[name(q)] ||
+          (a.m.more?.an[name(q)] && worn(a, a.u2)),
       ),
       other = here.filter((q) => name(q) !== a.did);
     return other.length ? other : here;
@@ -662,7 +682,11 @@ function mount(cv, o) {
         a.len = q[2] * (0.7 + r() * 0.7);
         if (q[0] === "jump") a.len = DUR.jump * (1 + floor(r() * 2));
         // the pair always finishes what it has begun
-        if (a.pair) a.len = dur(a, a.st) * (a.st === "jump" ? 2 : 1);
+        if (a.pair)
+          a.len =
+            a.st === "idle"
+              ? 1.6 + r() * 3.8
+              : dur(a, a.st) * (a.st === "jump" ? 2 : 1);
         if (q[0] === "graze" && a.sp === "penguin") slide(a);
         break;
       }
@@ -692,6 +716,61 @@ function mount(cv, o) {
       1,
       { k: "s", w: r() * 6 },
     );
+  const some = (...all) => all[floor(r() * all.length)];
+  const look = (w, to, hold) => {
+    // a blink often goes with a turn of the head
+    if (abs(w.to - to) > 1 && r() < 0.5) w.lid = 0;
+    w.to = to;
+    w.hold = hold;
+  };
+  // Praew and Monet look around, each in her own time. Now and then one of them says something to
+  // the other, who does not always look back. True as soon as both are ready to turn round.
+  const gaze = (a, dt, to) => {
+    const here = abs(a.f) === 1,
+      stays = here && a.f === to,
+      rests = a.st !== "walk";
+    a.who.forEach((w, n) => {
+      const home = wayOn(n, here ? a.f : to || a.f);
+      w.lid -= dt;
+      if (w.lid < -0.17) w.lid = r() < 0.12 ? 0.15 : 1.8 + r() * 4.6;
+      if (!stays) {
+        // first the way ahead, then the turn
+        w.to = home;
+        if (!here) w.way = home;
+        w.late = w.talk = w.joy = 0;
+        w.hold = 0.5 + r() * 1.6;
+      } else {
+        w.hold -= dt;
+        w.talk -= dt;
+        w.joy -= dt;
+        if (w.late > 0 && (w.late -= dt) <= 0) {
+          const q = a.who[1 - n];
+          look(w, 0, 0.8 + r() * 0.8);
+          q.hold = max(0.3, w.hold + (r() - 0.4) * 0.7);
+          for (const e of [w, q]) {
+            e.talk = 0;
+            e.joy = min(w.hold, q.hold);
+            e.wide = r() < 0.5;
+          }
+        } else if (w.hold < 0) {
+          if (w.to !== home)
+            look(w, home, rests ? 0.5 + r() * 1.8 : 1.8 + r() * 5.4);
+          else
+            look(w, home < 3 ? some(3, 4) : some(1, 2, 4, 4), 0.8 + r() * 1.7);
+          w.lips = r() < 0.3;
+        }
+      }
+      w.way += cl(w.to - w.way, -dt * 11, dt * 11);
+    });
+    if (stays && (a.chat -= dt) < 0) {
+      const n = some(0, 1);
+      a.chat = 15 + r() * 21;
+      look(a.who[n], 0, 1.1 + r() * 0.9);
+      a.who[n].talk = 0.6 + r() * 0.5;
+      if (r() < 0.45) a.who[1 - n].late = 0.4 + r() * 0.4;
+    }
+    return !here || (a.set === 1 && a.who.every((w) => w.way === w.to));
+  };
   const step = (a, dt) => {
     a.t += dt;
     if (a.pair && a.in && !a.out && r() < dt * 1.3) twinkle(a);
@@ -714,15 +793,21 @@ function mount(cv, o) {
     }
     if (a.pair) {
       const on = a.st === "walk";
-      if (on && !a.on) a.ph = 0.125; // the first step begins with the feet side by side
+      if (on && !a.on) {
+        a.ph = 0.125; // the first step begins with the feet side by side
+        a.lag = some(-1, 1) * (0.04 + r() * 0.05);
+      }
+      if (!on) a.off = 0;
       a.on = on;
       if (on && abs(a.tx - a.x) > 3) a.dir = a.tx < a.x ? -1 : 1;
     }
     const to = facing(a),
       quick = dt * (a.pair ? 4.6 : 11);
-    a.f += cl(to - a.f, -quick, quick);
+    if (!a.pair || gaze(a, dt, to) || a.f === to)
+      a.f += cl(to - a.f, -quick, quick);
     // the two finish turning before they go on
     const turning = a.pair && a.f !== to;
+    a.set = cl(a.set + (a.st === "walk" && !turning ? -6 : 6) * dt, 0, 1);
     if (turning) a.t = 0;
     a.sq *= Math.pow(0.002, dt);
     if (a.z > 0 || a.vz) {
@@ -784,11 +869,13 @@ function mount(cv, o) {
         return;
       }
       if (abs(dx) > 3) a.dir = dx < 0 ? -1 : 1;
-      if (a.pair && d > 20) a.end = 0;
-      else if (a.pair && !a.end && d < 14) {
+      if (a.pair)
+        a.off += cl((d > 50 ? a.lag : 0) - a.off, -dt * 0.06, dt * 0.06);
+      if (a.pair && d > 36) a.end = 0;
+      else if (a.pair && !a.end && d < 30) {
         // and so does the last one
         const e = a.ph + d / a.m.s - 0.125,
-          k = ((round(e * 4) / 4 - e) * a.m.s) / d;
+          k = ((round(e * 2) / 2 - e) * a.m.s) / d;
         a.tx += dx * k;
         a.ty += (dy / 1.5) * k;
         a.end = 1;
@@ -1197,12 +1284,70 @@ function mount(cv, o) {
       return q[0] + round(((1 - a.f) / 2) * (q[1] - 1));
     }
     if (!a.pair && abs(a.f) < 0.74) return a.m.an.front[0];
-    // the pair is drawn facing both ways, so that nobody changes sides
     const n = a.st,
-      q = a.two ? a.m.more.an[n] : (a.f < 0 && a.m.an[n + "L"]) || a.m.an[n];
+      q = a.two ? a.m.more.an[n] : a.m.an[n];
     if (n === "walk") return q[0] + (floor(a.ph * q[1]) % q[1]);
     const d = dur(a, n);
     return q[0] + (floor((a.t / d) * q[1]) % q[1]);
+  }
+  // Praew and Monet while they walk or rest: a step or a breath of each, where she looks, her eyes
+  // and her mouth. They are drawn facing both ways, so that nobody changes sides.
+  function both(a, i) {
+    const q = a.m.solo,
+      left = a.f < 0,
+      each = q.steps + q.breaths + q.settles,
+      piece = (n, cell, k) => {
+        const [w, h, c, low, x, y] = q.bit,
+          at = (cell * 5 + k) * 4,
+          v = parseInt(q.bits.slice(at, at + 4), 36),
+          m = floor(v / 1600);
+        g.drawImage(
+          i,
+          (m % c) * w,
+          low + floor(m / c) * h,
+          w,
+          h,
+          (floor(v / 40) % 40) + x - q.x[n],
+          (v % 40) + y - q.y,
+          w,
+          h,
+        );
+      };
+    // the one who is further away comes first
+    for (const n of left ? [0, 1] : [1, 0]) {
+      const w = a.who[n],
+        p = (a.ph + (n && a.off)) * 2 + 2,
+        // a step, a breath, or something between the two
+        at =
+          a.set < 0.17
+            ? floor((p % 1) * q.steps)
+            : q.steps +
+              (a.set > 0.83
+                ? floor((a.t / 2.6) * q.breaths) % q.breaths
+                : q.breaths + floor(a.set * q.settles)),
+        cell = ((n * 2 + left) * each + at) * q.ways + round(w.way),
+        laughs = w.joy > 0 && w.way < 1.5,
+        shut = -w.lid,
+        eyes = laughs ? 2 : shut < 0 ? -1 : +(shut > 0.045 && shut < 0.125),
+        mouth = laughs
+          ? [n ? 3 : -1, 4][+w.wide]
+          : (w.talk > 0 && sin(w.talk * 47) + sin(w.talk * 31) > 0) !== !!w.lips
+            ? 3
+            : -1;
+      g.drawImage(
+        i,
+        (cell % q.c) * q.w,
+        q.top + floor(cell / q.c) * q.h,
+        q.w,
+        q.h,
+        -q.x[n],
+        -q.y,
+        q.w,
+        q.h,
+      );
+      if (eyes >= 0) piece(n, cell, eyes);
+      if (mouth >= 0) piece(n, cell, mouth);
+    }
   }
   function beast(a) {
     const m = a.m,
@@ -1282,7 +1427,8 @@ function mount(cv, o) {
       m.w,
       m.h,
     ];
-    g.drawImage(i, ...cut);
+    if (a.pair && abs(a.f) === 1) both(a, i);
+    else g.drawImage(i, ...cut);
     // the same picture is added once more where a lamp shines on it
     const li = night && !a.pair ? glow(a.x, a.y) : 0;
     if (li > 0.05) {

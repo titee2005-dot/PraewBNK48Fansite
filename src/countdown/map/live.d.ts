@@ -10,6 +10,24 @@ export type Sheet = {
   an: Record<string, [number, number]>;
   // a second picture with more movements, fetched later
   more?: { id: string; an: Record<string, [number, number]> };
+  // Two people, each drawn by herself further down in the same picture: every step and every breath
+  // with the head turned several ways, then small pieces that change the eyes or the mouth.
+  solo?: {
+    w: number;
+    h: number;
+    x: [number, number];
+    y: number;
+    c: number;
+    top: number;
+    steps: number;
+    breaths: number;
+    settles: number;
+    ways: number;
+    // width, height, how many side by side, where they begin, the smallest x and y
+    bit: [number, number, number, number, number, number];
+    // four letters for each piece: which one, and where on her it goes
+    bits: string;
+  };
 };
 export type Home = [x: number, y: number, dx: number, dy: number];
 export type Animal<T> = {
