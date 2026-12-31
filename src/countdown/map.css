@@ -157,6 +157,18 @@ button {
   font-size: 46px;
   line-height: 1.3;
 }
+/* How many have joined, small under the date */
+.sky .people {
+  font-size: 15px;
+  line-height: 22px;
+}
+.people b {
+  font-weight: 500;
+  color: #ffe08a;
+}
+.isDay .people b {
+  color: #b3204f;
+}
 .lastTen {
   position: absolute;
   inset: clamp(20px, 9vh, 84px) 0 auto;

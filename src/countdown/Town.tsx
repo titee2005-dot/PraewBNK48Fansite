@@ -106,6 +106,8 @@ export function Town() {
   const [mine, setMine] = useState("");
   const visit = useRef(0);
   const [closed, setClosed] = useState(false);
+  // How many people have joined. Zero until the list is here.
+  const [people, setPeople] = useState(0);
   const [sent, setSent] = useState(false);
   const [full, setFull] = useState<string | null>(null);
   const [readers, setReaders] = useState<Animal<Someone>[]>([]);
@@ -146,6 +148,9 @@ export function Town() {
       for (const post of list) known.add(post.id);
       return fresh;
     };
+    // One's own may not be on the list yet.
+    const count = (list: Post[]) =>
+      setPeople(new Set([...list, ...readOwn()].map((p) => p.id)).size);
     const begin = (list: Post[]) => {
       take(list);
       const own = readOwn().map(fromOwn);
@@ -242,6 +247,7 @@ export function Town() {
       const list = answer.posts;
       const ids = new Set(list.map((p) => p.id));
       keepOwn(ids);
+      count(list);
       const fresh = take(list);
       arrivals.current.push(...fresh.slice(0, 40).reverse().map(fromPost));
       // A message that was taken down leaves the map as well.
@@ -259,7 +265,10 @@ export function Town() {
       clearTimeout(late);
       if (stopped || (live && !answer)) return;
       setClosed(answer?.closed ?? false);
-      if (answer) keepOwn(new Set(answer.posts.map((p) => p.id)));
+      if (answer) {
+        keepOwn(new Set(answer.posts.map((p) => p.id)));
+        count(answer.posts);
+      }
       live?.stop();
       begin(answer?.posts ?? []);
     });
@@ -336,6 +345,7 @@ export function Town() {
     saveOwn(own);
     setWriting(false);
     setSent(true);
+    setPeople((n) => n + 1);
     map.current?.drop(fromOwn(own)).then((animal) => {
       if (!animal) return;
       setMine(own.look);
@@ -395,6 +405,11 @@ export function Town() {
             <div>
               <strong className="hello">สวัสดีปีใหม่</strong>
               {now !== null && firstDay(now) && <p>1 มกราคม 2027</p>}
+              {people > 0 && (
+                <p className="people">
+                  เข้าร่วมแล้ว <b>{people}</b> คน
+                </p>
+              )}
             </div>
           ) : (
             <>
