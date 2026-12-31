@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { storage, storageReady } from "@/lib/storage";
+import { edits } from "./edits";
 import { longestName, longestText } from "./limits";
 import { isLook } from "./map/looks";
 import type { Post } from "./map/town";
@@ -83,7 +84,11 @@ async function load() {
 const isClosed = (index: Index) => !!index.closed || index.writes >= mostWrites;
 export async function onMap() {
   const { index } = await load();
-  return { posts: index.posts, closed: isClosed(index) };
+  const posts = index.posts.map((post) => {
+    const [before, now] = edits[post.id] ?? [];
+    return now && post.text === before ? { ...post, text: now } : post;
+  });
+  return { posts, closed: isClosed(index) };
 }
 
 // One change at a time on this server. A save from another server is noticed and built upon.

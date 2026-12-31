@@ -243,7 +243,7 @@ export function Town() {
       setClosed(answer.closed);
       const list = answer.posts;
       const ids = new Set(list.map((p) => p.id));
-      keepOwn(ids);
+      keepOwn(list);
       count(list);
       const fresh = take(list);
       hang();
@@ -264,7 +264,7 @@ export function Town() {
       if (stopped || (live && !answer)) return;
       setClosed(answer?.closed ?? false);
       if (answer) {
-        keepOwn(new Set(answer.posts.map((p) => p.id)));
+        keepOwn(answer.posts);
         count(answer.posts);
       }
       live?.stop();

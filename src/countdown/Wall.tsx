@@ -196,7 +196,7 @@ export function WallPage() {
       const answer = await fetchPosts();
       if (over) return;
       if (answer) {
-        keepOwn(new Set(answer.posts.map((post) => post.id)));
+        keepOwn(answer.posts);
         setLetters(written(answer.posts));
       } else timer = setTimeout(ask, 4000);
     };

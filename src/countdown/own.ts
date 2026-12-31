@@ -19,14 +19,19 @@ export function readOwn(): Own[] {
     return [];
   }
 }
-// What was taken down is forgotten here too. A list asked for just before sending may not have the
-// newest one yet, so that one gets a minute.
-export function keepOwn(ids: Set<string>) {
+// What was taken down is forgotten here too, and what was changed since then gets its new words. A
+// list asked for just before sending may not have the newest one yet, so that one gets a minute.
+export function keepOwn(all: Post[]) {
+  const words = new Map(all.map((post) => [post.id, post.text]));
   const list = readOwn();
-  const kept = list.filter(
-    (own) => ids.has(own.id) || Date.now() - own.at < 60_000,
-  );
-  if (kept.length === list.length) return;
+  const kept = list
+    .filter((own) => words.has(own.id) || Date.now() - own.at < 60_000)
+    .map((own) => ({ ...own, text: words.get(own.id) ?? own.text }));
+  if (
+    kept.length === list.length &&
+    kept.every((own, i) => own.text === list[i].text)
+  )
+    return;
   try {
     localStorage.setItem(key, JSON.stringify(kept));
   } catch {}
