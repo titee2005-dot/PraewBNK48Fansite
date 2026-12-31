@@ -58,6 +58,8 @@ export type LiveMap<T> = {
   leave: (a: Animal<T>) => void;
   release: () => void;
   near: (a: { x: number }, edge?: number) => boolean;
+  // The emptiest spot in view.
+  spot: () => Home;
   set: (mood: Mood) => void;
   hint: (a: Animal<T> | null) => void;
   look: (a: Animal<T>) => void;

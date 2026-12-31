@@ -167,6 +167,7 @@ const SPEED = {
     rabbit: [11, 3.2],
     penguin: [10, 3.2],
   };
+const HIGH = 604; // in front of the houses
 const snowy = (x, y) => x > 330 && x < 372 + O - (y - 560) * 0.12,
   paved = (x, y) =>
     abs(x - 750 - O) < 150 + ((y - 486) / 358) * 170 || x > 2700;
@@ -187,7 +188,8 @@ function mount(cv, o) {
     lift = 0,
     liftTo = 0,
     FF = 0.34, // how fast the sky and the far bank slide compared with the ground
-    FB = 0.6;
+    FB = 0.6,
+    LOW = 748; // the buttons cover the ground below this on a phone
   const size = () => {
     const w = cv.clientWidth || 390,
       h = cv.clientHeight || 844;
@@ -206,6 +208,7 @@ function mount(cv, o) {
     vw = w / s;
     FF = min(0.34, (FW - vw) / (WW - vw));
     FB = min(0.6, (FW - vw) / (WW - vw));
+    LOW = vw < 700 ? 748 : 790;
     base = WH - h / s;
     lift = min(lift, base);
     liftTo = min(liftTo, base);
@@ -299,6 +302,11 @@ function mount(cv, o) {
   };
   const act = o.cast.map((c, i) => {
     const a = make(c, c.at);
+    if (!a.pair) {
+      const d = ((a.home[1] - 616) / 130) * (LOW - 748);
+      a.home = [c.at[0], c.at[1] + d, c.at[2], c.at[3]];
+      a.y += d;
+    }
     a.f = a.dir;
     if (o.sleepy && a.m.an.nap && i % 5 < 3) {
       a.st = "nap";
@@ -344,33 +352,46 @@ function mount(cv, o) {
     }
     return m;
   };
+  // Long walks go around the houses, the lamps and the ponds.
+  const open = (a, x, y) => {
+    const n = Math.ceil(hypot(x - a.x, y - a.y) / 8);
+    let out = free(a.x, a.y);
+    for (let i = 1; i < n; i++) {
+      const ok = free(lerp(a.x, x, i / n), lerp(a.y, y, i / n));
+      if (out && !ok) return false;
+      out ||= ok;
+    }
+    return true;
+  };
+  // Everybody roams the whole town. Out of many spots around, one with room and with fewer people
+  // about is taken, so the crowd spreads out by itself. Praew and Monet stay near the gate.
   const go = (a) => {
-    const h = a.home;
-    let bx = 0,
-      by = 0,
-      bs = -1;
-    for (let i = 0; i < 12; i++) {
-      const x = cl(h[0] + (r() * 2 - 1) * h[2], 20, WW - 20),
-        y = cl(h[1] + (r() * 2 - 1) * h[3], 612, 748);
-      if (abs(x - a.x) < 16 || !free(x, y)) continue;
+    const h = a.home,
+      spots = [];
+    for (let i = 0; i < 20; i++) {
+      const d = (r() < 0.5 ? -1 : 1) * (50 + r() * (i < 12 ? 210 : 420)),
+        x = a.pair ? h[0] + (r() * 2 - 1) * h[2] : a.x + d,
+        y = a.pair
+          ? h[1] + (r() * 2 - 1) * h[3]
+          : cl(a.y + (r() * 2 - 1) * min(110, abs(d) * 0.6), HIGH, LOW);
+      if (x < 34 || x > WW - 34 || abs(x - a.x) < 16 || !free(x, y)) continue;
       const q = room(a, x, y);
-      if (q > bs) {
-        bs = q;
-        bx = x;
-        by = y;
-      }
-      if (q > 1.1) break;
+      if (q < 0.5) continue;
+      let about = 0;
+      for (const b of act)
+        if (b !== a && abs((b.st === "walk" ? b.tx : b.x) - x) < 110) about++;
+      spots.push([min(1.7, q) - about * 0.05, x, y]);
     }
-    if (bs > 0.5) {
-      a.tx = bx;
-      a.ty = by;
-      a.st = "walk";
-      a.t = 0;
-      return;
-    }
-    a.st = "idle";
-    a.len = 2;
+    spots.sort((p, q) => q[0] - p[0]);
+    const to = spots.find((q) => a.pair || open(a, q[1], q[2]));
     a.t = 0;
+    if (to) {
+      [, a.tx, a.ty] = to;
+      a.st = "walk";
+    } else {
+      a.st = "idle";
+      a.len = 2;
+    }
   };
   for (let n = 0; n < (act.length > 60 ? 3 : 14); n++)
     for (const a of act) {
@@ -378,8 +399,8 @@ function mount(cv, o) {
       let bs = room(a, a.x, a.y);
       for (let i = 0; i < 14; i++) {
         const h = a.home,
-          x = cl(h[0] + (r() * 2 - 1) * (h[2] + 8), 20, WW - 20),
-          y = cl(h[1] + (r() * 2 - 1) * (h[3] + 4), 612, 748);
+          x = cl(h[0] + (r() * 2 - 1) * (h[2] + 8 + n * 40), 20, WW - 20),
+          y = cl(h[1] + (r() * 2 - 1) * (h[3] + 4), HIGH, LOW);
         if (!free(x, y)) continue;
         const q = room(a, x, y);
         if (q > bs) {
@@ -394,9 +415,8 @@ function mount(cv, o) {
     for (let i = 0; i < 12; i++) {
       const d = i % 3 === 2 ? -a.dir : a.dir,
         x = a.x + d * (30 + r() * 44),
-        y = cl(a.y + (r() - 0.5) * 14, 612, 748);
+        y = cl(a.y + (r() - 0.5) * 14, HIGH, LOW);
       if (
-        abs(x - a.home[0]) > a.home[2] + 24 ||
         x < 20 ||
         x > WW - 20 ||
         !free(x, y) ||
@@ -429,7 +449,7 @@ function mount(cv, o) {
       a.t = 0;
       return;
     }
-    if (r() < (a.pair && a.st !== "walk" ? 0.85 : 0.55)) {
+    if (r() < (!a.pair ? 0.34 : a.st !== "walk" ? 0.85 : 0.55)) {
       go(a);
       return;
     }
@@ -1484,7 +1504,17 @@ function mount(cv, o) {
       g.fillText(a.n, x, y);
     }
     g.globalAlpha = 1;
-    if (hint && !pick && hint.in && act.includes(hint) && o.hintText) {
+    if (hint && !near(hint, -8))
+      hint =
+        act.find((a) => a.in && !a.out && near(a, -60) && o.reads(a.c)) ?? hint;
+    if (
+      hint &&
+      !pick &&
+      hint.in &&
+      near(hint, -8) &&
+      act.includes(hint) &&
+      o.hintText
+    ) {
       const a = hint;
       g.font = "500 14px " + (o.font || "sans-serif");
       const w = round(g.measureText(o.hintText).width) + 22,
@@ -1770,6 +1800,20 @@ function mount(cv, o) {
   };
   // somebody new drops from the sky into the middle of the view; the others make room
   // (or into the place of one that has just left)
+  const spot = () => {
+    let to = [cl(cam + vw / 2, 40, WW - 40), 728],
+      bs = -1;
+    for (let i = 0; i < 60; i++) {
+      const x = cl(cam + vw * (0.12 + r() * 0.76), 40, WW - 40),
+        y = 630 + r() * 112,
+        q = free(x, y) ? room({}, x, y) : -1;
+      if (q > bs) {
+        bs = q;
+        to = [x, y];
+      }
+    }
+    return [...to, 34, 8];
+  };
   const drop = (c, home) =>
     pic(o.url(c.id)).then(() => {
       if (!live) return null;
@@ -1796,8 +1840,7 @@ function mount(cv, o) {
         ) {
           const d = b.x < a.x ? -1 : 1;
           b.tx = cl(a.x + d * ((b.pair ? 106 : 74) + r() * 34), 20, WW - 20);
-          b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), 612, 748);
-          if (!home && !b.pair) b.home = [b.tx, b.ty, 40, 10];
+          b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), HIGH, LOW);
           b.st = "walk";
           b.t = 0;
         }
@@ -2007,6 +2050,7 @@ function mount(cv, o) {
     leave,
     release,
     near,
+    spot,
     set: (q) => {
       const was = o.party,
         look = o.gaze,

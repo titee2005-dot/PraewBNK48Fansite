@@ -4,7 +4,6 @@ import {
   mount,
   pic,
   type Animal,
-  type Home,
   type LiveMap,
   type Place,
 } from "./map/live";
@@ -18,9 +17,8 @@ import {
   secondsLeft,
 } from "./map/time";
 import {
-  fromBest,
-  homesFor,
   middle,
+  most,
   settle,
   stars,
   tells,
@@ -188,41 +186,22 @@ export function Town() {
           (shown.current.get(b.c.post?.id ?? "") ?? 0),
       )[0];
 
-    const inView = (home: Home) => live!.near({ x: home[0] }, -24);
-    // The best free place in view, or else the nearest one.
-    const freePlace = (): Home | undefined => {
-      const { cam, vw } = live!.stat();
-      const far = (home: Home) => fromBest(home, cam + vw / 2);
-      return homesFor(live!.act.length)
-        .filter(
-          (h) =>
-            !live!.act.some((a) => a.home[0] === h[0] && a.home[1] === h[1]),
-        )
-        .sort((a, b) => far(a) - far(b))[0];
-    };
-
     // One newcomer at a time, and only while somebody is looking at the map.
     const arrive = async () => {
       if (!live || busy.current || document.hidden) return;
       const next = arrivals.current.shift();
       if (!next) return;
       mark([next]);
-      const seen = oldest(others().filter((a) => inView(a.home)));
-      let place = freePlace();
-      if (place && seen && !inView(place)) {
-        // Somebody strolls over to the free place, so that the newcomer lands in view.
-        [seen.home, place] = [place, seen.home];
-      } else if (!place) {
+      if (live.act.length > most) {
         // The town is full. The one who has been here the longest goes home for a while.
-        const out = seen ?? oldest(others());
-        if (out) {
-          live.leave(out);
-          await new Promise((done) => setTimeout(done, 900));
-          if (stopped) return;
-        }
-        place = seen?.home;
+        const out =
+          oldest(others().filter((a) => live!.near(a, -24))) ??
+          oldest(others());
+        if (out) live.leave(out);
+        await new Promise((done) => setTimeout(done, 900));
+        if (stopped) return;
       }
-      const animal = await live.drop(next, place);
+      const animal = await live.drop(next, live.spot());
       if (stopped) return;
       if (animal && live.act.every((a) => a === animal || !tells(a.c)))
         live.hint(tells(animal.c) ? animal : null);
@@ -241,7 +220,7 @@ export function Town() {
         )[0];
       if (!next) return;
       const hidden = oldest(others().filter((a) => !live!.near(a)));
-      if (hidden && !freePlace()) {
+      if (hidden && live.act.length > most) {
         mark([fromPost(next)]);
         await live.swap(hidden, fromPost(next));
         if (!stopped) listReaders();
