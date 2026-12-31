@@ -87,7 +87,6 @@ export function Write({
       kind: light,
       art: mapArt,
       head: 46,
-      x: 690,
       look: () => {
         const { kind, coat, wear } = chosen.current;
         return dressed(kind, coat, wear);

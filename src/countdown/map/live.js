@@ -4,7 +4,11 @@ const TAU = Math.PI * 2,
   cl = (x, a, b) => (x < a ? a : x > b ? b : x),
   lerp = (a, b, t) => a + (b - a) * t,
   ease = (t) => t * t * (3 - 2 * t);
-const WW = 1500,
+// The town is 3000 wide. The sky, the far bank and the river slide more slowly and are only half
+// as wide. The square with the gate was there first; O is the ground that was added to its left.
+const WW = 3000,
+  FW = 1500,
+  O = 750,
   WH = 844,
   pics = {};
 const pic = (u) =>
@@ -163,8 +167,9 @@ const SPEED = {
     rabbit: [11, 3.2],
     penguin: [10, 3.2],
   };
-const snowy = (x, y) => x < 372 - (y - 560) * 0.12,
-  paved = (x, y) => abs(x - 750) < 150 + ((y - 486) / 358) * 170;
+const snowy = (x, y) => x > 330 && x < 372 + O - (y - 560) * 0.12,
+  paved = (x, y) =>
+    abs(x - 750 - O) < 150 + ((y - 486) / 358) * 170 || x > 2700;
 function mount(cv, o) {
   const still = matchMedia("(prefers-reduced-motion: reduce)"),
     W = o.world,
@@ -180,7 +185,9 @@ function mount(cv, o) {
     cam = 0,
     base = 0,
     lift = 0,
-    liftTo = 0;
+    liftTo = 0,
+    FF = 0.34, // how fast the sky and the far bank slide compared with the ground
+    FB = 0.6;
   const size = () => {
     const w = cv.clientWidth || 390,
       h = cv.clientHeight || 844;
@@ -194,9 +201,11 @@ function mount(cv, o) {
     cv.height = round(h * dpr);
     s =
       Math.ceil(
-        max(h < 480 ? min(1, (h / WH) * 1.3) : 1, h / WH, w / WW) * dpr - 0.02,
+        max(h < 480 ? min(1, (h / WH) * 1.3) : 1, h / WH, w / FW) * dpr - 0.02,
       ) / dpr;
     vw = w / s;
+    FF = min(0.34, (FW - vw) / (WW - vw));
+    FB = min(0.6, (FW - vw) / (WW - vw));
     base = WH - h / s;
     lift = min(lift, base);
     liftTo = min(liftTo, base);
@@ -204,7 +213,7 @@ function mount(cv, o) {
     cam = cl(mid - vw / 2, 0, WW - vw);
   };
   size();
-  cam = cl((o.x ?? 750) - vw / 2, 0, WW - vw);
+  cam = cl((o.x ?? 750 + O) - vw / 2, 0, WW - vw);
   const U = (n) => o.art(n, k);
   // The town appears when all of it is here, never half painted.
   let ready = false;
@@ -317,7 +326,7 @@ function mount(cv, o) {
         x < q.x + q.w * 0.88 + 10 &&
         y > q.b - 10 &&
         y < q.b + 5,
-    ) && !(hypot((x - 1306) / 104, (y - 704) / 38) < 1);
+    ) && !(hypot((x - 1306 - O) / 104, (y - 704) / 38) < 1);
   const room = (a, x, y) => {
     let m = 9;
     for (const b of act) {
@@ -675,7 +684,8 @@ function mount(cv, o) {
   };
   const track = (a) => {
     const sn =
-        snowy(a.x, a.y) && !(hypot((a.x - 196) / 104, (a.y - 716) / 33) < 1),
+        snowy(a.x, a.y) &&
+        !(hypot((a.x - 196 - O) / 104, (a.y - 716) / 33) < 1),
       pv = paved(a.x, a.y),
       w = a.pair ? SIDE : a.sp === "alpaca" ? 8 : 5,
       dx = a.foot % 2 ? w : -w;
@@ -881,31 +891,31 @@ function mount(cv, o) {
   };
   // ---- small moving things ----
   const few = cw < 800,
-    flakes = Array.from({ length: few ? 26 : 54 }, () => [
-      r() * 430,
+    flakes = Array.from({ length: few ? 52 : 108 }, () => [
+      310 + r() * 870,
       r() * WH,
       0.6 + r() * 0.9,
       r() * 9,
     ]),
-    petals = Array.from({ length: few ? 8 : 17 }, () => [
-      1100 + r() * 420,
+    petals = Array.from({ length: few ? 16 : 32 }, () => [
+      1100 + O + r() * 820,
       430 + r() * 380,
       r() * 9,
     ]),
-    fly = Array.from({ length: few ? 8 : 16 }, () => [
-      1080 + r() * 410,
+    fly = Array.from({ length: few ? 16 : 32 }, () => [
+      1080 + O + r() * 800,
       560 + r() * 230,
       r() * 9,
       r(),
     ]),
     stars = Array.from({ length: 42 }, () => [
-      r() * WW,
+      r() * FW,
       r() * 250,
       r() * 9,
       0.6 + r() * 1.6,
     ]),
     glint = Array.from({ length: few ? 30 : 64 }, () => [
-      r() * WW,
+      r() * FW,
       400 + r() * 46,
       r() * 9,
       0.5 + r() * 1.4,
@@ -918,13 +928,10 @@ function mount(cv, o) {
       [1200, 84, 2, 5],
       [300, 214, 1, 2.4],
     ];
-  let train = -9,
-    boats = [
-      [260, 416, 5],
-      [900, 430, -4],
-    ];
-  const FF = 0.34,
-    FB = 0.6; // how fast the sky and the far bank slide compared with the ground
+  const boats = [
+    [260, 416, 5],
+    [900, 430, -4],
+  ];
   const B = (n, x, y, fl) => {
     const i = got(U("bits")),
       q = W.bits[n];
@@ -1181,7 +1188,7 @@ function mount(cv, o) {
     g.globalAlpha = 1;
     cloud.forEach((q, n) => {
       const x =
-        ((((q[0] + t * q[3]) % (WW + 260)) + WW + 260) % (WW + 260)) - 200;
+        ((((q[0] + t * q[3]) % (FW + 260)) + FW + 260) % (FW + 260)) - 200;
       g.globalAlpha = night ? 0.5 : 0.92;
       B("cloud" + (n % 5), R2(x - sx * 1.12), R2(q[1] + sy));
     });
@@ -1190,7 +1197,7 @@ function mount(cv, o) {
     if (night)
       for (const q of lan) {
         const p = (t * 0.009 * (1 + q[1] * 0.5) + q[0]) % 1,
-          x = R2(((q[3] * 171) % WW) - sx * 1.1 + sin(t * 0.3 + q[2]) * 12),
+          x = R2(((q[3] * 171) % FW) - sx * 1.1 + sin(t * 0.3 + q[2]) * 12),
           y = R2(392 - p * (380 - top)),
           z = q[3] % 3 ? 1 : 1.5;
         if (x < -20 || x > vw + 20) continue;
@@ -1211,7 +1218,7 @@ function mount(cv, o) {
       }
     B(
       "float",
-      R2(1090 + sin(t * 0.11) * 60 - cam * 0.45),
+      R2(1090 + sin(t * 0.11) * 60 - sx * 1.32),
       R2(330 + sin(t * 0.6) * 5),
     );
     if (o.fire || fw.length || rockets.length) sparks();
@@ -1221,7 +1228,7 @@ function mount(cv, o) {
       const e = slow ? 5 : 2;
       for (let y = 0; y < 70; y += e) {
         const d = sin(t * 1.7 + y * 0.55) * (0.4 + y * 0.018);
-        g.drawImage(i, cl(fx + d, 0, WW - vw), y, vw, e, 0, 396 + y, vw, e);
+        g.drawImage(i, cl(fx + d, 0, FW - vw), y, vw, e, 0, 396 + y, vw, e);
       }
     }
     if (flash[3] > 0.01) {
@@ -1251,11 +1258,11 @@ function mount(cv, o) {
     g.globalAlpha = 1;
     for (const b of boats) {
       const x =
-        ((((b[0] + t * b[2]) % (WW + 240)) + WW + 240) % (WW + 240)) - 120;
+        ((((b[0] + t * b[2]) % (FW + 240)) + FW + 240) % (FW + 240)) - 120;
       B("boat", R2(x - fx), R2(b[1] + sin(t * 1.3 + b[0]) * 0.8), b[2] < 0);
     }
     for (let n = 0; n < 7; n++) {
-      const x = ((n * 223 + t * (2 + (n % 3))) % (WW + 60)) - 30;
+      const x = ((n * 223 + t * (2 + (n % 3))) % (FW + 60)) - 30;
       B(
         "krathong",
         R2(x - fx),
@@ -1265,7 +1272,7 @@ function mount(cv, o) {
     if ((i = I("ground")))
       g.drawImage(i, X, 0, vw, WH - 452, 0, 452, vw, WH - 452);
     // the last train of the year
-    const tx = -260 + ((t + (train < -8 ? 0 : train)) % 46) * 62;
+    const tx = -260 + ((t + 14) % 60) * 62;
     if (tx < WW + 260) {
       B("train", R2(tx - X), R2(482 + (floor(t * 9) % 2 ? 0.5 : 0)));
       if (night) {
@@ -1295,17 +1302,17 @@ function mount(cv, o) {
     // other way, so they are shown backwards.
     const wa = t * 0.1,
       wn = (12 - (round((wa / TAU) * 144) % 12)) % 12;
-    B("w" + wn, 1050 - X, 566);
+    B("w" + wn, 1050 + O - X, 566);
     for (let n = 0; n < 12; n++) {
       const a = (n / 12) * TAU + wa;
       B(
         "c" + (n % 6),
-        R2(1050 + cos(a) * 82 - X),
+        R2(1050 + O + cos(a) * 82 - X),
         R2(460 + sin(a) * 82 + 21 + sin(t * 1.4 + n) * 0.4),
       );
     }
     if ((i = I("mid"))) g.drawImage(i, X, 0, vw, 330, 0, 300, vw, 330);
-    B(o.y27 ? "g27" : "g26", 750 - X, 606);
+    B(o.y27 ? "g27" : "g26", 750 + O - X, 606);
     if (slow < 2) smoke();
     // animals and things, the nearest last
     const fr = I("front"),
@@ -1537,7 +1544,7 @@ function mount(cv, o) {
       );
   }
   function smoke() {
-    const x = 196 - cam,
+    const x = 196 + O - cam,
       y = 500;
     if (x < -60 || x > vw + 40) return;
     for (let n = 0; n < 7; n++) {
@@ -2054,7 +2061,7 @@ function stroll(cv, o) {
   let live = true,
     last = 0,
     t = 0,
-    x = o.x || 690,
+    x = o.x || 690 + O,
     dir = 1,
     ph = 0,
     hold = 0,
@@ -2183,8 +2190,8 @@ function stroll(cv, o) {
     else if (cur) {
       x += dir * 25 * dt;
       ph = (ph + (25 * dt) / cur.s) % 1;
-      if (x > (o.to || 1080)) dir = -1;
-      if (x < (o.from || 560)) dir = 1;
+      if (x > (o.to || 1080 + O)) dir = -1;
+      if (x < (o.from || 560 + O)) dir = 1;
     }
     f += cl(dir - f, -dt * 11, dt * 11);
     if (hold > 0) f = 1;

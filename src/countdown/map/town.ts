@@ -23,19 +23,20 @@ export type Someone = {
 // card to open; the others wave when they are tapped.
 export const tells = (who: Someone) => !!(who.post?.text || who.post?.photo);
 // Praew and Monet walk side by side around the gate. They are always there.
+export const middle = 1500;
 export const stars: Someone & { at: Home } = {
   id: duo,
   pair: ["แพรว", "โมเน่ต์"],
-  at: [750, 712, 98, 13],
+  at: [middle, 712, 98, 13],
 };
 // Places for a whole crowd. However many of them are taken, starting with the first, they are
 // spread evenly over the ground. Nobody lives in the pond or right in front of Praew and Monet.
 const all: Home[] = [];
 for (let n = 1; all.length < 600; n++) {
-  const x = Math.round(36 + ((0.5 + n * 0.7548776662) % 1) * 1428);
+  const x = Math.round(36 + ((0.5 + n * 0.7548776662) % 1) * 2928);
   const y = Math.round(616 + ((0.5 + n * 0.569840291) % 1) * 130);
-  const wet = Math.hypot((x - 1306) / 108, (y - 704) / 42) < 1;
-  const inFront = Math.abs(x - 750) < 96 && y > 676;
+  const wet = Math.hypot((x - 2056) / 108, (y - 704) / 42) < 1;
+  const inFront = Math.abs(x - middle) < 96 && y > 676;
   if (!wet && !inFront) all.push([x, y, 34, 8]);
 }
 // A few more than there are people, so that a newcomer finds one nearby.

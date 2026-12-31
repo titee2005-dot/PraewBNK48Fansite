@@ -20,6 +20,7 @@ import {
 import {
   fromBest,
   homesFor,
+  middle,
   settle,
   stars,
   tells,
@@ -153,7 +154,7 @@ export function Town() {
         meta: sheetOf,
         url: sheetUrl,
         cast: [stars, ...cast],
-        x: 750,
+        x: middle,
         seed: 7 + (Date.now() % 1000),
         sleepy: kind === "m" && firstDay(clock.current),
         font: getComputedStyle(element).fontFamily,
