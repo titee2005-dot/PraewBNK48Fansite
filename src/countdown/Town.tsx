@@ -4,6 +4,7 @@ import {
   mount,
   pic,
   type Animal,
+  type Home,
   type LiveMap,
   type Place,
 } from "./map/live";
@@ -16,18 +17,11 @@ import {
   phaseAt,
   secondsLeft,
 } from "./map/time";
-import { settle, type Post, type Someone } from "./map/town";
+import { homes, settle, type Post, type Someone } from "./map/town";
 import world from "./map/world.json";
 import { readOwn, saveOwn, type Own } from "./own";
 import { Cross } from "./icons";
 import { Write } from "./Write";
-
-const petSays = (pet: "lucky" | "yuki", now: number) =>
-  pet === "lucky"
-    ? "โฮ่ง! ตัวไหนมีชื่อ แตะแล้วอ่านข้อความได้เลย อยากเขียนบ้างก็กดปุ่มสีเหลืองนะ"
-    : now < newYear
-      ? "โฮ่ง! พอเที่ยงคืนแล้วเงยหน้าดูพลุด้วยกันนะ"
-      : "โฮ่ง! สวัสดีปีใหม่ ปีนี้ขอให้มีแต่เรื่องดีๆ นะ";
 
 const fromPost = (post: Post): Someone => ({
   id: post.look,
@@ -125,7 +119,7 @@ export function Town() {
     const timers: ReturnType<typeof setInterval>[] = [];
     const known = new Set<string>();
     const listReaders = () =>
-      setReaders(live!.act.filter((a) => (a.c.post || a.c.pet) && !a.out));
+      setReaders(live!.act.filter((a) => a.c.post && !a.out));
     const mark = (list: Someone[]) => {
       for (const { post } of list)
         if (post) shown.current.set(post.id, clock.current);
@@ -158,7 +152,7 @@ export function Town() {
         hintText: "แตะเพื่ออ่าน",
         ...moodAt(clock.current),
         onReady: () => setReady(kind),
-        reads: (c) => !!(c.post || c.pet),
+        reads: (c) => !!c.post,
         room: (c) => roomFor(c, element),
         onPick: (animal, place) =>
           setOpen(
@@ -172,13 +166,11 @@ export function Town() {
               : null,
           ),
       });
-      const first = live.act.find((a) => a.c.post) ?? live.act[0];
-      live.hint(first);
+      live.hint(live.act[0] ?? null);
       listReaders();
     };
 
-    const others = () =>
-      live!.act.filter((a) => !a.c.pet && !a.c.mine && !a.out);
+    const others = () => live!.act.filter((a) => !a.c.mine && !a.out);
     const oldest = (list: Animal<Someone>[]): Animal<Someone> | undefined =>
       list.sort(
         (a, b) =>
@@ -186,23 +178,41 @@ export function Town() {
           (shown.current.get(b.c.post?.id ?? "") ?? 0),
       )[0];
 
+    const inView = (home: Home) => live!.near({ x: home[0] }, -24);
+    // The free place nearest to the middle of the view, if there is one.
+    const freePlace = (): Home | undefined => {
+      const { cam, vw } = live!.stat();
+      const far = (home: Home) => Math.abs(home[0] - cam - vw / 2);
+      return homes
+        .filter((h) => !live!.act.some((a) => Math.abs(a.home[0] - h[0]) < 22))
+        .sort((a, b) => far(a) - far(b))[0];
+    };
+
     // One newcomer at a time, and only while somebody is looking at the map.
-    // Somebody in view goes home first, so the town never gets crowded.
     const arrive = async () => {
       if (!live || busy.current || document.hidden) return;
       const next = arrivals.current.shift();
       if (!next) return;
-      const all = others();
-      const inView = all.filter((a) => live!.near({ x: a.home[0] }, -24));
-      const out = oldest(inView) ?? oldest(all);
       mark([next]);
-      if (out) {
-        live.leave(out);
-        await new Promise((done) => setTimeout(done, 900));
-        if (stopped) return;
+      const seen = oldest(others().filter((a) => inView(a.home)));
+      let place = freePlace();
+      if (place && seen && !inView(place)) {
+        // Somebody strolls over to the free place, so that the newcomer lands in view.
+        [seen.home, place] = [place, seen.home];
+      } else if (!place) {
+        // The town is full. The one who has been here the longest goes home for a while.
+        const out = seen ?? oldest(others());
+        if (out) {
+          live.leave(out);
+          await new Promise((done) => setTimeout(done, 900));
+          if (stopped) return;
+        }
+        place = seen?.home;
       }
-      await live.drop(next, inView.length ? out?.home : undefined);
-      if (!stopped) listReaders();
+      const animal = await live.drop(next, place);
+      if (stopped) return;
+      if (live.act.length === 1) live.hint(animal);
+      listReaders();
     };
     // Everybody gets a turn when there are more messages than places.
     const turn = async () => {
@@ -217,7 +227,7 @@ export function Town() {
         )[0];
       if (!next) return;
       const hidden = oldest(others().filter((a) => !live!.near(a)));
-      if (hidden) {
+      if (hidden && !freePlace()) {
         mark([fromPost(next)]);
         await live.swap(hidden, fromPost(next));
         if (!stopped) listReaders();
@@ -230,29 +240,21 @@ export function Town() {
       setClosed(answer.closed);
       const list = answer.posts;
       const fresh = take(list);
-      arrivals.current.push(...fresh.slice(0, 6).reverse().map(fromPost));
+      arrivals.current.push(...fresh.slice(0, 12).reverse().map(fromPost));
       // A message that was taken down leaves the map as well.
       const ids = new Set(list.map((p) => p.id));
       for (const a of [...live.act])
         if (a.c.post && !a.c.mine && !ids.has(a.c.post.id)) live.leave(a);
     };
 
-    let begun = false;
-    const start = (list: Post[]) => {
-      if (stopped || begun) return;
-      begun = true;
-      begin(list);
-    };
-    const late = setTimeout(() => start([]), 2500);
+    // The town shows up even when the messages are slow. It fills at once when they come.
+    const late = setTimeout(() => begin([]), 2500);
     fetchPosts().then((answer) => {
-      if (stopped) return;
+      clearTimeout(late);
+      if (stopped || (live && !answer)) return;
       setClosed(answer?.closed ?? false);
-      const list = answer?.posts;
-      if (!begun) start(list ?? []);
-      else if (list)
-        arrivals.current.push(
-          ...take(list).slice(0, 12).reverse().map(fromPost),
-        );
+      live?.stop();
+      begin(answer?.posts ?? []);
     });
     timers.push(
       setInterval(arrive, 2600),
@@ -408,12 +410,7 @@ export function Town() {
       )}
 
       {open && (
-        <Card
-          open={open}
-          now={now ?? 0}
-          onClose={close}
-          onFull={(src) => setFull(src)}
-        />
+        <Card open={open} onClose={close} onFull={(src) => setFull(src)} />
       )}
       {full && (
         <button
@@ -444,7 +441,7 @@ const pictureHeight = (height: number) =>
   Math.round(Math.max(130, Math.min(240, height * 0.29)));
 function roomFor(who: Someone, element: HTMLElement) {
   if (element.clientWidth >= wide) return 300;
-  const text = who.post?.text ?? petSays(who.pet!, 0);
+  const text = who.post?.text ?? "";
   const marks = /[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g;
   const letters = text.replace(marks, "").length;
   const lines = Math.ceil((letters * 9.4) / (element.clientWidth - 70));
@@ -454,12 +451,10 @@ function roomFor(who: Someone, element: HTMLElement) {
 
 function Card({
   open: { who, place, height, width },
-  now,
   onClose,
   onFull,
 }: {
   open: Open;
-  now: number;
   onClose: () => void;
   onFull: (src: string) => void;
 }) {
@@ -476,7 +471,6 @@ function Card({
     ? Math.max(20, Math.min(width - cardWidth - 20, place.x - cardWidth / 2))
     : 17;
   const tail = Math.max(14, Math.min(cardWidth - 42, place.x - left - 14));
-  const says = who.post?.text ?? petSays(who.pet!, now);
   const picture = photo && (
     <button
       type="button"
@@ -517,7 +511,7 @@ function Card({
         </header>
         <div className="body">
           {!isWide && picture}
-          <p>{says}</p>
+          <p>{who.post?.text}</p>
         </div>
       </div>
       <svg
