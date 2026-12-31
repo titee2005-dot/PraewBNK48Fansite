@@ -317,9 +317,10 @@ button {
   margin-bottom: -6px;
 }
 .find .both {
-  width: 121px;
-  height: 60px;
-  background: url("/images/countdown2026/c/duo2.webp") -968px -934px no-repeat;
+  width: 124px;
+  height: 63px;
+  margin-bottom: -3px;
+  background: url("/images/countdown2026/p/pair-1.webp") no-repeat;
 }
 .find .who {
   flex: 1;
