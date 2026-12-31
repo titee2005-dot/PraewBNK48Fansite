@@ -96,4 +96,4 @@ export function stroll(
 ): { stop: () => void; show: (hold?: number) => void };
 // The pictures of the town that a screen of this width needs before it can show anything.
 export function firstOnes(width: number): string[];
-export function pic(url: string): Promise<HTMLImageElement>;
+export function pic(url: string): Promise<HTMLImageElement | ImageBitmap>;

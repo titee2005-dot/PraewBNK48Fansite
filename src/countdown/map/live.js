@@ -11,9 +11,43 @@ const WW = 3000,
   O = 750,
   WH = 844,
   pics = {};
+// The sheets of the animals are decoded by a helper beside the page, where the browser has one.
+let helper;
+const asked = {};
+const decoded = (u) =>
+  new Promise((done) => {
+    if (helper === undefined)
+      try {
+        helper = new Worker("/images/countdown2026/decode-1.js");
+        helper.onmessage = ({ data: [v, i] }) => {
+          asked[v]?.(i);
+          delete asked[v];
+        };
+        helper.onerror = () => {
+          helper = null;
+          for (const v of Object.keys(asked)) {
+            asked[v]();
+            delete asked[v];
+          }
+        };
+      } catch {
+        helper = null;
+      }
+    if (!helper) return done();
+    const address = new URL(u, location.href).href;
+    asked[address] = done;
+    helper.postMessage(address);
+  });
 const pic = (u) =>
   pics[u] ||
-  (pics[u] = new Promise((r) => {
+  (pics[u] = new Promise(async (r) => {
+    if (u.includes("/c/")) {
+      const i = await decoded(u);
+      if (i) {
+        i.ok = 1;
+        return r(i);
+      }
+    }
     // A crowded network drops things. Three more tries, then it may be asked for again later.
     let tries = 0;
     const go = () => {
@@ -298,11 +332,18 @@ function mount(cv, o) {
     slow = 0,
     skip = 0;
   const r = mul(o.seed || 7);
-  const L = W.lights;
+  const L = Array.from({ length: WW / 100 + 1 }, () => []);
+  for (const l of W.lights)
+    for (
+      let n = max(0, floor((l[0] - l[2]) / 100));
+      n <= min(WW, l[0] + l[2]) / 100;
+      n++
+    )
+      L[n].push(l);
   const glow = (x, y) => {
     if (!night) return 1;
     let v = 0;
-    for (const l of L) {
+    for (const l of L[floor(cl(x, 0, WW) / 100)]) {
       const d = hypot((x - l[0]) / l[2], (y - l[1]) / l[3]);
       if (d < 1) v += (1 - d) * l[4] * 1.5;
     }
@@ -311,7 +352,7 @@ function mount(cv, o) {
   const parts = [],
     prints = [],
     P = (x, y, vx, vy, life, c, z, q) => {
-      if (parts.length < (slow ? 140 : 420))
+      if (parts.length < (slow ? 140 : 420) && near({ x }, 60))
         parts.push({ x, y, vx, vy, l: life, m: life, c, z, ...q });
     };
   // ---- the animals ----
@@ -774,7 +815,7 @@ function mount(cv, o) {
       pv = paved(a.x, a.y),
       w = a.pair ? SIDE : a.sp === "alpaca" ? 8 : 5,
       dx = a.foot % 2 ? w : -w;
-    if (sn) {
+    if (sn && near(a, 60)) {
       prints.push({
         x: a.x + dx * 0.8,
         y: a.y - (a.foot % 4 < 2 ? 0 : 2),
@@ -1154,16 +1195,7 @@ function mount(cv, o) {
     g.fillRect(-8, -7, 16, 12);
     g.fillRect(-7, -8, 14, 14);
     g.fillRect(-1, 6, 2, 2);
-    const I = ICON[(i * 7 + floor(a.bn)) % ICON.length];
-    g.fillStyle = I[0];
-    I[1].forEach((row, j) =>
-      [...row].forEach((c, n) => {
-        if (c !== ".") {
-          g.fillStyle = c === "#" ? I[0] : "#ffffff";
-          g.fillRect(n - 4, j - 5, 1, 1);
-        }
-      }),
-    );
+    g.drawImage(ICON[(i * 7 + floor(a.bn)) % ICON.length], -4, -5);
     g.restore();
   }
   const ICON = [
@@ -1183,7 +1215,18 @@ function mount(cv, o) {
       "#ff5f8a",
       [".##.##..", "#o#####.", "#######.", ".#####..", "..###...", "...#...."],
     ],
-  ];
+  ].map(([color, rows]) => {
+    const c = cloth(8, 6),
+      q = c.getContext("2d");
+    rows.forEach((row, y) =>
+      [...row].forEach((v, x) => {
+        if (v === ".") return;
+        q.fillStyle = v === "#" ? color : "#ffffff";
+        q.fillRect(x, y, 1, 1);
+      }),
+    );
+    return c;
+  });
   function part(p) {
     const a = min(1, (p.l / p.m) * 1.7) * (p.a ?? 1);
     g.globalAlpha = a;
@@ -1463,7 +1506,8 @@ function mount(cv, o) {
       const x = q[0] + sin(t * q[2] + q[3]) * 9 - X,
         y = (q[1] + t * 17 * q[2]) % WH;
       if (x < -4 || x > vw || (y < 330 && q[2] > 1.1)) continue;
-      g.globalAlpha = cl((420 - q[0]) / 90, 0, 0.9) * (y < 420 ? 0.6 : 1);
+      g.globalAlpha =
+        cl(min(q[0] - 310, 1180 - q[0]) / 90, 0, 0.9) * (y < 420 ? 0.6 : 1);
       g.fillStyle = "#fff";
       const z = q[2] > 1.15 ? 2 : 1;
       g.fillRect(R2(x), R2(y), z, z);
@@ -1506,47 +1550,62 @@ function mount(cv, o) {
     r() * 9,
     ["#ff8fb8", "#ffd36b", "#7fd0ff", "#b48cff", "#86eca0"][floor(r() * 5)],
   ]);
-  // Names never cover each other. In a crowd they take turns: one stays for a while, then the one
-  // that has waited longest gets the room.
-  let wrote = 0;
+  // A name stays with its animal all the time. Where two of them cross, the one in front is on top
+  // and the other one goes pale for that while. Each name is written once and then only copied.
+  let wrote = 0,
+    fonts = 0;
+  document.fonts?.addEventListener("loadingdone", () => fonts++, {
+    signal: off.signal,
+  });
   const rank = (a) =>
-    (a === pick || a === hint || a === follow ? 4 : 0) +
-    (a.sp === "duo" ? 3 : 0) +
-    (a.mine ? 2 : 0) +
-    (a.nl > 0.5 && a.nt < 5 ? 1 : 0);
+    (a === pick || a === hint || a === follow ? 4000 : 0) +
+    (a.sp === "duo" ? 3000 : a.mine ? 2000 : 0) +
+    a.y;
+  const sign = (a, f) => {
+    const key = f + "/" + dpr + "/" + fonts;
+    if (a.nk === key) return;
+    a.nk = key;
+    const font =
+      (a.mine || a.sp === "duo" ? "600 " : "500 ") +
+      f +
+      "px " +
+      (o.font || "sans-serif");
+    g.font = font;
+    a.nw = g.measureText(a.n).width / 2 + 3;
+    a.nc ??= cloth(1, 1);
+    a.nc.width = Math.ceil((a.nw * 2 + 6) * dpr);
+    a.nc.height = Math.ceil(f * 2.2 * dpr);
+    const q = a.nc.getContext("2d");
+    q.scale(dpr, dpr);
+    q.font = font;
+    q.textAlign = "center";
+    q.textBaseline = "middle";
+    q.lineJoin = "round";
+    q.lineWidth = 3.2;
+    q.strokeStyle = night ? "rgba(24,14,58,.82)" : "rgba(60,40,84,.7)";
+    q.strokeText(a.n, a.nw + 3, f * 1.1);
+    q.fillStyle = a.mine ? "#ffe27a" : a.sp === "duo" ? "#ffb9dc" : "#fff";
+    q.fillText(a.n, a.nw + 3, f * 1.1);
+  };
   function names(X) {
     const now = performance.now(),
-      gone = min(0.2, (now - wrote) / 1000),
-      fade = gone * 5,
+      soft = 1 - Math.exp((wrote - now) / 260),
       pairs = act.filter((p) => p.pair),
-      taken = [];
+      put = [];
     wrote = now;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.lineJoin = "round";
     const f = round(12 * min(1.25, s)),
       called = act.flatMap((a) =>
-        !a.in || a.out ? [] : (a.pair ?? (a.n ? [a] : [])),
+        !a.in || a.out || !near(a, 60) ? [] : (a.pair ?? (a.n ? [a] : [])),
       );
-    for (const a of called.sort(
-      (a, b) => rank(b) - rank(a) || (a.ns ?? 0) - (b.ns ?? 0) || b.y - a.y,
-    )) {
-      let x = (a.x - X) * s;
-      const y = (a.y - top + 8.5) * s;
-      if (x < -60 || x > cw + 60) continue;
-      g.font =
-        (a.mine || a.sp === "duo" ? "600 " : "500 ") +
-        f +
-        "px " +
-        (o.font || "sans-serif");
-      if (a.nf !== g.font) {
-        a.nf = g.font;
-        a.nw = g.measureText(a.n).width / 2 + 3;
-      }
+    for (const a of called.sort((a, b) => rank(b) - rank(a))) {
+      sign(a, f);
       // the two names stand side by side, each under its own feet
-      if (a.side) x += a.side * max(a.nw + 1, SIDE * s);
-      // no name is written across somebody who stands in front
+      const x = (a.x - X) * s + (a.side ? a.side * max(a.nw + 1, SIDE * s) : 0),
+        y = (a.y - top + 8.5) * s;
+      // no name is written across Praew and Monet
       const hidden = pairs.some(
         (p) =>
           a.y < p.y &&
@@ -1555,23 +1614,26 @@ function mount(cv, o) {
           y < (p.y - top) * s &&
           y > (p.y - p.m.top - top) * s,
       );
-      const clear =
-        !hidden &&
-        !taken.some(
-          (q) => abs(q[0] - x) < q[2] + a.nw && abs(q[1] - y) < f * 1.12,
-        );
-      if (clear) taken.push([x, y, a.nw]);
-      a.nl =
-        a.nl === undefined ? +clear : cl(a.nl + (clear ? fade : -fade), 0, 1);
-      a.nt = a.nl ? (a.nt ?? 0) + gone : 0;
-      if (a.nl > 0.5) a.ns = now;
-      if (!a.nl) continue;
+      const crossed = put.some(
+          (q) =>
+            abs(q[1] - x) < (q[0].nw + a.nw) * 0.86 && abs(q[2] - y) < f * 0.9,
+        ),
+        want = hidden ? 0 : crossed ? 0.5 : 1;
+      a.nl = a.nl === undefined ? want : a.nl + (want - a.nl) * soft;
+      put.push([a, x, y]);
+    }
+    for (const [a, x, y] of put.reverse()) {
+      if (a.nl < 0.02) continue;
       g.globalAlpha = a.nl;
-      g.lineWidth = 3.2;
-      g.strokeStyle = night ? "rgba(24,14,58,.82)" : "rgba(60,40,84,.7)";
-      g.strokeText(a.n, x, y);
-      g.fillStyle = a.mine ? "#ffe27a" : a.sp === "duo" ? "#ffb9dc" : "#fff";
-      g.fillText(a.n, x, y);
+      const w = a.nc.width / dpr,
+        h = a.nc.height / dpr;
+      g.drawImage(
+        a.nc,
+        round((x - w / 2) * dpr) / dpr,
+        round((y - h / 2) * dpr) / dpr,
+        w,
+        h,
+      );
     }
     g.globalAlpha = 1;
     if (pick) return;
@@ -1944,6 +2006,7 @@ function mount(cv, o) {
         !used.has(u) &&
         pics[u + "#"]
       ) {
+        pics[u + "#"].close?.();
         delete pics[u];
         delete pics[u + "#"];
       }
@@ -2182,7 +2245,7 @@ function stroll(cv, o) {
     k = o.kind || "n",
     U = (n) => o.art(n, k),
     D = max(2, min(3, window.devicePixelRatio || 1));
-  for (const n of ["ground", "mid", "front"]) pic(U(n));
+  for (const n of ["ground-b", "mid-b", "front"]) pic(U(n));
   const g = cv.getContext("2d"),
     tm = cloth(150, 170),
     tg = tm.getContext("2d"),
