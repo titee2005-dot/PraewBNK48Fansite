@@ -51,7 +51,6 @@ export async function postFrom(form: FormData) {
   if (!isId(id) || !isLook(look))
     throw new Refused("เกิดข้อผิดพลาด โหลดหน้าใหม่แล้วลองอีกครั้ง");
   if (!name) throw new Refused("ใส่ชื่อก่อนส่งนะ");
-  if (!text) throw new Refused("เขียนข้อความก่อนส่งนะ");
   const problem = problemWith(name) ?? problemWith(text);
   if (problem) throw new Refused(problem);
   const post: Post = { id, name, text, look, at: Date.now() };

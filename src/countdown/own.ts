@@ -14,6 +14,18 @@ export function readOwn(): Own[] {
     return [];
   }
 }
+// What was taken down is forgotten here too. A list asked for just before sending may not have the
+// newest one yet, so that one gets a minute.
+export function keepOwn(ids: Set<string>) {
+  const list = readOwn();
+  const kept = list.filter(
+    (own) => ids.has(own.id) || Date.now() - own.at < 60_000,
+  );
+  if (kept.length === list.length) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(kept));
+  } catch {}
+}
 export function saveOwn(own: Own) {
   const list = [own, ...readOwn().filter((o) => o.id !== own.id)].slice(0, 3);
   // A full or closed storage only means the visitor will not see it after a reload.

@@ -174,7 +174,7 @@ function Messages() {
                   <time dateTime={new Date(post.at).toISOString()}>
                     {clock.format(post.at)}
                   </time>
-                  <p>{post.text}</p>
+                  {post.text && <p>{post.text}</p>}
                 </div>
               </div>
               {post.photo && (

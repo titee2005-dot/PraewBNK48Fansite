@@ -17,9 +17,9 @@ import {
   phaseAt,
   secondsLeft,
 } from "./map/time";
-import { homes, settle, type Post, type Someone } from "./map/town";
+import { homes, settle, tells, type Post, type Someone } from "./map/town";
 import world from "./map/world.json";
-import { readOwn, saveOwn, type Own } from "./own";
+import { keepOwn, readOwn, saveOwn, type Own } from "./own";
 import { Cross } from "./icons";
 import { Write } from "./Write";
 
@@ -119,7 +119,7 @@ export function Town() {
     const timers: ReturnType<typeof setInterval>[] = [];
     const known = new Set<string>();
     const listReaders = () =>
-      setReaders(live!.act.filter((a) => a.c.post && !a.out));
+      setReaders(live!.act.filter((a) => tells(a.c) && !a.out));
     const mark = (list: Someone[]) => {
       for (const { post } of list)
         if (post) shown.current.set(post.id, clock.current);
@@ -152,7 +152,7 @@ export function Town() {
         hintText: "แตะเพื่ออ่าน",
         ...moodAt(clock.current),
         onReady: () => setReady(kind),
-        reads: (c) => !!c.post,
+        reads: tells,
         room: (c) => roomFor(c, element),
         onPick: (animal, place) =>
           setOpen(
@@ -166,7 +166,7 @@ export function Town() {
               : null,
           ),
       });
-      live.hint(live.act[0] ?? null);
+      live.hint(live.act.find((a) => tells(a.c)) ?? null);
       listReaders();
     };
 
@@ -211,7 +211,8 @@ export function Town() {
       }
       const animal = await live.drop(next, place);
       if (stopped) return;
-      if (live.act.length === 1) live.hint(animal);
+      if (animal && live.act.every((a) => a === animal || !tells(a.c)))
+        live.hint(tells(animal.c) ? animal : null);
       listReaders();
     };
     // Everybody gets a turn when there are more messages than places.
@@ -239,13 +240,18 @@ export function Town() {
       if (!answer || stopped || !live) return;
       setClosed(answer.closed);
       const list = answer.posts;
+      const ids = new Set(list.map((p) => p.id));
+      keepOwn(ids);
       const fresh = take(list);
       arrivals.current.push(...fresh.slice(0, 12).reverse().map(fromPost));
       // A message that was taken down leaves the map as well.
-      const ids = new Set(list.map((p) => p.id));
+      for (const { id } of readOwn()) ids.add(id);
       for (const a of [...live.act])
-        if (a.c.post && !a.c.mine && !ids.has(a.c.post.id)) live.leave(a);
+        if (a.c.post && !ids.has(a.c.post.id)) live.leave(a);
+      listReaders();
     };
+    // Back from another tab or app: what changed in the meantime shows at once.
+    document.addEventListener("visibilitychange", look);
 
     // The town shows up even when the messages are slow. It fills at once when they come.
     const late = setTimeout(() => begin([]), 2500);
@@ -253,6 +259,7 @@ export function Town() {
       clearTimeout(late);
       if (stopped || (live && !answer)) return;
       setClosed(answer?.closed ?? false);
+      if (answer) keepOwn(new Set(answer.posts.map((p) => p.id)));
       live?.stop();
       begin(answer?.posts ?? []);
     });
@@ -264,6 +271,7 @@ export function Town() {
     return () => {
       stopped = true;
       clearTimeout(late);
+      document.removeEventListener("visibilitychange", look);
       timers.forEach(clearInterval);
       live?.stop();
       map.current = null;
@@ -326,7 +334,7 @@ export function Town() {
     setWriting(false);
     setSent(true);
     map.current?.drop(fromOwn(own)).then((animal) => {
-      if (animal) setReaders((list) => [...list, animal]);
+      if (animal && tells(animal.c)) setReaders((list) => [...list, animal]);
     });
   };
   useEffect(() => {
@@ -345,7 +353,7 @@ export function Town() {
         ref={canvas}
         className={"map" + (ready === kind ? " ready" : "")}
         role="img"
-        aria-label="เมืองริมน้ำคืนข้ามปี มีสัตว์น่ารักเดินอยู่ ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวที่มีชื่อเพื่ออ่านข้อความ"
+        aria-label="เมืองริมน้ำคืนข้ามปี มีสัตว์น่ารักเดินอยู่ ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
         tabIndex={0}
         onKeyDown={(event) => {
           const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -388,7 +396,7 @@ export function Town() {
       {quiet && !closed && phase !== "ten" && phase !== "party" && (
         <div className="foot">
           <button type="button" className="main" onClick={write}>
-            <span>เขียนถึงปี 2026</span>
+            <span>สร้างตัวละคร</span>
           </button>
         </div>
       )}
@@ -402,7 +410,8 @@ export function Town() {
                 onFocus={() => map.current?.look(animal)}
                 onClick={() => map.current?.tap(animal)}
               >
-                อ่านข้อความของ {animal.c.name}
+                {animal.c.post?.text ? "อ่านข้อความของ " : "ดูภาพของ "}
+                {animal.c.name}
               </button>
             </li>
           ))}
@@ -446,7 +455,7 @@ function roomFor(who: Someone, element: HTMLElement) {
   const letters = text.replace(marks, "").length;
   const lines = Math.ceil((letters * 9.4) / (element.clientWidth - 70));
   const photo = who.post?.photo ? pictureHeight(element.clientHeight) : 0;
-  return 40 + 56 + photo + lines * 29 + 36;
+  return 40 + 56 + photo + (lines && lines * 29 + 36);
 }
 
 function Card({
@@ -486,7 +495,7 @@ function Card({
   return (
     <section
       role="dialog"
-      aria-label={"ข้อความจาก " + who.name}
+      aria-label={(who.post?.text ? "ข้อความจาก " : "ภาพจาก ") + who.name}
       className={"card" + (isWide && photo ? " beside" : "")}
       style={{
         left,
@@ -511,7 +520,7 @@ function Card({
         </header>
         <div className="body">
           {!isWide && picture}
-          <p>{who.post?.text}</p>
+          {who.post?.text && <p>{who.post.text}</p>}
         </div>
       </div>
       <svg

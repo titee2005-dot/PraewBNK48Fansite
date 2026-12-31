@@ -17,6 +17,9 @@ export type Someone = {
   mine?: boolean;
   post?: Post;
 };
+// A name is enough to be on the map. Only somebody who wrote something or added a picture has a
+// card to open; the others wave when they are tapped.
+export const tells = (who: Someone) => !!(who.post?.text || who.post?.photo);
 export const homes: Home[] = Array.from({ length: 32 }, (_, n) => [
   Math.round(56 + n * 44.8),
   [704, 646, 728, 676][n % 4],
@@ -26,7 +29,7 @@ export const homes: Home[] = Array.from({ length: 32 }, (_, n) => [
 const middle = 750;
 const far = (home: Home) => Math.abs(home[0] - middle);
 
-// Every animal belongs to a message. They live nearest the gate, newest first.
+// Every animal belongs to a visitor. They live nearest the gate, newest first.
 export function settle(posts: Someone[]) {
   const places = [...homes].sort((a, b) => far(a) - far(b));
   return posts

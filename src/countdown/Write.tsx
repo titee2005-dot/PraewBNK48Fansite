@@ -151,11 +151,9 @@ export function Write({
   async function send() {
     const name = draft.name.trim();
     const text = draft.text.trim();
-    if (!name || !text) {
-      setProblem(name ? "เขียนข้อความก่อนส่งนะ" : "ใส่ชื่อก่อนส่งนะ");
-      box.current
-        ?.querySelector<HTMLElement>(name ? "textarea" : "input[type=text]")
-        ?.focus();
+    if (!name) {
+      setProblem("ใส่ชื่อก่อนส่งนะ");
+      box.current?.querySelector<HTMLElement>("input[type=text]")?.focus();
       return;
     }
     setProblem("");
@@ -200,7 +198,7 @@ export function Write({
         ...(photo && { photo: photo.size }),
       });
     } catch {
-      setProblem("ส่งไม่ไป เน็ตอาจสะดุด ข้อความยังอยู่ กดส่งอีกครั้งได้เลย");
+      setProblem("ส่งไม่ไป เน็ตอาจสะดุด ที่กรอกไว้ยังอยู่ กดส่งอีกครั้งได้เลย");
       setState("");
     }
   }
@@ -318,7 +316,9 @@ export function Write({
             </label>
             <label>
               <span className="count">
-                ข้อความ
+                <span>
+                  ข้อความ <small>ไม่เขียนก็ได้</small>
+                </span>
                 <small>
                   {draft.text.length}/{longestText}
                 </small>
