@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  layers,
+  firstOnes,
   mount,
   pic,
   type Animal,
@@ -27,7 +27,8 @@ import {
 } from "./map/town";
 import world from "./map/world.json";
 import { keepOwn, readOwn, saveOwn, type Own } from "./own";
-import { Cross } from "./icons";
+import { Find, Portrait } from "./Find";
+import { Cross, Glass } from "./icons";
 import { Write } from "./Write";
 
 const fromPost = (post: Post): Someone => ({
@@ -100,6 +101,10 @@ export function Town() {
   const clock = useRef(0);
   const [open, setOpen] = useState<Open | null>(null);
   const [writing, setWriting] = useState(false);
+  const [finding, setFinding] = useState<Animal<Someone>[] | null>(null);
+  // The look of the visitor's own animal, once it is on the map.
+  const [mine, setMine] = useState("");
+  const visit = useRef(0);
   const [closed, setClosed] = useState(false);
   const [sent, setSent] = useState(false);
   const [full, setFull] = useState<string | null>(null);
@@ -113,8 +118,8 @@ export function Town() {
     clock.current = now ?? 0;
   }, [now]);
   useEffect(() => {
-    busy.current = writing || !!open;
-  }, [writing, open]);
+    busy.current = writing || !!open || !!finding;
+  }, [writing, open, finding]);
 
   // The town itself. Night and day are two pictures, so it starts again when the sun comes up.
   useEffect(() => {
@@ -122,11 +127,13 @@ export function Town() {
     let stopped = false;
     let live: LiveMap<Someone> | null = null;
     // The pictures start loading now. The messages arrive in the meantime.
-    for (const layer of layers) pic(mapArt(layer, kind));
+    for (const layer of firstOnes(innerWidth)) pic(mapArt(layer, kind));
     const timers: ReturnType<typeof setInterval>[] = [];
     const known = new Set<string>();
-    const listReaders = () =>
+    const listReaders = () => {
       setReaders(live!.act.filter((a) => tells(a.c) && !a.out));
+      setMine(live!.act.find((a) => a.c.mine && !a.out)?.c.id ?? "");
+    };
     const mark = (list: Someone[]) => {
       for (const { post } of list)
         if (post) shown.current.set(post.id, clock.current);
@@ -157,6 +164,7 @@ export function Town() {
         sleepy: kind === "m" && firstDay(clock.current),
         font: getComputedStyle(element).fontFamily,
         hintText: "แตะเพื่ออ่าน",
+        mineText: "ของฉัน",
         ...moodAt(clock.current),
         onReady: () => setReady(kind),
         reads: tells,
@@ -309,7 +317,10 @@ export function Town() {
     const press = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         if (full) setFull(null);
-        else close();
+        else {
+          close();
+          setFinding(null);
+        }
       }
     };
     addEventListener("keydown", press);
@@ -326,8 +337,23 @@ export function Town() {
     setWriting(false);
     setSent(true);
     map.current?.drop(fromOwn(own)).then((animal) => {
-      if (animal && tells(animal.c)) setReaders((list) => [...list, animal]);
+      if (!animal) return;
+      setMine(own.look);
+      if (tells(animal.c)) setReaders((list) => [...list, animal]);
     });
+  };
+  const search = () => {
+    close();
+    setFinding(map.current?.act.filter((a) => !a.out) ?? []);
+  };
+  const goTo = (animal: Animal<Someone>) => {
+    setFinding(null);
+    map.current?.find(animal);
+  };
+  // Somebody with several animals visits one after the other.
+  const goToMine = () => {
+    const own = map.current?.act.filter((a) => a.c.mine && !a.out) ?? [];
+    if (own.length) goTo(own[visit.current++ % own.length]);
   };
   useEffect(() => {
     if (!sent) return;
@@ -335,7 +361,7 @@ export function Town() {
     return () => clearTimeout(timer);
   }, [sent]);
 
-  const quiet = !open && !writing;
+  const quiet = !open && !writing && !finding;
   const greeting = phase !== null && phase !== "count" && phase !== "ten";
   return (
     <main className={"town" + (kind === "m" ? " isDay" : "")}>
@@ -385,10 +411,32 @@ export function Town() {
         </div>
       )}
 
-      {quiet && !closed && phase !== "ten" && phase !== "party" && (
+      {quiet && ready && phase !== "ten" && phase !== "party" && (
         <div className="foot">
-          <button type="button" className="main" onClick={write}>
-            <span>สร้างตัวละคร</span>
+          {mine && (
+            <button
+              type="button"
+              className="side"
+              aria-label="ไปหาตัวของฉัน"
+              onClick={goToMine}
+            >
+              <Portrait look={mine} height={34} />
+              <span>ตัวฉัน</span>
+            </button>
+          )}
+          {!closed && (
+            <button type="button" className="main" onClick={write}>
+              <span>สร้างตัวละคร</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="side"
+            aria-label="ค้นหาตัวละคร"
+            onClick={search}
+          >
+            <Glass />
+            <span>ค้นหา</span>
           </button>
         </div>
       )}
@@ -424,6 +472,9 @@ export function Town() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={full} alt="" />
         </button>
+      )}
+      {finding && (
+        <Find people={finding} onClose={() => setFinding(null)} onFind={goTo} />
       )}
       {writing && (
         <Write
@@ -461,11 +512,9 @@ function Card({
 }) {
   const isWide = width >= wide;
   const own = who.mine ? (who.post as Own) : null;
-  const photo = own
-    ? own.picture
-    : who.post?.photo
-      ? "/countdown2026/photo/" + who.post.id
-      : "";
+  const photo =
+    own?.picture ||
+    (who.post?.photo ? "/countdown2026/photo/" + who.post.id : "");
   const bottom = Math.max(18, Math.round(height - place.head + 23));
   const cardWidth = isWide ? (photo ? 580 : 420) : width - 34;
   const left = isWide

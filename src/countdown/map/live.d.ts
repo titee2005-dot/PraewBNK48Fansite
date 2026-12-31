@@ -45,6 +45,7 @@ export type MapOptions<T> = Mood & {
   sleepy?: boolean;
   font?: string;
   hintText?: string;
+  mineText?: string;
   reads: (c: T) => boolean;
   room: (c: T) => number;
   onReady?: () => void;
@@ -63,6 +64,8 @@ export type LiveMap<T> = {
   set: (mood: Mood) => void;
   hint: (a: Animal<T> | null) => void;
   look: (a: Animal<T>) => void;
+  // The camera goes to somebody and stays with them until the map is touched.
+  find: (a: Animal<T>) => void;
   pan: (dx: number) => void;
   stop: () => void;
   stat: () => {
@@ -91,5 +94,6 @@ export function stroll(
     x?: number;
   },
 ): { stop: () => void; show: (hold?: number) => void };
-export const layers: string[];
+// The pictures of the town that a screen of this width needs before it can show anything.
+export function firstOnes(width: number): string[];
 export function pic(url: string): Promise<HTMLImageElement>;

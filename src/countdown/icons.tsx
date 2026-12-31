@@ -26,3 +26,11 @@ export const Cross = () => icon(cross);
 export const Back = () => icon(arrow);
 export const Picture = () =>
   icon("M3 4h18v16H3zM5 6v8h2v-2h2v-2h2v2h2v2h2v-2h2v2h2V6zM7 7h2v2H7z", true);
+// A magnifying glass, and a letter for somebody who wrote something.
+export const Glass = () =>
+  icon(
+    "M7 3h7v2h2v2h2v7h-2v1h2v2h2v2h2v3h-3v-2h-2v-2h-2v-2h-1v2H7v-2H5v-2H3V7h2V5h2zM7 6v1H6v7h1v1h7v-1h1V7h-1V6z",
+    true,
+  );
+export const Letter = () =>
+  icon("M3 5h18v14H3zM5 9v8h14V9h-2v2h-2v2H9v-2H7V9zM7 7v2h2v2h6V9h2V7z", true);

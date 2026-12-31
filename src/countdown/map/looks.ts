@@ -95,7 +95,7 @@ export const wearOf = (look: string) => look.split("-")[2];
 // The pictures. A changed picture needs a new folder name, because browsers keep them for a month.
 const art = "/images/countdown2026/";
 // The layers that grew with the town have new names, because phones keep pictures for a month.
-const wide = /^(ground|mid|front|hem)$/;
+const wide = /^(front|hem)$/;
 export const mapArt = (name: string, kind: string) =>
   `${art}w/${name}${wide.test(name) ? 2 : ""}_${kind}.webp`;
 export const sheetUrl = (look: string) => `${art}c/${look}.webp`;

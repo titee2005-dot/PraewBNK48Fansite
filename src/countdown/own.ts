@@ -1,15 +1,17 @@
 import { isLook } from "./map/looks";
 import type { Post } from "./map/town";
 
-// What this visitor sent, kept on their own device so they can always see it on the map.
+// What this visitor sent, remembered by their own browser, so the map can show which one is theirs.
 export type Own = Post & { picture: string };
 const key = "praew-2026-own";
-const week = 7 * 86400_000;
+// Pictures take much of the little room a page gets, so only the newest keep theirs here.
+const most = 12;
+const pictures = 3;
 
 export function readOwn(): Own[] {
   try {
     const list = JSON.parse(localStorage.getItem(key) ?? "[]") as Own[];
-    return list.filter((own) => isLook(own.look) && Date.now() - own.at < week);
+    return list.filter((own) => isLook(own.look));
   } catch {
     return [];
   }
@@ -27,13 +29,18 @@ export function keepOwn(ids: Set<string>) {
   } catch {}
 }
 export function saveOwn(own: Own) {
-  const list = [own, ...readOwn().filter((o) => o.id !== own.id)].slice(0, 3);
-  // A full or closed storage only means the visitor will not see it after a reload.
+  const list = [own, ...readOwn().filter((o) => o.id !== own.id)]
+    .slice(0, most)
+    .map((o, i) => (i < pictures ? o : { ...o, picture: "" }));
+  // When the room is full the pictures come from the site instead.
   try {
     localStorage.setItem(key, JSON.stringify(list));
   } catch {
     try {
-      localStorage.setItem(key, JSON.stringify([{ ...own, picture: "" }]));
+      localStorage.setItem(
+        key,
+        JSON.stringify(list.map((o) => ({ ...o, picture: "" }))),
+      );
     } catch {}
   }
 }

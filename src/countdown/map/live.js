@@ -28,11 +28,43 @@ const pic = (u) =>
         delete pics[u];
         r(i);
       };
+      // the town comes before those who walk in it
+      if (u.includes("/w/")) i.fetchPriority = "high";
       i.src = u;
     };
     go();
   }).then((i) => (pics[u + "#"] = i)));
-const layers = ["sky", "far", "river", "ground", "mid", "front", "hem", "bits"];
+// The ground and what stands far back on it are cut into three pieces, 1000 wide each. A phone
+// begins with the one in the middle, the others follow.
+const PIECE = 1000;
+const layers = [
+  "sky",
+  "far",
+  "river",
+  "ground-b",
+  "mid-b",
+  "front",
+  "hem",
+  "bits",
+];
+const sides = ["ground-a", "ground-c", "mid-a", "mid-c"];
+const firstOnes = (width) =>
+  width > PIECE - 100 ? [...layers, ...sides] : layers;
+// draws the pieces that are in view; says whether all of them are here
+const land = (g, U, name, y, x, w, shift = x) => {
+  let all = true;
+  [..."abc"].forEach((n, i) => {
+    if (i * PIECE > x + w || (i + 1) * PIECE < x) return;
+    const u = U(name + "-" + n),
+      p = got(u);
+    if (p) g.drawImage(p, i * PIECE - shift, y);
+    else {
+      all = false;
+      pic(u);
+    }
+  });
+  return all;
+};
 const got = (u) => {
   const i = pics[u + "#"];
   return i && i.ok ? i : null;
@@ -220,11 +252,34 @@ function mount(cv, o) {
   const U = (n) => o.art(n, k);
   // The town appears when all of it is here, never half painted.
   let ready = false;
-  Promise.all(layers.map((n) => pic(U(n)))).then(() => {
+  Promise.all(firstOnes(vw).map((n) => pic(U(n)))).then(() => {
     if (!live) return;
     ready = true;
     o.onReady?.();
+    ahead();
   });
+  // Once the first view is there the rest is fetched, one after the other and the nearest first, so
+  // that a swipe finds everything ready.
+  const ahead = async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    await Promise.all(act.filter((a) => near(a)).map((a) => pic(a.u)));
+    for (const n of sides) await pic(U(n));
+    if (navigator.connection?.saveData) return;
+    const here = new Set();
+    while (live) {
+      const far = (a) => abs(a.x - cam - vw / 2),
+        a = act
+          .filter((q) => !here.has(q.u) && !pics[q.u])
+          .sort((p, q) => far(p) - far(q))[0];
+      if (a && !document.hidden) {
+        here.add(a.u);
+        await fetch(a.u, { priority: "low" })
+          .then((q) => q.blob())
+          .catch(() => {});
+        await wait(60);
+      } else await wait(4000);
+    }
+  };
   const off = new AbortController();
   let aim = null,
     vel = 0,
@@ -235,6 +290,7 @@ function mount(cv, o) {
     live = true,
     vis = true,
     pick = null,
+    follow = null, // the camera stays with this one until the map is touched
     hint = null,
     flash = [0, 0, 0, 0],
     hue = [0, 0, 0],
@@ -320,21 +376,30 @@ function mount(cv, o) {
   });
   // the ones in view first, everybody else a moment later
   const near = (a, edge = 90) => abs(a.x - cam - vw / 2) < vw / 2 + edge;
-  for (const a of act) if (near(a)) pic(a.u);
+  const middle = cam + vw / 2;
+  for (const a of act
+    .filter((a) => near(a))
+    .sort((p, q) => abs(p.x - middle) - abs(q.x - middle)))
+    pic(a.u);
   // A crowd of hundreds would fill the memory of a phone, so only those around the view keep theirs.
   const rest = setInterval(() => {
     for (const a of act) if (near(a, 130)) pic(a.u);
     tidy();
   }, 1500);
-  const free = (x, y) =>
-    !W.rects.some(
-      (q) =>
-        !/jar|balls|bench|basket|fire/.test(q.k) &&
-        x > q.x + q.w * 0.12 - 10 &&
-        x < q.x + q.w * 0.88 + 10 &&
-        y > q.b - 10 &&
-        y < q.b + 5,
-    ) && !(hypot((x - 1306 - O) / 104, (y - 704) / 38) < 1);
+  // What stands in the way, sorted into strips of 100, because this is asked thousands of times.
+  const blocks = Array.from({ length: WW / 100 + 1 }, () => []);
+  for (const q of W.rects)
+    if (!/jar|balls|bench|basket|fire/.test(q.k)) {
+      const from = q.x + q.w * 0.12 - 10,
+        to = q.x + q.w * 0.88 + 10;
+      for (let n = max(0, floor(from / 100)); n <= min(WW, to) / 100; n++)
+        blocks[n].push([from, to, q.b - 10, q.b + 5]);
+    }
+  const free = (x, y) => {
+    for (const q of blocks[floor(cl(x, 0, WW) / 100)])
+      if (x > q[0] && x < q[1] && y > q[2] && y < q[3]) return false;
+    return hypot((x - 1306 - O) / 104, (y - 704) / 38) >= 1;
+  };
   const room = (a, x, y) => {
     let m = 9;
     for (const b of act) {
@@ -1073,7 +1138,7 @@ function mount(cv, o) {
   }
   function bubble(a) {
     const i = a.k;
-    if (a.b <= 0 || a.pair) return;
+    if (a.b <= 0 || a.pair || a.mine) return;
     const p = a.b > 2.3 ? (2.6 - a.b) / 0.3 : a.b < 0.25 ? a.b / 0.25 : 1,
       x = R2(a.x + a.dir * 4),
       y = R2(a.y - a.m.top - 13 - sin(t * 3 + i) * 1.2);
@@ -1289,8 +1354,9 @@ function mount(cv, o) {
         R2(426 + ((n * 37) % 26) + sin(t * 1.6 + n) * 0.6),
       );
     }
-    if ((i = I("ground")))
-      g.drawImage(i, X, 0, vw, WH - 452, 0, 452, vw, WH - 452);
+    g.fillStyle = night ? "#34406e" : "#a9d38a";
+    if (X < PIECE || X + vw > 2 * PIECE) g.fillRect(0, 452, vw, WH - 452);
+    land(g, U, "ground", 452, X, vw);
     // the last train of the year
     const tx = -260 + ((t + 14) % 60) * 62;
     if (tx < WW + 260) {
@@ -1331,7 +1397,7 @@ function mount(cv, o) {
         R2(460 + sin(a) * 82 + 21 + sin(t * 1.4 + n) * 0.4),
       );
     }
-    if ((i = I("mid"))) g.drawImage(i, X, 0, vw, 330, 0, 300, vw, 330);
+    land(g, U, "mid", 300, X, vw);
     B(o.y27 ? "g27" : "g26", 750 + O - X, 606);
     if (slow < 2) smoke();
     // animals and things, the nearest last
@@ -1341,7 +1407,11 @@ function mount(cv, o) {
       if (q.x + q.w > X - 10 && q.x < X + vw + 10) li.push([q.b, 0, q]);
     for (const a of act)
       if (a.x > X - 70 && a.x < X + vw + 70)
-        li.push([a === pick ? WH : a.y, 1, a]);
+        li.push([
+          a === pick || (a === follow && a.st !== "walk") ? WH : a.y,
+          1,
+          a,
+        ]);
     li.sort((a, b) => a[0] - b[0]);
     g.save();
     g.translate(-X, 0);
@@ -1440,7 +1510,7 @@ function mount(cv, o) {
   // that has waited longest gets the room.
   let wrote = 0;
   const rank = (a) =>
-    (a === pick || a === hint ? 4 : 0) +
+    (a === pick || a === hint || a === follow ? 4 : 0) +
     (a.sp === "duo" ? 3 : 0) +
     (a.mine ? 2 : 0) +
     (a.nl > 0.5 && a.nt < 5 ? 1 : 0);
@@ -1504,39 +1574,37 @@ function mount(cv, o) {
       g.fillText(a.n, x, y);
     }
     g.globalAlpha = 1;
-    if (hint && !near(hint, -8))
+    if (pick) return;
+    if (hint && hint !== follow && !near(hint, -8))
       hint =
         act.find((a) => a.in && !a.out && near(a, -60) && o.reads(a.c)) ?? hint;
-    if (
-      hint &&
-      !pick &&
-      hint.in &&
-      near(hint, -8) &&
-      act.includes(hint) &&
-      o.hintText
-    ) {
-      const a = hint;
-      g.font = "500 14px " + (o.font || "sans-serif");
-      const w = round(g.measureText(o.hintText).width) + 22,
-        x = round(cl((a.x - X) * s, w / 2 + 8, cw - w / 2 - 8)),
-        y = round((a.y - a.m.top - top) * s - 32 - sin(t * 3) * 2),
-        h = 30;
-      g.fillStyle = "#2a1d4a";
-      g.fillRect(x - w / 2 - 2, y - h / 2, w + 4, h);
-      g.fillRect(x - w / 2, y - h / 2 - 2, w, h + 4);
-      g.fillStyle = "#fffaf0";
-      g.fillRect(x - w / 2, y - h / 2, w, h);
-      const p = round((a.x - X) * s);
-      g.fillStyle = "#2a1d4a";
-      g.fillRect(p - 6, y + h / 2, 12, 4);
-      g.fillRect(p - 4, y + h / 2 + 4, 8, 2);
-      g.fillStyle = "#fffaf0";
-      g.fillRect(p - 4, y + h / 2, 8, 4);
-      g.fillStyle = "#2a1d4a";
-      g.fillRect(p - 2, y + h / 2 + 4, 4, 2);
-      g.fillStyle = "#33204f";
-      g.fillText(o.hintText, x, y + 1);
-    }
+    if (hint && !hint.mine && !hint.pair && act.includes(hint))
+      tag(hint, o.reads(hint.c) ? o.hintText : hint.n, "#fffaf0");
+    for (const a of act) if (a.mine) tag(a, o.mineText, "#ffd45e");
+  }
+  // a little sign above somebody's head
+  function tag(a, text, paper) {
+    if (!text || !a.in || a.out || !near(a, -8)) return;
+    g.font = "500 14px " + (o.font || "sans-serif");
+    const w = round(g.measureText(text).width) + 22,
+      x = round(cl((a.x - R2(cam)) * s, w / 2 + 8, cw - w / 2 - 8)),
+      y = round((a.y - a.z - a.m.top - top) * s - 32 - sin(t * 3) * 2),
+      h = 30;
+    g.fillStyle = "#2a1d4a";
+    g.fillRect(x - w / 2 - 2, y - h / 2, w + 4, h);
+    g.fillRect(x - w / 2, y - h / 2 - 2, w, h + 4);
+    g.fillStyle = paper;
+    g.fillRect(x - w / 2, y - h / 2, w, h);
+    const p = round((a.x - R2(cam)) * s);
+    g.fillStyle = "#2a1d4a";
+    g.fillRect(p - 6, y + h / 2, 12, 4);
+    g.fillRect(p - 4, y + h / 2 + 4, 8, 2);
+    g.fillStyle = paper;
+    g.fillRect(p - 4, y + h / 2, 8, 4);
+    g.fillStyle = "#2a1d4a";
+    g.fillRect(p - 2, y + h / 2 + 4, 4, 2);
+    g.fillStyle = "#33204f";
+    g.fillText(text, x, y + 1);
   }
   function flame(x, y) {
     for (let n = 0; n < (slow ? 10 : 20); n++) {
@@ -1741,6 +1809,8 @@ function mount(cv, o) {
       cam = cl(cam + vel * dt, 0, WW - vw);
       vel *= Math.pow(0.02, dt);
     }
+    if (follow && (pick || follow.out || !act.includes(follow))) follow = null;
+    if (follow) aim = cl(follow.x - vw / 2, 0, WW - vw);
     if (aim != null && !drag) {
       cam += (aim - cam) * min(1, dt * 5.5);
       if (abs(aim - cam) < 0.3) aim = null;
@@ -1771,6 +1841,7 @@ function mount(cv, o) {
   };
   let calm = 0;
   const settle = () => {
+    if (follow) aim = cl(follow.x - vw / 2, 0, WW - vw);
     if (aim != null) cam = aim;
     aim = null;
     lift = liftTo;
@@ -1906,11 +1977,16 @@ function mount(cv, o) {
   };
   cv.style.touchAction = "pan-y pinch-zoom";
   cv.style.cursor = "grab";
+  const letGo = () => {
+    if (follow && hint === follow && !o.reads(hint.c)) hint = null;
+    follow = null;
+  };
   const dn = (e) => {
       const p = pos(e);
       drag = { p, cam, m: 0, x: p[0], t: performance.now() };
       vel = 0;
       aim = null;
+      letGo();
       try {
         cv.setPointerCapture(e.pointerId);
       } catch {}
@@ -1983,25 +2059,25 @@ function mount(cv, o) {
       a.t = 0;
     }
   };
+  const greet = (a, calm, len = 1.8) => {
+    a.b = 0;
+    a.st = hello(a);
+    a.way = null;
+    a.t = 0;
+    a.len = a.pair ? dur(a, a.st) : len;
+    if (calm) return;
+    a.vz = 92;
+    a.z = 0.1;
+    if (a.pair) for (let n = 0; n < 16; n++) twinkle(a);
+    else
+      for (let n = 0; n < 7; n++)
+        heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);
+    puff(a, 4);
+  };
   const tap = (a, calm) => {
     const reads = a && o.reads(a.c);
     if (pick && pick !== a) release();
-    if (a) {
-      a.b = 0;
-      a.st = hello(a);
-      a.way = null;
-      a.t = 0;
-      a.len = a.pair ? dur(a, a.st) : 1.8;
-      if (!calm) {
-        a.vz = 92;
-        a.z = 0.1;
-        if (a.pair) for (let n = 0; n < 16; n++) twinkle(a);
-        else
-          for (let n = 0; n < 7; n++)
-            heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);
-        puff(a, 4);
-      }
-    }
+    if (a) greet(a, calm);
     if (reads) {
       pick = a;
       hint = null;
@@ -2027,6 +2103,7 @@ function mount(cv, o) {
       if (d && !e.ctrlKey) {
         cam = cl(cam + d / s, 0, WW - vw);
         aim = null;
+        letGo();
         if (pick) tap(null);
         e.preventDefault();
       }
@@ -2072,11 +2149,19 @@ function mount(cv, o) {
     hint: (a) => {
       hint = a;
     },
+    find: (a) => {
+      if (pick) tap(null);
+      follow = hint = a;
+      vel = 0;
+      greet(a, false, 4);
+    },
     pan: (d) => {
+      letGo();
       aim = cl((aim ?? cam) + d, 0, WW - vw);
       if (pick) tap(null);
     },
     look: (a) => {
+      letGo();
       hint = a;
       aim = cl(a.x - vw / 2, 0, WW - vw);
     },
@@ -2153,8 +2238,8 @@ function stroll(cv, o) {
     g.fillRect(0, 0, vw, vh);
     g.translate(-R(cx), -R(cy));
     let i;
-    if ((i = got(U("ground")))) g.drawImage(i, 0, 452);
-    if ((i = got(U("mid")))) g.drawImage(i, 0, 300);
+    land(g, U, "ground", 452, cx, vw, 0);
+    land(g, U, "mid", 300, cx, vw, 0);
     const fr = got(U("front")),
       put = (a) => {
         if (fr)
@@ -2272,4 +2357,4 @@ function stroll(cv, o) {
     },
   };
 }
-export { mount, stroll, pic, layers };
+export { mount, stroll, pic, firstOnes };
