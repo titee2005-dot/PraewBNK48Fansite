@@ -11,43 +11,9 @@ const WW = 3000,
   O = 750,
   WH = 844,
   pics = {};
-// The sheets of the animals are decoded by a helper beside the page, where the browser has one.
-let helper;
-const asked = {};
-const decoded = (u) =>
-  new Promise((done) => {
-    if (helper === undefined)
-      try {
-        helper = new Worker("/images/countdown2026/decode-1.js");
-        helper.onmessage = ({ data: [v, i] }) => {
-          asked[v]?.(i);
-          delete asked[v];
-        };
-        helper.onerror = () => {
-          helper = null;
-          for (const v of Object.keys(asked)) {
-            asked[v]();
-            delete asked[v];
-          }
-        };
-      } catch {
-        helper = null;
-      }
-    if (!helper) return done();
-    const address = new URL(u, location.href).href;
-    asked[address] = done;
-    helper.postMessage(address);
-  });
 const pic = (u) =>
   pics[u] ||
-  (pics[u] = new Promise(async (r) => {
-    if (u.includes("/c/")) {
-      const i = await decoded(u);
-      if (i) {
-        i.ok = 1;
-        return r(i);
-      }
-    }
+  (pics[u] = new Promise((r) => {
     // A crowded network drops things. Three more tries, then it may be asked for again later.
     let tries = 0;
     const go = () => {
@@ -68,6 +34,65 @@ const pic = (u) =>
     };
     go();
   }).then((i) => (pics[u + "#"] = i)));
+// What the animals wear on the map: their sheets with the light of the hour already on them. A
+// helper beside the page prepares them, where the browser has one, else the page does it.
+const robes = new Map(),
+  asked = new Map();
+let helper;
+const help = (u, ink) =>
+  new Promise((done) => {
+    const nobody = () => {
+      helper = null;
+      for (const answer of asked.values()) answer();
+      asked.clear();
+    };
+    if (helper === undefined)
+      try {
+        helper = window.OffscreenCanvas
+          ? new Worker("/images/countdown2026/robe-1.js")
+          : null;
+        if (helper) {
+          helper.onmessage = ({ data: [address, picture] }) => {
+            asked.get(address)?.(picture);
+            asked.delete(address);
+          };
+          helper.onerror = nobody;
+        }
+      } catch {
+        helper = null;
+      }
+    if (!helper) return done();
+    const address = new URL(u, location.href).href;
+    asked.set(address, done);
+    helper.postMessage([address, ink]);
+  });
+const robe = (u, ink) => {
+  let mine = robes.get(u);
+  if (mine) return mine.here;
+  mine = {};
+  robes.set(u, mine);
+  mine.here = help(u, ink).then(async (picture) => {
+    if (!picture) {
+      const i = await pic(u);
+      delete pics[u];
+      delete pics[u + "#"];
+      if (!i.ok) {
+        if (robes.get(u) === mine) robes.delete(u);
+        return;
+      }
+      picture = cloth(i.naturalWidth, i.naturalHeight);
+      const q = picture.getContext("2d");
+      q.drawImage(i, 0, 0);
+      q.globalCompositeOperation = "multiply";
+      q.fillStyle = ink;
+      q.fillRect(0, 0, picture.width, picture.height);
+      q.globalCompositeOperation = "destination-in";
+      q.drawImage(i, 0, 0);
+    }
+    mine.picture = picture;
+  });
+  return mine.here;
+};
 // The ground and what stands far back on it are cut into three pieces, 1000 wide each. A phone
 // begins with the one in the middle, the others follow.
 const PIECE = 1000;
@@ -242,7 +267,7 @@ function mount(cv, o) {
     W = o.world,
     k = o.kind || "n",
     night = k === "n",
-    g = cv.getContext("2d");
+    g = cv.getContext("2d", { alpha: false });
   let cw = 0,
     ch = 0,
     dpr = 2,
@@ -255,22 +280,31 @@ function mount(cv, o) {
     liftTo = 0,
     FF = 0.34, // how fast the sky and the far bank slide compared with the ground
     FB = 0.6,
-    LOW = 748; // the buttons cover the ground below this on a phone
+    LOW = 748, // the buttons cover the ground below this on a phone
+    soft = false; // drawn one step coarser, where the full sharpness is too much for the device
+  // the next coarser step at which a square of the picture still is a whole number of dots
+  const softer = () => {
+    const next = (round(s * dpr) - 1) / s;
+    return next < max(1, 0.66 * (window.devicePixelRatio || 1)) ? dpr : next;
+  };
+  let was = soft;
   const size = () => {
     const w = cv.clientWidth || 390,
       h = cv.clientHeight || 844;
-    if (w === cw && h === ch) return;
+    if (w === cw && h === ch && soft === was) return;
+    was = soft;
     const mid = cam + vw / 2;
     cw = w;
     ch = h;
     // a very large canvas is drawn a little coarser, to stay smooth
     dpr = max(w * h > 1.6e6 ? 1.5 : 2, min(3, window.devicePixelRatio || 1));
-    cv.width = round(w * dpr);
-    cv.height = round(h * dpr);
     s =
       Math.ceil(
         max(h < 480 ? min(1, (h / WH) * 1.3) : 1, h / WH, w / FW) * dpr - 0.02,
       ) / dpr;
+    if (soft) dpr = softer();
+    cv.width = round(w * dpr);
+    cv.height = round(h * dpr);
     vw = w / s;
     FF = min(0.34, (FW - vw) / (WW - vw));
     FB = min(0.6, (FW - vw) / (WW - vw));
@@ -296,14 +330,16 @@ function mount(cv, o) {
   // that a swipe finds everything ready.
   const ahead = async () => {
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-    await Promise.all(act.filter((a) => near(a)).map((a) => pic(a.u)));
+    await Promise.all(
+      act.filter((a) => near(a)).map((a) => dress(a.u, a.pair)),
+    );
     for (const n of sides) await pic(U(n));
     if (navigator.connection?.saveData) return;
     const here = new Set();
     while (live) {
       const far = (a) => abs(a.x - cam - vw / 2),
         a = act
-          .filter((q) => !here.has(q.u) && !pics[q.u])
+          .filter((q) => !here.has(q.u) && !robes.has(q.u))
           .sort((p, q) => far(p) - far(q))[0];
       if (a && !document.hidden) {
         here.add(a.u);
@@ -329,8 +365,7 @@ function mount(cv, o) {
     flash = [0, 0, 0, 0],
     hue = [0, 0, 0],
     boom = 0,
-    slow = 0,
-    skip = 0;
+    slow = 0;
   const r = mul(o.seed || 7);
   const L = Array.from({ length: WW / 100 + 1 }, () => []);
   for (const l of W.lights)
@@ -415,16 +450,27 @@ function mount(cv, o) {
     }
     return a;
   });
+  // Praew and Monet carry their own light with them
+  const dress = (u, bright) =>
+      robe(
+        u,
+        !night
+          ? "rgb(255,240,226)"
+          : bright
+            ? "rgb(255,246,230)"
+            : "rgb(176,170,222)",
+      ),
+    worn = (a) => robes.get(a.u)?.picture;
   // the ones in view first, everybody else a moment later
   const near = (a, edge = 90) => abs(a.x - cam - vw / 2) < vw / 2 + edge;
   const middle = cam + vw / 2;
   for (const a of act
     .filter((a) => near(a))
     .sort((p, q) => abs(p.x - middle) - abs(q.x - middle)))
-    pic(a.u);
+    dress(a.u, a.pair);
   // A crowd of hundreds would fill the memory of a phone, so only those around the view keep theirs.
   const rest = setInterval(() => {
-    for (const a of act) if (near(a, 130)) pic(a.u);
+    for (const a of act) if (near(a, 130)) dress(a.u, a.pair);
     tidy();
   }, 1500);
   // What stands in the way, sorted into strips of 100, because this is asked thousands of times.
@@ -1083,9 +1129,9 @@ function mount(cv, o) {
   }
   function beast(a) {
     const m = a.m,
-      i = got(a.u);
+      i = worn(a);
     if (!i) {
-      pic(a.u);
+      dress(a.u, a.pair);
       return;
     }
     if (!a.in) {
@@ -1141,40 +1187,30 @@ function mount(cv, o) {
       g.fill();
     }
     g.globalAlpha = 1;
-    const w = m.w,
-      H = m.h;
-    const li = a.pair ? 1 : glow(a.x, a.y);
-    const e2 = min(0.3, flash[3] * 0.34);
-    const ink = [
-      [176, 255],
-      [170, 246],
-      [246, 230],
-    ].map(([dark, lit], n) => {
-      const v = night ? lerp(dark, lit, li) : [255, 240, 226][n];
-      return round(lerp(v, 150 + flash[n] * 0.41, e2) / 5) * 5;
-    });
-    const key = f + ":" + ink;
-    if (a.key !== key) {
-      a.key = key;
-      a.cv ??= cloth(w, H);
-      const tg = a.cv.getContext("2d"),
-        sx = (f % m.c) * w,
-        sy = floor(f / m.c) * H;
-      tg.globalCompositeOperation = "copy";
-      tg.drawImage(i, sx, sy, w, H, 0, 0, w, H);
-      tg.globalCompositeOperation = "multiply";
-      tg.fillStyle = `rgb(${ink})`;
-      tg.fillRect(0, 0, w, H);
-      tg.globalCompositeOperation = "destination-in";
-      tg.drawImage(i, sx, sy, w, H, 0, 0, w, H);
-    }
     const fx = a.f < 0 && !a.pair ? -1 : 1,
       sq = 1 - a.sq * 0.24 + (a.z > 2 ? 0.05 : 0);
     g.save();
     g.translate(x, y - R2(z));
     g.scale(fx * (1 + a.sq * 0.16), sq);
     if (a.out) g.globalAlpha = cl(1.6 - a.out * 1.6, 0, 1);
-    g.drawImage(a.cv, 0, 0, w, H, -m.x, -m.y, w, H);
+    const cut = [
+      (f % m.c) * m.w,
+      floor(f / m.c) * m.h,
+      m.w,
+      m.h,
+      -m.x,
+      -m.y,
+      m.w,
+      m.h,
+    ];
+    g.drawImage(i, ...cut);
+    // the same picture is added once more where a lamp shines on it
+    const li = night && !a.pair ? glow(a.x, a.y) : 0;
+    if (li > 0.05) {
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha *= 0.45 * li;
+      g.drawImage(i, ...cut);
+    }
     g.restore();
   }
   function bubble(a) {
@@ -1879,15 +1915,16 @@ function mount(cv, o) {
     }
   }
   let acc = 0,
-    nf = 0;
+    nf = 0,
+    since = 0;
   const loop = (now) => {
     if (!live) return;
     raf = requestAnimationFrame(loop);
     if (!vis || !ready || document.hidden) {
-      last = now;
+      last = since = now;
+      acc = nf = 0;
       return;
     }
-    if (slow > 1 && (skip ^= 1)) return;
     const dt = min(0.05, (now - last) / 1000);
     last = now;
     const c0 = performance.now();
@@ -1897,8 +1934,31 @@ function mount(cv, o) {
     if (++nf === 60) {
       const m = acc / nf;
       slow = m > 22 ? 2 : m > 10 ? 1 : slow && m > 7 ? 1 : 0;
+      pace((now - since) / nf);
+      since = now;
       acc = 0;
       nf = 0;
+    }
+  };
+  // Below 50 pictures a second for a while the map is drawn coarser. Where that does not help, for
+  // example because the phone saves its battery, it goes back to the sharp one and stays there.
+  let late = 0,
+    before = 0,
+    done = false;
+  const pace = (gap) => {
+    if (done || gap > 200) return;
+    if (!soft) {
+      late = gap > 20 ? late + 1 : 0;
+      if (late < 3) return;
+      if (softer() === dpr) done = true;
+      else {
+        soft = true;
+        before = gap;
+        late = 0;
+      }
+    } else if (++late === 3) {
+      done = true;
+      if (gap > before * 0.88) soft = false;
     }
   };
   let calm = 0;
@@ -1948,7 +2008,7 @@ function mount(cv, o) {
     return [...to, 34, 8];
   };
   const drop = (c, home) =>
-    pic(o.url(c.id)).then(() => {
+    dress(o.url(c.id)).then(() => {
       if (!live) return null;
       const x = home ? home[0] : cl(cam + vw / 2, 40, WW - 40),
         a = Object.assign(make(c, home || [x, 728, 60, 8]), {
@@ -1999,20 +2059,14 @@ function mount(cv, o) {
     const used = new Set(
       act.filter((a) => a === pick || near(a, 340)).map((a) => a.u),
     );
-    for (const u of Object.keys(pics))
-      if (
-        u.includes("/c/") &&
-        !u.endsWith("#") &&
-        !used.has(u) &&
-        pics[u + "#"]
-      ) {
-        pics[u + "#"].close?.();
-        delete pics[u];
-        delete pics[u + "#"];
+    for (const [u, { picture }] of robes)
+      if (picture && !used.has(u)) {
+        picture.close?.();
+        robes.delete(u);
       }
   };
   const swap = (a, c) =>
-    pic(o.url(c.id)).then(() => {
+    dress(o.url(c.id)).then(() => {
       const i = act.indexOf(a);
       if (!live || i < 0 || a === pick || near(a)) return false;
       const b = make(c, a.home);
@@ -2236,7 +2290,7 @@ function mount(cv, o) {
       clearInterval(rest);
       io?.disconnect();
     },
-    stat: () => ({ slow, cam, vw, s, top, n: act.length, fw: fw.length }),
+    stat: () => ({ slow, soft, cam, vw, s, top, n: act.length, fw: fw.length }),
   };
 }
 // the chosen animal strolls through the town, close up; it turns round whenever something changes
