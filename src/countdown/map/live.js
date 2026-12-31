@@ -225,6 +225,8 @@ function mount(cv, o) {
     pick = null,
     hint = null,
     flash = [0, 0, 0, 0],
+    hue = [0, 0, 0],
+    boom = 0,
     slow = 0,
     skip = 0;
   const r = mul(o.seed || 7);
@@ -302,9 +304,11 @@ function mount(cv, o) {
   // the ones in view first, everybody else a moment later
   const near = (a, edge = 90) => abs(a.x - cam - vw / 2) < vw / 2 + edge;
   for (const a of act) if (near(a)) pic(a.u);
-  const rest = setTimeout(() => {
-    for (const a of act) pic(a.u);
-  }, 2600);
+  // A crowd of hundreds would fill the memory of a phone, so only those around the view keep theirs.
+  const rest = setInterval(() => {
+    for (const a of act) if (near(a, 130)) pic(a.u);
+    tidy();
+  }, 1500);
   const free = (x, y) =>
     !W.rects.some(
       (q) =>
@@ -338,7 +342,7 @@ function mount(cv, o) {
       bs = -1;
     for (let i = 0; i < 12; i++) {
       const x = cl(h[0] + (r() * 2 - 1) * h[2], 20, WW - 20),
-        y = cl(h[1] + (r() * 2 - 1) * h[3], 628, 735);
+        y = cl(h[1] + (r() * 2 - 1) * h[3], 612, 748);
       if (abs(x - a.x) < 16 || !free(x, y)) continue;
       const q = room(a, x, y);
       if (q > bs) {
@@ -359,14 +363,14 @@ function mount(cv, o) {
     a.len = 2;
     a.t = 0;
   };
-  for (let n = 0; n < 14; n++)
+  for (let n = 0; n < (act.length > 60 ? 3 : 14); n++)
     for (const a of act) {
       if (room(a, a.x, a.y) >= 1 && free(a.x, a.y)) continue;
       let bs = room(a, a.x, a.y);
       for (let i = 0; i < 14; i++) {
         const h = a.home,
           x = cl(h[0] + (r() * 2 - 1) * (h[2] + 8), 20, WW - 20),
-          y = cl(h[1] + (r() * 2 - 1) * (h[3] + 4), 628, 735);
+          y = cl(h[1] + (r() * 2 - 1) * (h[3] + 4), 612, 748);
         if (!free(x, y)) continue;
         const q = room(a, x, y);
         if (q > bs) {
@@ -381,7 +385,7 @@ function mount(cv, o) {
     for (let i = 0; i < 12; i++) {
       const d = i % 3 === 2 ? -a.dir : a.dir,
         x = a.x + d * (30 + r() * 44),
-        y = cl(a.y + (r() - 0.5) * 14, 628, 735);
+        y = cl(a.y + (r() - 0.5) * 14, 612, 748);
       if (
         abs(x - a.home[0]) > a.home[2] + 24 ||
         x < 20 ||
@@ -855,7 +859,7 @@ function mount(cv, o) {
       y = y0 + ((i * 0.618) % 1) * yh;
     if (kind === "year") {
       X = cam * FF + vw * 0.5;
-      y = y0 + 34;
+      y = top + max(y1 + 34, min(hill - 44, 146));
       R = min(104, vw * 0.25);
     }
     if (kind === "heart") {
@@ -921,8 +925,6 @@ function mount(cv, o) {
     ];
   const FF = 0.34,
     FB = 0.6; // how fast the sky and the far bank slide compared with the ground
-  const tmp = cloth(170, 190),
-    tg = tmp.getContext("2d");
   const B = (n, x, y, fl) => {
     const i = got(U("bits")),
       q = W.bits[n];
@@ -1008,32 +1010,38 @@ function mount(cv, o) {
     g.globalAlpha = 1;
     const w = m.w,
       H = m.h;
-    tg.globalCompositeOperation = "source-over";
-    tg.clearRect(0, 0, w + 2, H + 2);
-    tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
-    const li = a.pair ? 1 : glow(a.x, a.y),
-      mx = (p, q) => round(lerp(p, q, li));
-    tg.globalCompositeOperation = "multiply";
-    let q0 = night ? mx(176, 255) : 255,
-      q1 = night ? mx(170, 246) : 240,
-      q2 = night ? mx(246, 230) : 226;
-    if (flash[3] > 0.02) {
-      const e = min(0.5, flash[3] * 0.55);
-      q0 = lerp(q0, 150 + flash[0] * 0.41, e);
-      q1 = lerp(q1, 150 + flash[1] * 0.41, e);
-      q2 = lerp(q2, 150 + flash[2] * 0.41, e);
+    const li = a.pair ? 1 : glow(a.x, a.y);
+    const e2 = min(0.3, flash[3] * 0.34);
+    const ink = [
+      [176, 255],
+      [170, 246],
+      [246, 230],
+    ].map(([dark, lit], n) => {
+      const v = night ? lerp(dark, lit, li) : [255, 240, 226][n];
+      return round(lerp(v, 150 + flash[n] * 0.41, e2) / 5) * 5;
+    });
+    const key = f + ":" + ink;
+    if (a.key !== key) {
+      a.key = key;
+      a.cv ??= cloth(w, H);
+      const tg = a.cv.getContext("2d"),
+        sx = (f % m.c) * w,
+        sy = floor(f / m.c) * H;
+      tg.globalCompositeOperation = "copy";
+      tg.drawImage(i, sx, sy, w, H, 0, 0, w, H);
+      tg.globalCompositeOperation = "multiply";
+      tg.fillStyle = `rgb(${ink})`;
+      tg.fillRect(0, 0, w, H);
+      tg.globalCompositeOperation = "destination-in";
+      tg.drawImage(i, sx, sy, w, H, 0, 0, w, H);
     }
-    tg.fillStyle = `rgb(${q0 | 0},${q1 | 0},${q2 | 0})`;
-    tg.fillRect(0, 0, w, H);
-    tg.globalCompositeOperation = "destination-in";
-    tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
     const fx = a.f < 0 && !a.pair ? -1 : 1,
       sq = 1 - a.sq * 0.24 + (a.z > 2 ? 0.05 : 0);
     g.save();
     g.translate(x, y - R2(z));
     g.scale(fx * (1 + a.sq * 0.16), sq);
     if (a.out) g.globalAlpha = cl(1.6 - a.out * 1.6, 0, 1);
-    g.drawImage(tmp, 0, 0, w, H, -m.x, -m.y, w, H);
+    g.drawImage(a.cv, 0, 0, w, H, -m.x, -m.y, w, H);
     g.restore();
   }
   function bubble(a) {
@@ -1283,11 +1291,10 @@ function mount(cv, o) {
       g.fillRect(R2(q.x - X), R2(q.y) - 1, 1, 1);
     }
     g.globalAlpha = 1;
-    // the big wheel turns, the cabins stay upright
+    // The big wheel turns, the cabins stay upright. Its twelve pictures are painted turning the
+    // other way, so they are shown backwards.
     const wa = t * 0.1,
-      wn = floor(
-        ((((wa % (TAU / 12)) + TAU / 12) % (TAU / 12)) / (TAU / 12)) * 12,
-      );
+      wn = (12 - (round((wa / TAU) * 144) % 12)) % 12;
     B("w" + wn, 1050 - X, 566);
     for (let n = 0; n < 12; n++) {
       const a = (n / 12) * TAU + wa;
@@ -1387,7 +1394,7 @@ function mount(cv, o) {
     }
     if (flash[3] > 0.02) {
       g.globalCompositeOperation = "lighter";
-      g.globalAlpha = min(0.16, flash[3] * 0.16);
+      g.globalAlpha = flash[3] * 0.1;
       g.fillStyle = `rgb(${flash[0] | 0},${flash[1] | 0},${flash[2] | 0})`;
       g.fillRect(0, 396, vw, WH - 396);
       g.globalCompositeOperation = "source-over";
@@ -1402,16 +1409,19 @@ function mount(cv, o) {
     r() * 9,
     ["#ff8fb8", "#ffd36b", "#7fd0ff", "#b48cff", "#86eca0"][floor(r() * 5)],
   ]);
-  // Names never cover each other: one that is already written stays, the others wait for room.
+  // Names never cover each other. In a crowd they take turns: one stays for a while, then the one
+  // that has waited longest gets the room.
   let wrote = 0;
   const rank = (a) =>
     (a === pick || a === hint ? 4 : 0) +
     (a.sp === "duo" ? 3 : 0) +
     (a.mine ? 2 : 0) +
-    (a.nl > 0.5 ? 1 : 0);
+    (a.nl > 0.5 && a.nt < 5 ? 1 : 0);
   function names(X) {
     const now = performance.now(),
-      fade = min(1, ((now - wrote) / 1000) * 5),
+      gone = min(0.2, (now - wrote) / 1000),
+      fade = gone * 5,
+      pairs = act.filter((p) => p.pair),
       taken = [];
     wrote = now;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1422,7 +1432,9 @@ function mount(cv, o) {
       called = act.flatMap((a) =>
         !a.in || a.out ? [] : (a.pair ?? (a.n ? [a] : [])),
       );
-    for (const a of called.sort((a, b) => rank(b) - rank(a) || b.y - a.y)) {
+    for (const a of called.sort(
+      (a, b) => rank(b) - rank(a) || (a.ns ?? 0) - (b.ns ?? 0) || b.y - a.y,
+    )) {
       let x = (a.x - X) * s;
       const y = (a.y - top + 8.5) * s;
       if (x < -60 || x > cw + 60) continue;
@@ -1438,9 +1450,8 @@ function mount(cv, o) {
       // the two names stand side by side, each under its own feet
       if (a.side) x += a.side * max(a.nw + 1, SIDE * s);
       // no name is written across somebody who stands in front
-      const hidden = act.some(
+      const hidden = pairs.some(
         (p) =>
-          p.pair &&
           a.y < p.y &&
           !a.side &&
           abs((p.x - X) * s - x) < 46 * s + a.nw &&
@@ -1455,6 +1466,8 @@ function mount(cv, o) {
       if (clear) taken.push([x, y, a.nw]);
       a.nl =
         a.nl === undefined ? +clear : cl(a.nl + (clear ? fade : -fade), 0, 1);
+      a.nt = a.nl ? (a.nt ?? 0) + gone : 0;
+      if (a.nl > 0.5) a.ns = now;
       if (!a.nl) continue;
       g.globalAlpha = a.nl;
       g.lineWidth = 3.2;
@@ -1574,39 +1587,45 @@ function mount(cv, o) {
         }
         g.globalCompositeOperation = "source-over";
       }
-      const N = slow ? 2 : w.kind === "willow" || w.kind === "palm" ? 9 : 6,
-        fix = w.kind === "year" || w.kind === "heart";
-      let id = 0;
-      for (const p of w.q) {
-        id++;
-        if (p.l <= 0) continue;
-        const k = p.l / p.m;
-        if (k < 0.36 && sin(t * 26 + p.tw) < -0.05) continue;
-        const c0 = k > 0.74 ? p.c[0] : k > 0.42 ? p.c[1] : p.c[2],
-          al = min(1, k * 2.6),
-          L = 0.03 * p.w;
-        if (!slow && k > 0.3 && id % 2) {
-          g.globalAlpha = al * (fix ? 0.2 : 0.15);
-          g.fillStyle = p.c[1];
-          g.fillRect(R2(p.x) - 3, R2(p.y) - 3, 7, 7);
-        }
-        for (let n = N; n > 0 && !fix; n--) {
-          g.globalAlpha = al * (1 - n / (N + 1)) * 0.78;
-          g.fillStyle = n > N / 2 ? p.c[2] : p.c[1];
-          const e = n < N / 2 ? 2 : 1;
-          g.fillRect(
-            R2(p.x - p.vx * L * n),
-            R2(p.y - (p.vy - w.g * 0.12 * n) * L * n),
-            e,
-            e,
+      const fix = w.kind === "year" || w.kind === "heart",
+        long = w.kind === "willow" || w.kind === "palm",
+        N = slow ? 3 : long ? 8 : 5,
+        far = (long ? 8 : 5) / N,
+        lit = w.q.filter(
+          (p) => p.l > 0 && (p.l / p.m >= 0.36 || sin(t * 26 + p.tw) >= -0.05),
+        );
+      let ink = "",
+        dim = 0;
+      const dot = (c, x, y, z) => {
+        if (c !== ink) g.fillStyle = ink = c;
+        g.fillRect(R2(x), R2(y), z, z);
+      };
+      for (const p of lit) dim += min(1, (p.l / p.m) * 2.6) / lit.length;
+      g.globalAlpha = dim * (fix ? 0.2 : 0.15);
+      for (let n = 0; n < lit.length; n += 2)
+        if (lit[n].l / lit[n].m > 0.3)
+          dot(lit[n].c[1], lit[n].x - 3, lit[n].y - 3, 7);
+      for (let n = N; n > 0 && !fix; n--) {
+        g.globalAlpha = dim * (1 - n / (N + 1)) * 0.78;
+        for (const p of lit) {
+          const e = 0.03 * p.w * far * n;
+          dot(
+            p.c[n > N / 2 ? 2 : 1],
+            p.x - p.vx * e,
+            p.y - (p.vy - w.g * 0.12 * far * n) * e,
+            n < N / 2 ? 2 : 1,
           );
         }
-        g.globalAlpha = al;
-        g.fillStyle = c0;
-        const z = k > 0.6 ? 3 : 2;
-        g.fillRect(R2(p.x - z / 2), R2(p.y - z / 2), z, z);
+      }
+      let al = -1;
+      for (const p of lit) {
+        const k = p.l / p.m,
+          v = min(1, Math.ceil(k * 13) / 5),
+          z = k > 0.6 ? 3 : 2;
+        if (v !== al) g.globalAlpha = al = v;
+        dot(p.c[k > 0.74 ? 0 : k > 0.42 ? 1 : 2], p.x - z / 2, p.y - z / 2, z);
         if (p.tw > 7.4 && k < 0.5 && k > 0.1 && sin(t * 17 + p.tw) > 0.2) {
-          g.fillStyle = "#fff";
+          g.fillStyle = ink = "#fff";
           g.fillRect(R2(p.x) - 2, R2(p.y), 5, 1);
           g.fillRect(R2(p.x), R2(p.y) - 2, 1, 5);
         }
@@ -1633,12 +1652,8 @@ function mount(cv, o) {
         burst(q.X, q.Y, q.kind, q.c, q.R);
         rockets.splice(i, 1);
         const c = q.c[1];
-        flash = [
-          parseInt(c.slice(1, 3), 16),
-          parseInt(c.slice(3, 5), 16),
-          parseInt(c.slice(5, 7), 16),
-          1,
-        ];
+        hue = [1, 3, 5].map((n) => parseInt(c.slice(n, n + 2), 16));
+        boom = min(1, boom + 0.6);
       }
     }
     for (let i = fw.length; i--;) {
@@ -1659,7 +1674,9 @@ function mount(cv, o) {
       }
       if (!any) fw.splice(i, 1);
     }
-    flash[3] *= Math.pow(0.09, dt);
+    boom *= Math.pow(0.2, dt);
+    const e = min(1, dt * 7);
+    flash = flash.map((v, n) => v + ((n < 3 ? hue[n] : boom) - v) * e);
   }
   function tick(dt) {
     t += dt;
@@ -1772,7 +1789,7 @@ function mount(cv, o) {
         ) {
           const d = b.x < a.x ? -1 : 1;
           b.tx = cl(a.x + d * ((b.pair ? 106 : 74) + r() * 34), 20, WW - 20);
-          b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), 628, 735);
+          b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), 612, 748);
           if (!home && !b.pair) b.home = [b.tx, b.ty, 40, 10];
           b.st = "walk";
           b.t = 0;
@@ -1796,7 +1813,9 @@ function mount(cv, o) {
   // out of sight one animal quietly takes the place of another; in sight it flies off first
   // Sheets nobody wears any more leave the memory of the phone.
   const tidy = () => {
-    const used = new Set(act.map((a) => a.u));
+    const used = new Set(
+      act.filter((a) => a === pick || near(a, 340)).map((a) => a.u),
+    );
     for (const u of Object.keys(pics))
       if (
         u.includes("/c/") &&
@@ -2015,7 +2034,7 @@ function mount(cv, o) {
       off.abort();
       cancelAnimationFrame(raf);
       clearInterval(calm);
-      clearTimeout(rest);
+      clearInterval(rest);
       io?.disconnect();
     },
     stat: () => ({ slow, cam, vw, s, top, n: act.length, fw: fw.length }),

@@ -32,11 +32,9 @@ export function moodAt(now: number) {
         ? 1
         : phase !== "after"
           ? 0
-          : since < 10 * minute
+          : since < hour
             ? 0.55
-            : since < hour
-              ? 0.22
-              : 0.09,
+            : 0.16,
   };
 }
 export const secondsLeft = (now: number) =>

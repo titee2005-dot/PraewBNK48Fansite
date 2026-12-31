@@ -19,7 +19,7 @@ import {
 } from "./map/time";
 import {
   fromBest,
-  homes,
+  homesFor,
   settle,
   stars,
   tells,
@@ -192,10 +192,10 @@ export function Town() {
     const freePlace = (): Home | undefined => {
       const { cam, vw } = live!.stat();
       const far = (home: Home) => fromBest(home, cam + vw / 2);
-      return homes
+      return homesFor(live!.act.length)
         .filter(
           (h) =>
-            !live!.act.some((a) => a.c.post && Math.abs(a.home[0] - h[0]) < 22),
+            !live!.act.some((a) => a.home[0] === h[0] && a.home[1] === h[1]),
         )
         .sort((a, b) => far(a) - far(b))[0];
     };
@@ -255,7 +255,7 @@ export function Town() {
       const ids = new Set(list.map((p) => p.id));
       keepOwn(ids);
       const fresh = take(list);
-      arrivals.current.push(...fresh.slice(0, 12).reverse().map(fromPost));
+      arrivals.current.push(...fresh.slice(0, 40).reverse().map(fromPost));
       // A message that was taken down leaves the map as well.
       for (const { id } of readOwn()) ids.add(id);
       for (const a of [...live.act])
