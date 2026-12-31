@@ -101,9 +101,9 @@ export const facesUrl = art + "p/kinds.webp";
 export const pickUrl = (kind: string, color: string) =>
   `${art}p/${kind}-${color}.webp`;
 
-const pets = ["lucky", "yuki"];
-const kindOf = (look: string) =>
-  pets.includes(look) ? "dog" : look.split("-")[0];
+// Praew and Monet share one sheet. Nobody else can choose it.
+export const duo = "duo1";
+const kindOf = (look: string) => (look === duo ? "duo" : look.split("-")[0]);
 const an = sheets.an as unknown as Record<string, Sheet["an"]>;
 const step = sheets.step as Record<string, number>;
 const rows = sheets.rows as unknown as Record<string, number[]>;

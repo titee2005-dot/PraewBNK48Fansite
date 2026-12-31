@@ -93,9 +93,19 @@ const HABIT = {
     ["fly", 1.6, 2.6],
     ["nap", 0.6, 7],
   ],
+  // Praew and Monet
+  duo: [
+    ["idle", 2, 3.6],
+    ["heart", 2.4, 3.2],
+    ["dance", 2, 3.9],
+    ["front", 1.6, 2.5],
+    ["shy", 1.6, 3.6],
+    ["jump", 0.8, 1.8],
+  ],
 };
 // and at midnight
 const PARTY = {
+  duo: ["jump", "dance", "gaze", "heart"],
   alpaca: ["jump", "dance", "gaze", "wave"],
   penguin: ["jump", "dance", "gaze", "fly"],
 };
@@ -114,6 +124,10 @@ const DUR = {
   wave: 1.5,
   shake: 0.95,
 };
+const PACE = {
+  duo: { idle: 3.6, front: 2.5, heart: 3.2, dance: 3.9, shy: 2.4, jump: 0.9 },
+};
+const dur = (a, n) => PACE[a.sp]?.[n] ?? DUR[n];
 // a tapped alpaca waves; the others look at you their own way
 const hello = (a) => (a.m.an.wave ? "wave" : "front");
 const FX = {
@@ -133,8 +147,71 @@ const FX = {
   rain: { k: "p", c: ["#8fd3ff", "#c9ecff"], v: 20 },
   party: { k: "p", c: ["#ff8fb8", "#ffd36b", "#7fd0ff"], v: 12 },
 };
-const SPEED = { alpaca: 23, dog: 30, cat: 25, rabbit: 34, penguin: 14 },
+// Floating hearts in three sizes: w is the light on them, d the darker edge.
+// Each gets a dark line around it, so that it shows on any ground.
+const HEARTS = [
+    [".##.##.", "#ww###d", "#w####d", ".####d.", "..##d..", "...d..."],
+    [
+      ".##...##.",
+      "####.####",
+      "#ww#####d",
+      "#w######d",
+      ".######d.",
+      "..####d..",
+      "...##d...",
+      "....d....",
+    ],
+    [
+      "..##...##..",
+      ".####.####.",
+      "#ww#######d",
+      "#ww#######d",
+      "#w########d",
+      ".########d.",
+      "..######d..",
+      "...####d...",
+      "....##d....",
+      ".....d.....",
+    ],
+  ],
+  PINKS = [
+    ["#ff6fa8", "#d63d84"],
+    ["#ffb3d3", "#f07aad"],
+    ["#ff4386", "#b81f62"],
+  ];
+const hearts = [];
+const heartOf = (n) => {
+  if (hearts[n]) return hearts[n];
+  const rows = HEARTS[floor(n / 3)],
+    [c, d] = PINKS[n % 3],
+    i = cloth(rows[0].length + 2, rows.length + 2),
+    q = i.getContext("2d"),
+    each = (f) =>
+      rows.forEach((row, y) =>
+        [...row].forEach((v, x) => v !== "." && f(v, x + 1, y + 1)),
+      );
+  q.fillStyle = "#571245";
+  each((_, x, y) => {
+    q.fillRect(x - 1, y, 3, 1);
+    q.fillRect(x, y - 1, 1, 3);
+  });
+  each((v, x, y) => {
+    q.fillStyle = v === "w" ? "#ffffff" : v === "d" ? d : c;
+    q.fillRect(x, y, 1, 1);
+  });
+  return (hearts[n] = i);
+};
+const SPEED = {
+    alpaca: 23,
+    dog: 30,
+    cat: 25,
+    rabbit: 34,
+    penguin: 14,
+    duo: 23,
+  },
+  SIDE = 24, // Praew stands this far to the left of the middle, Monet to the right
   SH = {
+    duo: [16, 4.6],
     alpaca: [17, 4.4],
     dog: [13, 3.6],
     cat: [11, 3.2],
@@ -225,7 +302,7 @@ function mount(cv, o) {
   // ---- the animals ----
   const make = (c, h) => {
     const m = o.meta(c.id);
-    return {
+    const a = {
       c,
       m,
       sp: m.sp,
@@ -251,11 +328,23 @@ function mount(cv, o) {
       foot: 0,
       u: o.url(c.id),
     };
+    a.pair = c.pair?.map((n, i) => ({
+      n,
+      sp: a.sp,
+      side: i ? 1 : -1,
+      get x() {
+        return a.x;
+      },
+      get y() {
+        return a.y;
+      },
+    }));
+    return a;
   };
   const act = o.cast.map((c, i) => {
     const a = make(c, c.at);
     a.f = a.dir;
-    if (o.sleepy && i % 5 < 3) {
+    if (o.sleepy && a.m.an.nap && i % 5 < 3) {
       a.st = "nap";
       a.len = 1e9;
     }
@@ -282,15 +371,19 @@ function mount(cv, o) {
     ) && !(hypot((x - 1306) / 104, (y - 704) / 38) < 1);
   const room = (a, x, y) => {
     let m = 9;
-    for (const b of act)
-      if (b !== a)
-        m = min(
-          m,
-          hypot(
-            (x - (b.st === "walk" || b.way ? b.tx : b.x)) / 52,
-            (y - (b.st === "walk" || b.way ? b.ty : b.y)) / 25,
-          ),
-        );
+    for (const b of act) {
+      if (b === a) continue;
+      // Praew and Monet are tall and wide: nobody should stand behind them for long
+      const big = a.pair || b.pair,
+        to = b.st === "walk" || b.way;
+      m = min(
+        m,
+        hypot(
+          (x - (to ? b.tx : b.x)) / (big ? 88 : 52),
+          (y - (to ? b.ty : b.y)) / (big ? 58 : 25),
+        ),
+      );
+    }
     return m;
   };
   const go = (a) => {
@@ -366,7 +459,8 @@ function mount(cv, o) {
     if (o.party) {
       const q = PARTY[a.sp] || ["jump", "gaze", "front"];
       a.st = q[floor(r() * q.length)];
-      a.len = DUR[a.st] * (a.st === "gaze" ? 1 : 1 + floor(r() * 3));
+      a.len =
+        dur(a, a.st) * (a.st === "gaze" || a.pair ? 1 : 1 + floor(r() * 3));
       a.t = 0;
       if (r() < 0.14) go(a);
       return;
@@ -377,7 +471,7 @@ function mount(cv, o) {
       a.t = 0;
       return;
     }
-    if (r() < 0.55) {
+    if (r() < (a.pair && a.st !== "walk" ? 0.85 : 0.55)) {
       go(a);
       return;
     }
@@ -391,6 +485,8 @@ function mount(cv, o) {
         a.st = q[0];
         a.len = q[2] * (0.7 + r() * 0.7);
         if (q[0] === "jump") a.len = DUR.jump * (1 + floor(r() * 2));
+        // the pair always finishes what it has begun
+        if (a.pair) a.len = dur(a, a.st) * (a.st === "jump" ? 2 : 1);
         if (q[0] === "graze" && a.sp === "penguin") slide(a);
         break;
       }
@@ -408,8 +504,39 @@ function mount(cv, o) {
       1,
       { k: "h", w: r() * 6 },
     );
+  // the hearts around Praew and Monet
+  // they rise beside the two and above their heads, and leave the faces free
+  const love = (a) => {
+    const beside = r() < 0.55;
+    P(
+      a.x + (beside ? (r() < 0.5 ? -1 : 1) * (47 + r() * 15) : r() * 84 - 42),
+      a.y - a.z - a.m.top * (beside ? 0.25 + r() * 0.6 : 0.98 + r() * 0.12),
+      // along with them while they walk, so that they never run into one
+      a.st === "walk" ? Math.sign(a.tx - a.x) * SPEED.duo : 0,
+      -14 - r() * 13,
+      2.2 + r() * 1.2,
+      "",
+      [0, 0, 0, 1, 1, 2][floor(r() * 6)] * 3 + floor(r() * 3),
+      { k: "H", w: r() * 6 },
+    );
+  };
+  const LOVE = { heart: 5.5, shy: 4.6, front: 4, dance: 3.8 };
   const step = (a, dt) => {
     a.t += dt;
+    if (a.pair && a.in && !a.out) {
+      if (r() < dt * (LOVE[a.st] || 3) * (slow ? 0.5 : 1)) love(a);
+      if (r() < dt * 1.3)
+        P(
+          a.x + (r() - 0.5) * 124,
+          a.y - r() * a.m.top * 1.1,
+          0,
+          -5,
+          0.9 + r() * 0.6,
+          ["#ffe27a", "#ffffff", "#ffb0d8"][floor(r() * 3)],
+          1,
+          { k: "s", w: r() * 6 },
+        );
+    }
     if (a.out) {
       a.out += dt;
       a.z += dt * (30 + a.out * 520);
@@ -512,7 +639,7 @@ function mount(cv, o) {
         a.hop = 1;
         a.vz = 92;
       }
-      if (a.st === "shy" && r() < dt * 0.9)
+      if (a.st === "shy" && !a.pair && r() < dt * 0.9)
         heart(a.x + (r() - 0.5) * 18, a.y - a.m.top * 0.85);
       if (a.st === "dance" && r() < dt * 1.5)
         P(
@@ -558,7 +685,13 @@ function mount(cv, o) {
       }
       if (a.b > 0) a.b -= dt;
     }
-    if (a.st !== "nap" && night && snowy(a.x, a.y) && r() < dt * 0.35)
+    if (
+      a.st !== "nap" &&
+      !a.pair &&
+      night &&
+      snowy(a.x, a.y) &&
+      r() < dt * 0.35
+    )
       for (let i = 0; i < 4; i++)
         P(
           a.x + a.dir * 15,
@@ -613,7 +746,7 @@ function mount(cv, o) {
     const sn =
         snowy(a.x, a.y) && !(hypot((a.x - 196) / 104, (a.y - 716) / 33) < 1),
       pv = paved(a.x, a.y),
-      w = a.sp === "alpaca" ? 8 : 5,
+      w = a.pair ? SIDE : a.sp === "alpaca" ? 8 : 5,
       dx = a.foot % 2 ? w : -w;
     if (sn) {
       prints.push({
@@ -879,10 +1012,11 @@ function mount(cv, o) {
   const R2 = (v) => round(v * s * dpr) / (s * dpr); // whole device pixels keep the pixels square while everything still glides
   function frameOf(a) {
     if (abs(a.f) < 0.74) return a.m.an.front[0];
+    // the pair is drawn facing both ways, so that nobody changes sides
     const n = a.st,
-      q = a.m.an[n];
+      q = (a.f < 0 && a.m.an[n + "L"]) || a.m.an[n];
     if (n === "walk") return q[0] + (floor(a.ph * q[1]) % q[1]);
-    const d = DUR[n];
+    const d = dur(a, n);
     return q[0] + (floor((a.t / d) * q[1]) % q[1]);
   }
   function beast(a) {
@@ -902,7 +1036,7 @@ function mount(cv, o) {
       J =
         a.st === "jump"
           ? (() => {
-              const p = (a.t / DUR.jump) % 1;
+              const p = (a.t / dur(a, "jump")) % 1;
               return p > 0.2 && p < 0.75
                 ? sin(((p - 0.2) / 0.55) * PI) * (a.sp === "alpaca" ? 15 : 17)
                 : 0;
@@ -910,26 +1044,47 @@ function mount(cv, o) {
           : 0,
       z = a.z + J,
       h = SH[a.sp];
+    if (a.pair) {
+      // a soft pink light goes with them
+      g.globalCompositeOperation = "lighter";
+      g.fillStyle = "#ff7fb8";
+      for (const q of [76, 58, 40]) {
+        g.globalAlpha = (night ? 0.11 : 0.06) * (1 + sin(t * 2.1) * 0.14);
+        g.beginPath();
+        g.ellipse(x, y - 1, q, q * 0.29, 0, 0, TAU);
+        g.fill();
+      }
+      g.globalCompositeOperation = "source-over";
+    }
     g.globalAlpha = (night ? 0.36 : 0.26) * (1 - min(0.6, z / 70));
     g.fillStyle = night ? "#100a2c" : "#3a2b55";
-    g.beginPath();
-    g.ellipse(
-      x + 1,
-      y - 0.5,
-      h[0] * (1 - min(0.45, z / 90)),
-      h[1] * (1 - min(0.45, z / 90)),
-      0,
-      0,
-      TAU,
-    );
-    g.fill();
+    // in step with the walk one of the two is a little closer
+    const e = a.st === "walk" || a.st === "idle" ? a.f * 2.9 : 0.6;
+    for (const [dx, dy] of a.pair
+      ? [
+          [-SIDE, e],
+          [SIDE, -e],
+        ]
+      : [[1, -0.5]]) {
+      g.beginPath();
+      g.ellipse(
+        x + dx,
+        y + dy,
+        h[0] * (1 - min(0.45, z / 90)),
+        h[1] * (1 - min(0.45, z / 90)),
+        0,
+        0,
+        TAU,
+      );
+      g.fill();
+    }
     g.globalAlpha = 1;
     const w = m.w,
       H = m.h;
     tg.globalCompositeOperation = "source-over";
     tg.clearRect(0, 0, w + 2, H + 2);
     tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
-    const li = glow(a.x, a.y),
+    const li = a.pair ? 1 : glow(a.x, a.y),
       mx = (p, q) => round(lerp(p, q, li));
     tg.globalCompositeOperation = "multiply";
     let q0 = night ? mx(176, 255) : 255,
@@ -945,7 +1100,7 @@ function mount(cv, o) {
     tg.fillRect(0, 0, w, H);
     tg.globalCompositeOperation = "destination-in";
     tg.drawImage(i, (f % m.c) * w, floor(f / m.c) * H, w, H, 0, 0, w, H);
-    const fx = a.f < 0 ? -1 : 1,
+    const fx = a.f < 0 && !a.pair ? -1 : 1,
       sq = 1 - a.sq * 0.24 + (a.z > 2 ? 0.05 : 0);
     g.save();
     g.translate(x, y - R2(z));
@@ -956,7 +1111,7 @@ function mount(cv, o) {
   }
   function bubble(a) {
     const i = a.k;
-    if (a.b <= 0) return;
+    if (a.b <= 0 || a.pair) return;
     const p = a.b > 2.3 ? (2.6 - a.b) / 0.3 : a.b < 0.25 ? a.b / 0.25 : 1,
       x = R2(a.x + a.dir * 4),
       y = R2(a.y - a.m.top - 13 - sin(t * 3 + i) * 1.2);
@@ -1016,6 +1171,19 @@ function mount(cv, o) {
       g.fillRect(x - 1, y + 2, 2, 1);
       g.fillStyle = "#fff";
       g.fillRect(x - 2, y - 1, 1, 1);
+    } else if (p.k === "H") {
+      const i = heartOf(p.z),
+        q = p.m - p.l;
+      g.globalAlpha = min(1, (p.l / p.m) * 3.2);
+      // a heart opens with a little pop
+      const v = q < 0.12 ? 0.5 : 1;
+      g.drawImage(
+        i,
+        R2(p.x + sin(p.w + p.l * 2.6) * 4 - (i.width * v) / 2),
+        R2(p.y - (i.height * v) / 2),
+        i.width * v,
+        i.height * v,
+      );
     } else if (p.k === "z") {
       const z = 1 + (1 - p.l / p.m) * 0.7,
         x = R2(p.x + sin(p.w + p.l * 2) * 3),
@@ -1324,6 +1492,7 @@ function mount(cv, o) {
   let wrote = 0;
   const rank = (a) =>
     (a === pick || a === hint ? 4 : 0) +
+    (a.sp === "duo" ? 3 : 0) +
     (a.mine ? 2 : 0) +
     (a.nl > 0.5 ? 1 : 0);
   function names(X) {
@@ -1336,20 +1505,39 @@ function mount(cv, o) {
     g.textBaseline = "middle";
     g.lineJoin = "round";
     const f = round(12 * min(1.25, s)),
-      called = act.filter((a) => a.n && a.in && !a.out);
+      called = act.flatMap((a) =>
+        !a.in || a.out ? [] : (a.pair ?? (a.n ? [a] : [])),
+      );
     for (const a of called.sort((a, b) => rank(b) - rank(a) || b.y - a.y)) {
-      const x = (a.x - X) * s,
-        y = (a.y - top + 8.5) * s;
+      let x = (a.x - X) * s;
+      const y = (a.y - top + 8.5) * s;
       if (x < -60 || x > cw + 60) continue;
       g.font =
-        (a.mine ? "600 " : "500 ") + f + "px " + (o.font || "sans-serif");
+        (a.mine || a.sp === "duo" ? "600 " : "500 ") +
+        f +
+        "px " +
+        (o.font || "sans-serif");
       if (a.nf !== g.font) {
         a.nf = g.font;
         a.nw = g.measureText(a.n).width / 2 + 3;
       }
-      const clear = !taken.some(
-        (q) => abs(q[0] - x) < q[2] + a.nw && abs(q[1] - y) < f * 1.12,
+      // the two names stand side by side, each under its own feet
+      if (a.side) x += a.side * max(a.nw + 1, SIDE * s);
+      // no name is written across somebody who stands in front
+      const hidden = act.some(
+        (p) =>
+          p.pair &&
+          a.y < p.y &&
+          !a.side &&
+          abs((p.x - X) * s - x) < 46 * s + a.nw &&
+          y < (p.y - top) * s &&
+          y > (p.y - p.m.top - top) * s,
       );
+      const clear =
+        !hidden &&
+        !taken.some(
+          (q) => abs(q[0] - x) < q[2] + a.nw && abs(q[1] - y) < f * 1.12,
+        );
       if (clear) taken.push([x, y, a.nw]);
       a.nl =
         a.nl === undefined ? +clear : cl(a.nl + (clear ? fade : -fade), 0, 1);
@@ -1358,7 +1546,7 @@ function mount(cv, o) {
       g.lineWidth = 3.2;
       g.strokeStyle = night ? "rgba(24,14,58,.82)" : "rgba(60,40,84,.7)";
       g.strokeText(a.n, x, y);
-      g.fillStyle = a.mine ? "#ffe27a" : a.sp === "dog" ? "#ffd0e2" : "#fff";
+      g.fillStyle = a.mine ? "#ffe27a" : a.sp === "duo" ? "#ffb9dc" : "#fff";
       g.fillText(a.n, x, y);
     }
     g.globalAlpha = 1;
@@ -1663,11 +1851,15 @@ function mount(cv, o) {
           in: 1,
         });
       for (const b of act)
-        if (abs(b.x - a.x) < 62 && abs(b.y - a.y) < 40 && b !== pick) {
+        if (
+          abs(b.x - a.x) < (b.pair ? 98 : 62) &&
+          abs(b.y - a.y) < 40 &&
+          b !== pick
+        ) {
           const d = b.x < a.x ? -1 : 1;
-          b.tx = cl(a.x + d * (74 + r() * 34), 20, WW - 20);
+          b.tx = cl(a.x + d * ((b.pair ? 106 : 74) + r() * 34), 20, WW - 20);
           b.ty = cl(b.y + (b.y > a.y - 8 ? -26 : 0), 628, 735);
-          if (!home) b.home = [b.tx, b.ty, 40, 10];
+          if (!home && !b.pair) b.home = [b.tx, b.ty, 40, 10];
           b.st = "walk";
           b.t = 0;
         }
@@ -1767,7 +1959,7 @@ function mount(cv, o) {
     act.forEach((a, i) => {
       if (!a.in || a.out) return;
       const h = a.m.top,
-        dx = abs(a.x - x),
+        dx = max(0, abs(a.x - x) - (a.pair ? SIDE : 0)),
         dy = a.y - y;
       if (dx < (a.sp === "alpaca" ? 25 : 21) && dy > -9 && dy < h + 9) {
         const d = dx + abs(dy - h / 2) * 0.6;
@@ -1816,12 +2008,14 @@ function mount(cv, o) {
       a.st = hello(a);
       a.way = null;
       a.t = 0;
-      a.len = 1.8;
+      a.len = a.pair ? dur(a, a.st) : 1.8;
       if (!calm) {
         a.vz = 92;
         a.z = 0.1;
-        for (let n = 0; n < 7; n++)
-          heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);
+        if (a.pair) for (let n = 0; n < 16; n++) love(a);
+        else
+          for (let n = 0; n < 7; n++)
+            heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);
         puff(a, 4);
       }
     }

@@ -17,7 +17,15 @@ import {
   phaseAt,
   secondsLeft,
 } from "./map/time";
-import { homes, settle, tells, type Post, type Someone } from "./map/town";
+import {
+  fromBest,
+  homes,
+  settle,
+  stars,
+  tells,
+  type Post,
+  type Someone,
+} from "./map/town";
 import world from "./map/world.json";
 import { keepOwn, readOwn, saveOwn, type Own } from "./own";
 import { Cross } from "./icons";
@@ -144,7 +152,7 @@ export function Town() {
         art: mapArt,
         meta: sheetOf,
         url: sheetUrl,
-        cast,
+        cast: [stars, ...cast],
         x: 750,
         seed: 7 + (Date.now() % 1000),
         sleepy: kind === "m" && firstDay(clock.current),
@@ -170,7 +178,8 @@ export function Town() {
       listReaders();
     };
 
-    const others = () => live!.act.filter((a) => !a.c.mine && !a.out);
+    const others = () =>
+      live!.act.filter((a) => a.c.post && !a.c.mine && !a.out);
     const oldest = (list: Animal<Someone>[]): Animal<Someone> | undefined =>
       list.sort(
         (a, b) =>
@@ -179,12 +188,15 @@ export function Town() {
       )[0];
 
     const inView = (home: Home) => live!.near({ x: home[0] }, -24);
-    // The free place nearest to the middle of the view, if there is one.
+    // The best free place in view, or else the nearest one.
     const freePlace = (): Home | undefined => {
       const { cam, vw } = live!.stat();
-      const far = (home: Home) => Math.abs(home[0] - cam - vw / 2);
+      const far = (home: Home) => fromBest(home, cam + vw / 2);
       return homes
-        .filter((h) => !live!.act.some((a) => Math.abs(a.home[0] - h[0]) < 22))
+        .filter(
+          (h) =>
+            !live!.act.some((a) => a.c.post && Math.abs(a.home[0] - h[0]) < 22),
+        )
         .sort((a, b) => far(a) - far(b))[0];
     };
 
@@ -353,7 +365,7 @@ export function Town() {
         ref={canvas}
         className={"map" + (ready === kind ? " ready" : "")}
         role="img"
-        aria-label="เมืองริมน้ำคืนข้ามปี มีสัตว์น่ารักเดินอยู่ ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
+        aria-label="เมืองริมน้ำคืนข้ามปี แพรวกับโมเน่ต์เดินจูงมือกัน ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
         tabIndex={0}
         onKeyDown={(event) => {
           const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

@@ -25,7 +25,14 @@ export type Mood = {
   y27?: boolean;
   tilt?: number;
 };
-type Look = { id: string; wear?: string; name?: string; mine?: boolean };
+type Look = {
+  id: string;
+  wear?: string;
+  name?: string;
+  mine?: boolean;
+  // Two people in one picture: the name of the left one, then the right one.
+  pair?: [string, string];
+};
 export type MapOptions<T> = Mood & {
   world: unknown;
   kind: "n" | "m";
