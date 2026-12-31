@@ -95,8 +95,7 @@ const HABIT = {
   ],
   // Praew and Monet
   duo: [
-    ["idle", 2, 3.6],
-    ["heart", 2.4, 3.2],
+    ["idle", 2.6, 3.6],
     ["dance", 2, 3.9],
     ["front", 1.6, 2.5],
     ["shy", 1.6, 3.6],
@@ -105,7 +104,7 @@ const HABIT = {
 };
 // and at midnight
 const PARTY = {
-  duo: ["jump", "dance", "gaze", "heart"],
+  duo: ["jump", "dance", "gaze", "front"],
   alpaca: ["jump", "dance", "gaze", "wave"],
   penguin: ["jump", "dance", "gaze", "fly"],
 };
@@ -125,7 +124,7 @@ const DUR = {
   shake: 0.95,
 };
 const PACE = {
-  duo: { idle: 3.6, front: 2.5, heart: 3.2, dance: 3.9, shy: 2.4, jump: 0.9 },
+  duo: { idle: 3.6, front: 2.5, dance: 3.9, shy: 2.4, jump: 0.9 },
 };
 const dur = (a, n) => PACE[a.sp]?.[n] ?? DUR[n];
 // a tapped alpaca waves; the others look at you their own way
@@ -147,60 +146,6 @@ const FX = {
   rain: { k: "p", c: ["#8fd3ff", "#c9ecff"], v: 20 },
   party: { k: "p", c: ["#ff8fb8", "#ffd36b", "#7fd0ff"], v: 12 },
 };
-// Floating hearts in three sizes: w is the light on them, d the darker edge.
-// Each gets a dark line around it, so that it shows on any ground.
-const HEARTS = [
-    [".##.##.", "#ww###d", "#w####d", ".####d.", "..##d..", "...d..."],
-    [
-      ".##...##.",
-      "####.####",
-      "#ww#####d",
-      "#w######d",
-      ".######d.",
-      "..####d..",
-      "...##d...",
-      "....d....",
-    ],
-    [
-      "..##...##..",
-      ".####.####.",
-      "#ww#######d",
-      "#ww#######d",
-      "#w########d",
-      ".########d.",
-      "..######d..",
-      "...####d...",
-      "....##d....",
-      ".....d.....",
-    ],
-  ],
-  PINKS = [
-    ["#ff6fa8", "#d63d84"],
-    ["#ffb3d3", "#f07aad"],
-    ["#ff4386", "#b81f62"],
-  ];
-const hearts = [];
-const heartOf = (n) => {
-  if (hearts[n]) return hearts[n];
-  const rows = HEARTS[floor(n / 3)],
-    [c, d] = PINKS[n % 3],
-    i = cloth(rows[0].length + 2, rows.length + 2),
-    q = i.getContext("2d"),
-    each = (f) =>
-      rows.forEach((row, y) =>
-        [...row].forEach((v, x) => v !== "." && f(v, x + 1, y + 1)),
-      );
-  q.fillStyle = "#571245";
-  each((_, x, y) => {
-    q.fillRect(x - 1, y, 3, 1);
-    q.fillRect(x, y - 1, 1, 3);
-  });
-  each((v, x, y) => {
-    q.fillStyle = v === "w" ? "#ffffff" : v === "d" ? d : c;
-    q.fillRect(x, y, 1, 1);
-  });
-  return (hearts[n] = i);
-};
 const SPEED = {
     alpaca: 23,
     dog: 30,
@@ -209,7 +154,7 @@ const SPEED = {
     penguin: 14,
     duo: 23,
   },
-  SIDE = 24, // Praew stands this far to the left of the middle, Monet to the right
+  SIDE = 26, // Praew stands this far to the left of the middle, Monet to the right
   SH = {
     duo: [16, 4.6],
     alpaca: [17, 4.4],
@@ -504,39 +449,21 @@ function mount(cv, o) {
       1,
       { k: "h", w: r() * 6 },
     );
-  // the hearts around Praew and Monet
-  // they rise beside the two and above their heads, and leave the faces free
-  const love = (a) => {
-    const beside = r() < 0.55;
+  // a little light around Praew and Monet
+  const twinkle = (a) =>
     P(
-      a.x + (beside ? (r() < 0.5 ? -1 : 1) * (47 + r() * 15) : r() * 84 - 42),
-      a.y - a.z - a.m.top * (beside ? 0.25 + r() * 0.6 : 0.98 + r() * 0.12),
-      // along with them while they walk, so that they never run into one
-      a.st === "walk" ? Math.sign(a.tx - a.x) * SPEED.duo : 0,
-      -14 - r() * 13,
-      2.2 + r() * 1.2,
-      "",
-      [0, 0, 0, 1, 1, 2][floor(r() * 6)] * 3 + floor(r() * 3),
-      { k: "H", w: r() * 6 },
+      a.x + (r() - 0.5) * 124,
+      a.y - a.z - r() * a.m.top * 1.1,
+      0,
+      -5,
+      0.9 + r() * 0.6,
+      ["#ffe27a", "#ffffff", "#ffb0d8"][floor(r() * 3)],
+      1,
+      { k: "s", w: r() * 6 },
     );
-  };
-  const LOVE = { heart: 5.5, shy: 4.6, front: 4, dance: 3.8 };
   const step = (a, dt) => {
     a.t += dt;
-    if (a.pair && a.in && !a.out) {
-      if (r() < dt * (LOVE[a.st] || 3) * (slow ? 0.5 : 1)) love(a);
-      if (r() < dt * 1.3)
-        P(
-          a.x + (r() - 0.5) * 124,
-          a.y - r() * a.m.top * 1.1,
-          0,
-          -5,
-          0.9 + r() * 0.6,
-          ["#ffe27a", "#ffffff", "#ffb0d8"][floor(r() * 3)],
-          1,
-          { k: "s", w: r() * 6 },
-        );
-    }
+    if (a.pair && a.in && !a.out && r() < dt * 1.3) twinkle(a);
     if (a.out) {
       a.out += dt;
       a.z += dt * (30 + a.out * 520);
@@ -703,7 +630,7 @@ function mount(cv, o) {
           1 + r() * 1.4,
           { a: 0.6 },
         );
-    if (o.party && r() < dt * 0.35)
+    if (o.party && !a.pair && r() < dt * 0.35)
       heart(a.x + (r() - 0.5) * 14, a.y - a.m.top - 2);
     if (a.fx && a.st !== "nap" && r() < dt * (a.st === "walk" ? 2.1 : 1.1)) {
       const q = a.fx;
@@ -1171,19 +1098,6 @@ function mount(cv, o) {
       g.fillRect(x - 1, y + 2, 2, 1);
       g.fillStyle = "#fff";
       g.fillRect(x - 2, y - 1, 1, 1);
-    } else if (p.k === "H") {
-      const i = heartOf(p.z),
-        q = p.m - p.l;
-      g.globalAlpha = min(1, (p.l / p.m) * 3.2);
-      // a heart opens with a little pop
-      const v = q < 0.12 ? 0.5 : 1;
-      g.drawImage(
-        i,
-        R2(p.x + sin(p.w + p.l * 2.6) * 4 - (i.width * v) / 2),
-        R2(p.y - (i.height * v) / 2),
-        i.width * v,
-        i.height * v,
-      );
     } else if (p.k === "z") {
       const z = 1 + (1 - p.l / p.m) * 0.7,
         x = R2(p.x + sin(p.w + p.l * 2) * 3),
@@ -2012,7 +1926,7 @@ function mount(cv, o) {
       if (!calm) {
         a.vz = 92;
         a.z = 0.1;
-        if (a.pair) for (let n = 0; n < 16; n++) love(a);
+        if (a.pair) for (let n = 0; n < 16; n++) twinkle(a);
         else
           for (let n = 0; n < 7; n++)
             heart(a.x + (r() - 0.5) * 24, a.y - a.m.top * 0.8);

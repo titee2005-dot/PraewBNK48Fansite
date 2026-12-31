@@ -365,7 +365,7 @@ export function Town() {
         ref={canvas}
         className={"map" + (ready === kind ? " ready" : "")}
         role="img"
-        aria-label="เมืองริมน้ำคืนข้ามปี แพรวกับโมเน่ต์เดินจูงมือกัน ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
+        aria-label="เมืองริมน้ำคืนข้ามปี แพรวกับโมเน่ต์เดินเล่นด้วยกัน ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
         tabIndex={0}
         onKeyDown={(event) => {
           const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

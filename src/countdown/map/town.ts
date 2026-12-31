@@ -22,7 +22,7 @@ export type Someone = {
 // A name is enough to be on the map. Only somebody who wrote something or added a picture has a
 // card to open; the others wave when they are tapped.
 export const tells = (who: Someone) => !!(who.post?.text || who.post?.photo);
-// Praew and Monet walk hand in hand around the gate. They are always there.
+// Praew and Monet walk side by side around the gate. They are always there.
 export const stars: Someone & { at: Home } = {
   id: duo,
   pair: ["แพรว", "โมเน่ต์"],

@@ -102,7 +102,7 @@ export const pickUrl = (kind: string, color: string) =>
   `${art}p/${kind}-${color}.webp`;
 
 // Praew and Monet share one sheet. Nobody else can choose it.
-export const duo = "duo1";
+export const duo = "duo2";
 const kindOf = (look: string) => (look === duo ? "duo" : look.split("-")[0]);
 const an = sheets.an as unknown as Record<string, Sheet["an"]>;
 const step = sheets.step as Record<string, number>;
