@@ -22,12 +22,12 @@ export type Someone = {
 // A name is enough to be on the map. Only somebody who wrote something or added a picture has a
 // card to open; the others wave when they are tapped.
 export const tells = (who: Someone) => !!(who.post?.text || who.post?.photo);
-// Praew and Monet walk side by side around the gate. They are always there.
+// Praew and Monet walk side by side, from the campfire to the pond and back. They begin at the gate.
 export const middle = 1500;
 export const stars: Someone & { at: Home } = {
   id: duo,
   pair: ["แพรว", "โมเน่ต์"],
-  at: [middle, 712, 98, 13],
+  at: [middle, 716, 400, 12],
 };
 // Places for a whole crowd to begin with; from there everybody roams the town. However many of them are taken, starting with the first, they are
 // spread evenly over the ground. Nobody lives in the pond or right in front of Praew and Monet.

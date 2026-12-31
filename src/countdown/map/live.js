@@ -190,7 +190,7 @@ const HABIT = {
   ],
   // Praew and Monet
   duo: [
-    ["idle", 2.4],
+    ["idle", 5],
     ["front", 1.2],
     ["dance", 1.5],
     ["shy", 1.1],
@@ -422,7 +422,7 @@ function mount(cv, o) {
       sp: m.sp,
       n: c.name || "",
       home: h,
-      x: h[0] + (r() * 2 - 1) * h[2],
+      x: h[0] + (r() * 2 - 1) * (c.pair ? 60 : h[2]),
       y: h[1] + (r() * 2 - 1) * h[3],
       dir: r() < 0.5 ? -1 : 1,
       f: 1,
@@ -544,7 +544,7 @@ function mount(cv, o) {
     return true;
   };
   // Everybody roams the whole town. Out of many spots around, one with room and with fewer people
-  // about is taken, so the crowd spreads out by itself. Praew and Monet stay near the gate.
+  // about is taken, so the crowd spreads out by itself. Praew and Monet take long walks past the gate.
   const go = (a) => {
     const h = a.home,
       spots = [];
@@ -554,7 +554,13 @@ function mount(cv, o) {
         y = a.pair
           ? h[1] + (r() * 2 - 1) * h[3]
           : cl(a.y + (r() * 2 - 1) * min(110, abs(d) * 0.6), HIGH, LOW);
-      if (x < 34 || x > WW - 34 || abs(x - a.x) < 16 || !free(x, y)) continue;
+      if (
+        x < 34 ||
+        x > WW - 34 ||
+        abs(x - a.x) < (a.pair ? 150 : 16) ||
+        !free(x, y)
+      )
+        continue;
       const q = room(a, x, y);
       if (q < 0.5) continue;
       let about = 0;
@@ -563,7 +569,7 @@ function mount(cv, o) {
       spots.push([min(1.7, q) - about * 0.05, x, y]);
     }
     spots.sort((p, q) => q[0] - p[0]);
-    const to = spots.find((q) => a.pair || open(a, q[1], q[2]));
+    const to = spots.find((q) => open(a, q[1], q[2]));
     a.t = 0;
     if (to) {
       [, a.tx, a.ty] = to;
@@ -575,7 +581,8 @@ function mount(cv, o) {
   };
   for (let n = 0; n < (act.length > 60 ? 3 : 14); n++)
     for (const a of act) {
-      if (room(a, a.x, a.y) >= 1 && free(a.x, a.y)) continue;
+      // the pair begins in the middle, the others make room
+      if (a.pair || (room(a, a.x, a.y) >= 1 && free(a.x, a.y))) continue;
       let bs = room(a, a.x, a.y);
       for (let i = 0; i < 14; i++) {
         const h = a.home,
@@ -639,7 +646,8 @@ function mount(cv, o) {
       a.t = 0;
       return;
     }
-    if (r() < (!a.pair ? 0.34 : a.st !== "walk" ? 0.7 : 0.4)) {
+    // the pair is mostly on its way: after a rest or a gesture it always walks on
+    if (r() < (!a.pair ? 0.34 : a.st !== "walk" ? 1 : 0.15)) {
       go(a);
       return;
     }
@@ -1106,7 +1114,7 @@ function mount(cv, o) {
       y = y0 + ((i * 0.618) % 1) * yh;
     if (kind === "year") {
       X = cam * FF + vw * 0.5;
-      y = top + max(y1 + 34, min(hill - 44, 146));
+      y = top + max(y1 + 34, min(hill - 38, 154));
       R = min(104, vw * 0.25);
     }
     if (kind === "heart") {

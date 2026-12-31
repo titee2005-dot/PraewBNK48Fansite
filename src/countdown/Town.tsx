@@ -26,9 +26,11 @@ import {
   type Someone,
 } from "./map/town";
 import world from "./map/world.json";
-import { keepOwn, readOwn, saveOwn, type Own } from "./own";
+import { fetchPosts, written } from "./list";
+import { keepOwn, pictureOf, readOwn, saveOwn, type Own } from "./own";
 import { Find, Portrait } from "./Find";
 import { Cross, Glass } from "./icons";
+import { Full, Wall } from "./Wall";
 import { Write } from "./Write";
 
 const fromPost = (post: Post): Someone => ({
@@ -38,16 +40,6 @@ const fromPost = (post: Post): Someone => ({
   post,
 });
 const fromOwn = (own: Own): Someone => ({ ...fromPost(own), mine: true });
-
-type Everything = { posts: Post[]; closed: boolean };
-async function fetchPosts(): Promise<Everything | null> {
-  try {
-    const answer = await fetch("/countdown2026/posts", { cache: "no-cache" });
-    return answer.ok ? await answer.json() : null;
-  } catch {
-    return null;
-  }
-}
 
 // The countdown follows the server's clock, because phones can be some seconds off.
 // ?at=ten and ?at=morning show those moments before they come.
@@ -102,6 +94,9 @@ export function Town() {
   const [open, setOpen] = useState<Open | null>(null);
   const [writing, setWriting] = useState(false);
   const [finding, setFinding] = useState<Animal<Someone>[] | null>(null);
+  // The wall of everything that was written. Null until the list is here.
+  const [letters, setLetters] = useState<Post[] | null>(null);
+  const [reading, setReading] = useState(false);
   // The look of the visitor's own animal, once it is on the map.
   const [mine, setMine] = useState("");
   const visit = useRef(0);
@@ -120,8 +115,8 @@ export function Town() {
     clock.current = now ?? 0;
   }, [now]);
   useEffect(() => {
-    busy.current = writing || !!open || !!finding;
-  }, [writing, open, finding]);
+    busy.current = writing || !!open || !!finding || reading;
+  }, [writing, open, finding, reading]);
 
   // The town itself. Night and day are two pictures, so it starts again when the sun comes up.
   useEffect(() => {
@@ -148,6 +143,8 @@ export function Town() {
       for (const post of list) known.add(post.id);
       return fresh;
     };
+    // The wall stays as it is while somebody reads.
+    const hang = () => setLetters((was) => was ?? written(posts.current));
     // One's own may not be on the list yet.
     const count = (list: Post[]) =>
       setPeople(new Set([...list, ...readOwn()].map((p) => p.id)).size);
@@ -249,6 +246,7 @@ export function Town() {
       keepOwn(ids);
       count(list);
       const fresh = take(list);
+      hang();
       arrivals.current.push(...fresh.slice(0, 40).reverse().map(fromPost));
       // A message that was taken down leaves the map as well.
       for (const { id } of readOwn()) ids.add(id);
@@ -271,6 +269,7 @@ export function Town() {
       }
       live?.stop();
       begin(answer?.posts ?? []);
+      if (answer) hang();
     });
     timers.push(
       setInterval(arrive, 2600),
@@ -324,17 +323,15 @@ export function Town() {
   }, []);
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        if (full) setFull(null);
-        else {
-          close();
-          setFinding(null);
-        }
-      }
+      if (event.key !== "Escape") return;
+      close();
+      setFinding(null);
+      setReading(false);
     };
     addEventListener("keydown", press);
     return () => removeEventListener("keydown", press);
-  }, [close, full]);
+  }, [close]);
+  const closeFull = useCallback(() => setFull(null), []);
 
   const write = () => {
     close();
@@ -371,7 +368,7 @@ export function Town() {
     return () => clearTimeout(timer);
   }, [sent]);
 
-  const quiet = !open && !writing && !finding;
+  const quiet = !open && !writing && !finding && !reading;
   const greeting = phase !== null && phase !== "count" && phase !== "ten";
   return (
     <main className={"town" + (kind === "m" ? " isDay" : "")}>
@@ -379,7 +376,9 @@ export function Town() {
       <canvas
         key={kind ?? "wait"}
         ref={canvas}
-        className={"map" + (ready === kind ? " ready" : "")}
+        className={
+          "map" + (ready === kind ? " ready" : "") + (reading ? " away" : "")
+        }
         role="img"
         aria-label="เมืองริมน้ำคืนข้ามปี แพรวกับโมเน่ต์เดินเล่นด้วยกัน ลากซ้ายขวาเพื่อดูรอบๆ แตะตัวละครเพื่ออ่านข้อความ"
         tabIndex={0}
@@ -426,6 +425,21 @@ export function Town() {
         </div>
       )}
 
+      {quiet && ready && phase !== "ten" && phase !== "party" && (
+        <button
+          type="button"
+          className="side corner"
+          aria-label="อ่านจดหมายถึงแพรวทั้งหมด"
+          onClick={() => {
+            close();
+            setLetters((was) => was && written(posts.current));
+            setReading(true);
+          }}
+        >
+          <span aria-hidden="true" className="postbox" />
+          <span>จดหมาย</span>
+        </button>
+      )}
       {quiet && ready && phase !== "ten" && phase !== "party" && (
         <div className="foot">
           {mine && (
@@ -476,18 +490,8 @@ export function Town() {
       {open && (
         <Card open={open} onClose={close} onFull={(src) => setFull(src)} />
       )}
-      {full && (
-        <button
-          type="button"
-          className="full"
-          aria-label="ปิดภาพ"
-          autoFocus
-          onClick={() => setFull(null)}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={full} alt="" />
-        </button>
-      )}
+      {full && <Full src={full} onClose={closeFull} />}
+      {reading && <Wall letters={letters} onClose={() => setReading(false)} />}
       {finding && (
         <Find people={finding} onClose={() => setFinding(null)} onFind={goTo} />
       )}
@@ -526,10 +530,7 @@ function Card({
   onFull: (src: string) => void;
 }) {
   const isWide = width >= wide;
-  const own = who.mine ? (who.post as Own) : null;
-  const photo =
-    own?.picture ||
-    (who.post?.photo ? "/countdown2026/photo/" + who.post.id : "");
+  const photo = who.post ? pictureOf(who.post) : "";
   const bottom = Math.max(18, Math.round(height - place.head + 23));
   const cardWidth = isWide ? (photo ? 580 : 420) : width - 34;
   const left = isWide
