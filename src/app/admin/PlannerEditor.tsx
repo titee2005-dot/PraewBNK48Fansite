@@ -47,6 +47,8 @@ type Draft = {
   id: string;
   activity: string;
   options: { name: string; tickets: string }[];
+  // What is sold there apart from tickets. `like` goes once the price is changed by hand.
+  sells: { name: string; price: string; unit?: string; like?: string };
   note: string;
   queue?: boolean;
   tone?: number;
@@ -69,6 +71,7 @@ const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const byTime = (a: DraftRound, b: DraftRound) =>
   (a.day + a.start).localeCompare(b.day + b.start);
 const blankOptions = () => [{ name: "", tickets: "" }];
+const noSale = { name: "", price: "" };
 
 const draftsOf = (planner?: Planner): Draft[] =>
   (planner?.groups ?? []).map((g) => ({
@@ -80,6 +83,12 @@ const draftsOf = (planner?: Planner): Draft[] =>
           tickets: String(o.tickets),
         }))
       : blankOptions(),
+    sells: {
+      name: g.sells?.name ?? "",
+      price: String(g.sells?.price ?? ""),
+      unit: g.sells?.unit,
+      like: g.sells?.like,
+    },
     note: g.note ?? "",
     queue: g.queue,
     tone: g.tone,
@@ -108,9 +117,10 @@ const planText = (
     price,
     closes,
     groups: drafts.map(
-      ({ id, activity, options, note, queue, tone, rounds }) => ({
+      ({ id, activity, options, sells, note, queue, tone, rounds }) => ({
         id,
         activity,
+        sells,
         note,
         queue,
         tone,
@@ -333,6 +343,7 @@ function Editor({
             id: newId(),
             activity: twin ? "" : activity,
             options: blankOptions(),
+            sells: noSale,
             note: "",
             rounds,
             batch,
@@ -357,6 +368,7 @@ function Editor({
           id,
           activity: "",
           options: blankOptions(),
+          sells: noSale,
           note: "",
           url,
           state: "reading",
@@ -466,6 +478,7 @@ function Editor({
               id: newId(),
               activity: "",
               options: blankOptions(),
+              sells: noSale,
               note: "",
               rounds: [blankRound(days[0])],
             },
@@ -800,6 +813,40 @@ const Group = memo(function Group({
                 <Plus size={16} aria-hidden /> มีบัตรหลายแบบ
               </button>
             )}
+          </div>
+          <div className="planSells">
+            {(
+              [
+                ["name", "ขายแยกจากบัตร", "เช่น Hachi Cha"],
+                ["price", "ราคาชิ้นละ (บาท)", "–"],
+              ] as const
+            ).map(([key, label, hint]) => (
+              <label key={key}>
+                {label}
+                <input
+                  {...(key === "price"
+                    ? {
+                        type: "number",
+                        min: 0,
+                        max: 100000,
+                        inputMode: "numeric",
+                      }
+                    : { maxLength: 40 })}
+                  placeholder={hint}
+                  value={draft.sells[key]}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    change((d) => ({
+                      sells: {
+                        ...d.sells,
+                        [key]: value,
+                        ...(key === "price" && { like: undefined }),
+                      },
+                    }));
+                  }}
+                />
+              </label>
+            ))}
           </div>
           <label className="planNote">
             หมายเหตุ

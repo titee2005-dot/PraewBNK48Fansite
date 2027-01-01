@@ -1,9 +1,9 @@
 "use client";
 import { ChevronRight } from "lucide-react";
 import {
+  amountOf,
   placeOf,
   stateOf,
-  ticketsOf,
   timesOf,
   type Band,
   type Planner,
@@ -43,7 +43,7 @@ export function PlanRow({
           const { tone, Sign } = lookOf(planner, s.group);
           const picked = plan.picks[s.key];
           const times = timesOf(picked);
-          const tickets = ticketsOf(s.group, picked);
+          const amount = amountOf(s.group, picked);
           return (
             <li key={s.key}>
               <button data-tone={tone} onClick={() => plan.open(s.key)}>
@@ -51,7 +51,7 @@ export function PlanRow({
                 <span>
                   <strong>
                     {s.member} {times > 1 && <b>×{times}</b>}
-                    {tickets > 0 && <small>{tickets} ใบ</small>}
+                    {amount && <small>{amount}</small>}
                   </strong>
                   <em>
                     <Sign size={15} aria-hidden /> {placeOf(s)}

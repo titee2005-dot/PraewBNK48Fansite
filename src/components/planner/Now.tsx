@@ -1,11 +1,10 @@
 "use client";
-import { CalendarCheck, Check, RefreshCw } from "lucide-react";
+import { CalendarCheck, Check } from "lucide-react";
 import {
   bandsOf,
   coming,
   endOf,
   isClosed,
-  praew,
   slotsIn,
   startOf,
   stateOf,
@@ -15,7 +14,8 @@ import {
   type PlanRound,
   type Slot,
 } from "@/lib/planner";
-import { dayName, hours, moment, until } from "./days";
+import { dayName, hours, until } from "./days";
+import { Clock } from "./Clock";
 import { Closes } from "./Closes";
 import { DayBox } from "./DayBox";
 import { Face } from "./Face";
@@ -28,12 +28,10 @@ export function Now({
   planner,
   slots,
   plan,
-  refresh,
 }: {
   planner: Planner;
   slots: Slot[];
   plan: Plan;
-  refresh: () => void;
 }) {
   const { now } = plan;
   const left = coming(slots, now);
@@ -57,9 +55,9 @@ export function Now({
           </p>
         )}
         <p className="nowNote">เช็กรอบและเมมเบอร์ที่หน้างานอีกครั้งก่อนต่อแถว</p>
-        <button onClick={refresh}>
-          อัปเดตล่าสุด {moment(now)} <RefreshCw size={15} aria-hidden />
-        </button>
+        <p className="nowClock">
+          อัปเดตอัตโนมัติ · <Clock />
+        </p>
       </div>
       {mine && (
         <DayBox day={mine.day} title="คิวของคุณ" note={dayName(mine.day)}>
@@ -155,13 +153,7 @@ function NowRow({
               <button
                 key={s.key}
                 aria-label={`${s.member} ${group.activity} ${s.start}${times ? " อยู่ในแผน" : ""}`}
-                data-look={
-                  s.member === praew
-                    ? "hers"
-                    : plan.watched.includes(s.member)
-                      ? "watched"
-                      : undefined
-                }
+                data-watched={plan.watched.includes(s.member)}
                 onClick={() => plan.open(s.key)}
               >
                 <Face name={s.member} size={live ? 42 : 32} />

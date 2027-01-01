@@ -228,7 +228,22 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     // The plan is still there the next time: a round on the first day and two of Praew's.
     await site.goto(page);
     await tab("mine");
-    await site.getByText("3 รอบ · 17 ใบ · 4,250 บาท").waitFor();
+    // The tickets of each day and of all of them.
+    assert.deepEqual(
+      (await site.locator(".planCosts tr").allInnerTexts()).map((row) =>
+        row.replace(/\s+/g, " ").trim(),
+      ),
+      [
+        "วัน Ticket",
+        "MON 11 JAN 14 ใบ 3,500 บาท",
+        "WED 13 JAN 3 ใบ 750 บาท",
+        "รวม 2 วัน 17 ใบ 4,250 บาท",
+      ],
+    );
+    assert.match(
+      await site.locator(".costTotal").innerText(),
+      /^รวมทั้งหมด\s+4,250 บาท$/,
+    );
     assert.equal(await mine.count(), 3);
     assert.equal(await times.count(), 3);
     assert.equal(await site.locator(".dayBox").count(), 2);
@@ -265,7 +280,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     });
     live.setDefaultTimeout(15000);
     live.on("pageerror", (e) => problems.push(e.message));
-    await live.clock.setFixedTime(new Date(days[0] + "T13:40:00+07:00"));
+    await live.clock.install({ time: new Date(days[0] + "T13:39:30+07:00") });
     await live.goto(page);
     await live.locator(".nowHead", { hasText: "Happening Now" }).waitFor();
     const now = live.locator(".nowTable");
@@ -274,6 +289,15 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
       await now.innerText(),
       /NOW[^]*13:30[^]*Praew[^]*Next[^]*15:30[^]*Mail/,
     );
+    // Praew looks like everybody else, and the page moves on by itself: her queue closes at
+    // 14:15, the round is over at 14:30.
+    assert.equal(await now.locator("[data-watched=true]").count(), 0);
+    await live.clock.fastForward("35:35");
+    await now.getByText("ปิดรอบแล้ว").waitFor();
+    await live.clock.fastForward("15:00");
+    await now.getByText("ตอนนี้ไม่มีรอบ").waitFor();
+    await live.clock.setFixedTime(new Date(days[0] + "T13:40:00+07:00"));
+    await live.reload();
     await live.locator("[data-tab=hers]").click();
     const her = await live.locator(".herNow").innerText();
     assert.match(her, /ตอนนี้แพรวอยู่ที่[^]*เหลืออีก 50 นาที/);

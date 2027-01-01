@@ -103,6 +103,12 @@ export function plannerFrom(input: string): Planner {
       const { id, options, rounds, queue, tone } = group;
       const activity = name(group.activity);
       const note = name(group.note, 160);
+      const sale = group.sells,
+        sold = name(sale?.name, 40),
+        like = name(sale?.like, 40);
+      const cost = sold
+        ? whole(sale?.price, "ราคา " + sold, 100000)
+        : undefined;
       if (!activity) throw new InputError("กรุณาใส่ชื่อกิจกรรมให้ครบ");
       if (
         !/^[\w-]{1,40}$/.test(id) ||
@@ -146,6 +152,14 @@ export function plannerFrom(input: string): Planner {
           return tickets
             ? [{ name: name(o.name, 40) || undefined, tickets }]
             : [];
+        }),
+        ...(sold && {
+          sells: {
+            name: sold,
+            unit: name(sale?.unit, 20) || "แก้ว",
+            ...(cost && { price: cost }),
+            ...(like && { like }),
+          },
         }),
         ...(note && { note }),
         ...(typeof queue === "boolean" && { queue }),

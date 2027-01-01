@@ -5,12 +5,12 @@ import { createRoot } from "react-dom/client";
 import { Download } from "lucide-react";
 import type { Station } from "@/content/events";
 import {
+  amountOf,
   bandsOf,
   closesOf,
   daysOf,
   eventDays,
   placeOf,
-  ticketsOf,
   timesOf,
   type Picks,
   type Planner,
@@ -49,6 +49,7 @@ export function KeepPicture({
   slots,
   picks,
   total,
+  cost,
 }: {
   title: [string, string];
   planner: Planner;
@@ -56,6 +57,7 @@ export function KeepPicture({
   slots: Slot[];
   picks?: Picks;
   total: string;
+  cost?: string;
 }) {
   const [state, setState] = useState<"busy" | "failed">();
   async function keep(page: Element) {
@@ -85,8 +87,7 @@ export function KeepPicture({
               note: [
                 picks && placeOf(s),
                 picks
-                  ? ticketsOf(s.group, picks[s.key]) > 0 &&
-                    ticketsOf(s.group, picks[s.key]) + " ใบ"
+                  ? amountOf(s.group, picks[s.key])
                   : s.group.options[0] &&
                     s.group.options[0].tickets + " ใบต่อรอบ",
               ]
@@ -97,6 +98,7 @@ export function KeepPicture({
           })),
         })),
         total,
+        cost,
       });
       const file = new File([blob], `planner-${event.date}.jpg`, {
         type: blob.type,

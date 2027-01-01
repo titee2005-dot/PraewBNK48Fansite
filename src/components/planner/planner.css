@@ -350,20 +350,17 @@ p.dayTip {
   font-size: 14px;
 }
 .nowHead .nowNote {
-  color: var(--rose-ink);
   font-weight: 650;
 }
-.nowHead button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  background: none;
+.nowHead .nowClock {
+  margin-top: 3px;
   color: var(--blue);
-  font:
-    500 13px var(--body),
-    var(--thai);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.nowClock time {
+  font: inherit;
+  letter-spacing: 0;
 }
 
 .nowGroups {
@@ -457,15 +454,11 @@ p.dayTip {
     background: color-mix(in srgb, var(--act) 12%, transparent);
   }
 }
-.nowWho button[data-look="watched"] {
+.nowWho button[data-watched="true"] {
   background: var(--act);
   color: #fff;
 }
-.nowWho button[data-look="hers"] {
-  background: var(--rose);
-  color: #fff;
-}
-.nowWho [data-look] .planFace {
+.nowWho [data-watched="true"] .planFace {
   box-shadow: 0 0 0 2px #fff;
 }
 .nowRow .closes {
@@ -692,37 +685,32 @@ p.dayTip {
 
 /* The plan so far */
 .planBar {
-  position: sticky;
-  z-index: 5;
-  bottom: 12px;
   display: flex;
   align-items: center;
-  justify-content: end;
+  justify-content: center;
+  justify-self: center;
   gap: 8px;
   width: 100%;
+  max-width: 560px;
   min-height: 50px;
   padding: 5px 8px 5px 18px;
   border: 1px solid var(--line);
   border-radius: 25px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 10px 34px #254a7033;
   font:
     500 15px/1.4 var(--body),
     var(--thai);
   text-align: left;
 }
-.planBar > span {
-  margin-right: auto;
-}
-.planBar :is(strong, button) {
+.planBar button {
   white-space: nowrap;
 }
 .planBar svg {
   flex: none;
 }
-.planBar strong {
-  font: 600 17px var(--rounded);
+.planBar .planKeep {
+  flex: 1 0 auto;
 }
 .planClear {
   display: flex;
@@ -733,6 +721,90 @@ p.dayTip {
   font:
     600 15px var(--body),
     var(--thai);
+}
+/* What a plan costs: a row for each day, and the sum of all */
+.planCosts {
+  justify-self: center;
+  width: 100%;
+  max-width: 560px;
+}
+.planCosts h3 {
+  margin: 0;
+  padding: 12px 16px 6px;
+  color: var(--blue);
+  text-align: center;
+  font: 600 17px/1.5 var(--rounded);
+}
+.planCosts table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.planCosts :is(th, td) {
+  padding: 9px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+.planCosts thead th {
+  padding-block: 5px;
+  font: 600 14px/1.4 var(--rounded);
+}
+.planCosts tbody tr {
+  border-top: 1px solid var(--line);
+}
+.planCosts tbody th {
+  background: color-mix(in srgb, var(--day) 11%, var(--paper));
+  box-shadow: inset 5px 0 var(--day);
+  color: color-mix(in srgb, var(--day) 78%, var(--ink));
+  font: 600 15px/1.4 var(--rounded);
+}
+[data-theme="night"] .planCosts tbody th {
+  background: color-mix(in srgb, var(--day) 26%, var(--paper));
+  color: var(--ink);
+}
+.planCosts td strong {
+  display: block;
+  font: 600 16.5px/1.35 var(--rounded);
+}
+.planCosts td small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.planCosts .costNone {
+  opacity: 0.45;
+}
+.planCosts tfoot tr {
+  border-top: 2px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 16%, var(--paper));
+}
+.planCosts tfoot th {
+  font-size: 15px;
+}
+.costTotal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 10px;
+  margin: 0;
+  padding: 11px 14px 12px;
+  background: var(--blue);
+  color: var(--paper);
+  font-size: 15px;
+}
+.planCosts li span {
+  white-space: nowrap;
+}
+.costTotal strong {
+  font: 600 25px/1.3 var(--rounded);
+}
+.planCosts ul {
+  padding: 9px 14px 11px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 /* A tap on a name */
 .pickDialog {
@@ -971,18 +1043,8 @@ p.dayTip {
     border-radius: 24px 24px 0 0;
   }
   .planBar {
-    position: static;
-    flex-wrap: wrap;
-    padding: 8px 10px 10px;
+    padding: 8px 10px;
     border-radius: 18px;
-    box-shadow: none;
-  }
-  .planBar > span {
-    flex: 1 0 100%;
-    padding-left: 6px;
-  }
-  .planBar .planKeep {
-    flex: 1 0 auto;
   }
   .planRow {
     grid-template-columns: clamp(104px, 30vw, 124px) minmax(0, 1fr);

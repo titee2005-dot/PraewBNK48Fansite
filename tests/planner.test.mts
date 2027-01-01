@@ -6,8 +6,11 @@ import { planners } from "../src/content/planners.ts";
 import { existsSync } from "node:fs";
 import { dayName, daysName, until } from "../src/components/planner/days.ts";
 import {
+  amountOf,
   bandsOf,
+  chosenOf,
   closesOf,
+  costsOf,
   endOf,
   eventDays,
   isHers,
@@ -15,7 +18,6 @@ import {
   plannerFor,
   slotsOf,
   startOf,
-  totalOf,
 } from "../src/lib/planner.ts";
 import {
   memberIn,
@@ -333,14 +335,46 @@ test("a plan counts rounds, members, tickets and baht", () => {
     [slots[3].key]: [0, 0],
     gone: [4],
   };
-  const { chosen, ...sums } = totalOf(slots, picks, 250);
-  assert.deepEqual(chosen, [slots[0], slots[2]]);
-  assert.deepEqual(sums, { members: 1, tickets: 11, baht: 2750 });
+  assert.deepEqual(chosenOf(slots, picks), [slots[0], slots[2]]);
+  assert.deepEqual(costsOf({ ...planner, price: 250 }, slots, picks), {
+    tickets: 11,
+    ticketBaht: 2750,
+    extras: [],
+    total: 2750,
+    about: false,
+  });
   // What every page of the site gets.
   assert.deepEqual(
     slotsOf(onlyPraew([planner])[0]).map((s) => s.key),
     [slots[0].key, slots[2].key],
   );
+});
+test("tea is counted in cups, apart from the tickets", () => {
+  const [planner] = planners;
+  const slots = slotsOf(planner).filter((s) => s.member === "Praew");
+  const at = (id: string) => slots.filter((s) => s.group.id === id);
+  const tea = at("tea"),
+    time = at("time");
+  const picks = {
+    [tea[0].key]: [1],
+    [tea[1].key]: [2],
+    [time[0].key]: [3],
+    [at("shop")[0].key]: [1],
+  };
+  const { extras, ...sums } = costsOf(planner, slots, picks);
+  assert.deepEqual(sums, {
+    tickets: 3,
+    ticketBaht: 750,
+    total: 1185,
+    about: true,
+  });
+  assert.deepEqual(
+    extras.map((e) => [e.sale.name, e.count, e.baht]),
+    [["Hachi Cha", 3, 435]],
+  );
+  assert.equal(amountOf(tea[1].group, [2]), "2 แก้ว");
+  assert.equal(amountOf(time[0].group, [3]), "3 ใบ");
+  assert.equal(amountOf(at("shop")[0].group, [1]), "");
 });
 test("everybody of one time stands together", () => {
   const day = "2027-01-08";
@@ -506,6 +540,12 @@ test("a planner from the admin page is checked", () => {
       ],
     },
   );
+  // What is sold apart from the tickets stays, and is left out without a name.
+  assert.deepEqual(
+    send({ sells: { name: " Hachi Cha ", price: "145", like: "" } }).sells,
+    { name: "Hachi Cha", unit: "แก้ว", price: 145 },
+  );
+  assert.equal("sells" in send({ sells: { name: " ", price: "9" } }), false);
   // Each lane has a round of its own.
   const lanes = [5, 2].map((lane) => ({
     ...at("10:30", ["Praew", "Emma"].slice(lane % 2, (lane % 2) + 1)),

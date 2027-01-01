@@ -11,11 +11,22 @@ export type PlanRound = {
 };
 // One way to join an activity, such as a print or a print with the file.
 export type TicketOption = { name?: string; tickets: number };
+// What is paid for apart from the tickets, such as a cup of tea.
+export type Sale = {
+  name: string;
+  // What one of them is called.
+  unit: string;
+  // Baht for one.
+  price?: number;
+  // The event the price comes from, as long as this one has not announced its own.
+  like?: string;
+};
 export type PlanGroup = {
   id: string;
   activity: string;
   // Empty when an activity needs no tickets.
   options: TicketOption[];
+  sells?: Sale;
   // What to know before joining, such as where to get a coupon.
   note?: string;
   // Whether its queue closes early, see Planner. Left out, it does when it needs tickets.
@@ -172,17 +183,50 @@ export const timesOf = (picked?: number[]) =>
   (picked ?? []).reduce((sum, n) => sum + n, 0);
 export const ticketsOf = ({ options }: PlanGroup, picked?: number[]) =>
   options.reduce((sum, o, i) => sum + o.tickets * (picked?.[i] ?? 0), 0);
-export function totalOf(slots: Slot[], picks: Picks, price?: number) {
-  const chosen = slots.filter((s) => timesOf(picks[s.key]));
-  const tickets = chosen.reduce(
-    (sum, s) => sum + ticketsOf(s.group, picks[s.key]),
-    0,
-  );
+// What a pick takes: 2 ใบ, 1 แก้ว, or nothing.
+export function amountOf(group: PlanGroup, picked?: number[]) {
+  const tickets = ticketsOf(group, picked),
+    bought = group.sells ? timesOf(picked) : 0;
+  return [
+    tickets && tickets + " ใบ",
+    bought && bought + " " + group.sells!.unit,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+export const chosenOf = (slots: Slot[], picks: Picks) =>
+  slots.filter((s) => timesOf(picks[s.key]));
+
+// What the picks come to, the tickets apart from everything else that is paid for.
+export type Costs = {
+  tickets: number;
+  ticketBaht: number;
+  extras: { sale: Sale; count: number; baht: number }[];
+  total: number;
+  // Whether a price is not that of this event.
+  about: boolean;
+};
+export function costsOf(planner: Planner, slots: Slot[], picks: Picks): Costs {
+  const extras = new Map<string, Costs["extras"][number]>();
+  let tickets = 0;
+  for (const { key, group } of chosenOf(slots, picks)) {
+    tickets += ticketsOf(group, picks[key]);
+    const sale = group.sells;
+    if (!sale) continue;
+    const sum = extras.get(sale.name) ?? { sale, count: 0, baht: 0 };
+    const count = timesOf(picks[key]);
+    sum.count += count;
+    sum.baht += count * (sale.price ?? 0);
+    extras.set(sale.name, sum);
+  }
+  const list = [...extras.values()];
+  const ticketBaht = tickets * (planner.price ?? 0);
   return {
-    chosen,
-    members: new Set(chosen.map((s) => s.member)).size,
     tickets,
-    baht: price ? tickets * price : 0,
+    ticketBaht,
+    extras: list,
+    total: list.reduce((sum, e) => sum + e.baht, ticketBaht),
+    about: list.some((e) => e.sale.like && e.baht > 0),
   };
 }
 

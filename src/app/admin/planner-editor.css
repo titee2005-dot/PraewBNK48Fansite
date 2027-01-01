@@ -233,6 +233,14 @@
   align-items: end;
   gap: 8px;
 }
+.planSells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.planSells input[type="number"] {
+  width: 130px;
+}
 .planOptions input[type="number"] {
   width: 92px;
 }

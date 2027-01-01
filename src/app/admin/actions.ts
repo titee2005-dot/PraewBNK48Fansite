@@ -37,6 +37,7 @@ async function guarded(work: () => Promise<string>): Promise<Result> {
   try {
     const message = await work();
     revalidatePath("/", "layout");
+    revalidatePath("/api/planners");
     return { ok: true, message };
   } catch (error) {
     if (error instanceof InputError)

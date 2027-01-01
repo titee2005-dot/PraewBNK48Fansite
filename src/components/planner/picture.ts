@@ -35,6 +35,8 @@ export type PlanPicture = {
     }[];
   }[];
   total: string;
+  // What it comes to, in a line of its own.
+  cost?: string;
 };
 type Band = PlanPicture["days"][number]["bands"][number];
 type Row = Band["rows"][number];
@@ -202,7 +204,10 @@ export async function drawPlan(plan: PlanPicture) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height =
-    top + heights.reduce((sum, h) => sum + h + gap, 0) - gap + 112;
+    top +
+    heights.reduce((sum, h) => sum + h + gap, 0) -
+    gap +
+    (plan.cost ? 168 : 112);
   const ctx = canvas.getContext("2d")!;
 
   ctx.fillStyle = wall;
@@ -280,7 +285,12 @@ export async function drawPlan(plan: PlanPicture) {
   const foot = canvas.height - 40;
   ctx.fillStyle = "#fff";
   font(ctx, 38, "round", 700);
-  ctx.fillText(plan.total, edge + 8, foot);
+  if (plan.cost) {
+    font(ctx, 50, "round", 700);
+    ctx.fillText(plan.cost, edge + 8, foot);
+    font(ctx, 32, "round", 700);
+    write(ctx, plan.total, edge + 8, foot - 62, width - edge * 2 - 16, 40, 1);
+  } else ctx.fillText(plan.total, edge + 8, foot);
   ctx.textAlign = "right";
   font(ctx, 28, "body", 700);
   ctx.fillText(location.host, width - edge - 8, foot - 2);

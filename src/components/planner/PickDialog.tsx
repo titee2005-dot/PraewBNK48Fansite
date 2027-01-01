@@ -33,10 +33,26 @@ export function PickDialog({
 }) {
   const { group } = slot;
   const { tone, Sign } = lookOf(planner, group);
+  const { sells } = group;
+  const kinds = group.options.length
+    ? group.options.map((o) => ({
+        name: o.name || "จำนวนรอบ",
+        about: o.tickets + " ใบต่อรอบ",
+      }))
+    : sells
+      ? [
+          {
+            name: "จำนวน" + sells.unit,
+            about:
+              sells.price &&
+              `${sells.like ? "เริ่มต้น " : ""}${money.format(sells.price)} บาท/${sells.unit}`,
+          },
+        ]
+      : [];
   // One time of the first kind is what most people want.
   const [times, setTimes] = useState(() =>
-    group.options.length
-      ? group.options.map((_, i) => picked?.[i] ?? (picked || i ? 0 : 1))
+    kinds.length
+      ? kinds.map((_, i) => picked?.[i] ?? (picked || i ? 0 : 1))
       : [1],
   );
   const tickets = ticketsOf(group, times);
@@ -56,8 +72,7 @@ export function PickDialog({
         </div>
       </div>
       {group.note && <p className="pickNote">{group.note}</p>}
-      {group.options.map((option, i) => {
-        const name = option.name || "จำนวนรอบ";
+      {kinds.map(({ name, about }, i) => {
         const step = (by: number) =>
           setTimes((times) =>
             times.map((n, j) =>
@@ -68,7 +83,7 @@ export function PickDialog({
           <div className="pickTimes" key={i}>
             <span>
               {name}
-              <small>{option.tickets} ใบต่อรอบ</small>
+              {about && <small>{about}</small>}
             </span>
             <button
               aria-label={"ลด " + name}
@@ -102,7 +117,7 @@ export function PickDialog({
             <Trash2 size={17} aria-hidden /> เอาออก
           </button>
         )}
-        {(!picked || group.options.length > 0) && (
+        {(!picked || kinds.length > 0) && (
           <button
             className="planPrimary"
             disabled={!timesOf(times)}

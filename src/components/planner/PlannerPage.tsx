@@ -4,18 +4,18 @@ import { useMemo, useRef, useState } from "react";
 import { ClipboardList, Radio, Table2 } from "lucide-react";
 import type { Station } from "@/content/events";
 import {
+  chosenOf,
   daysOf,
   endOf,
   isHers,
   praew,
   slotsOf,
   timesOf,
-  totalOf,
   type Picks,
   type Planner,
   type Slot,
 } from "@/lib/planner";
-import { dayName, money } from "./days";
+import { dayName } from "./days";
 import { Face } from "./Face";
 import { MyPlan } from "./MyPlan";
 import { Now } from "./Now";
@@ -24,6 +24,7 @@ import { PlanShell } from "./PlanShell";
 import { PraewRounds } from "./PraewRounds";
 import { setPicks, usePlans, useWatched } from "./store";
 import { Timetable } from "./Timetable";
+import { useFresh } from "./useFresh";
 import { useNow } from "./useNow";
 import "./planner.css";
 
@@ -47,7 +48,7 @@ const tabs: [Tab, string, typeof Table2 | undefined][] = [
 
 export function PlannerPage({ planners }: { planners: Planner[] }) {
   return (
-    <PlanShell planners={planners}>
+    <PlanShell planners={useFresh(planners)}>
       {(event, planner) =>
         isHers(planner) ? (
           <OnlyHers event={event} planner={planner} />
@@ -61,7 +62,7 @@ export function PlannerPage({ planners }: { planners: Planner[] }) {
 
 // Nobody else's rounds are known, so hers are all there is to see.
 function OnlyHers({ event, planner }: { event: Station; planner: Planner }) {
-  const [now] = useNow();
+  const now = useNow();
   return (
     <PraewRounds
       planner={planner}
@@ -95,7 +96,7 @@ function Days({
 }
 
 function Tabs({ event, planner }: { event: Station; planner: Planner }) {
-  const [now, refresh] = useNow();
+  const now = useNow();
   const slots = useMemo(() => slotsOf(planner), [planner]);
   const days = useMemo(() => daysOf(slots), [slots]);
   const saved = usePlans()[planner.event];
@@ -125,7 +126,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
       ),
     );
   }, [saved, slots]);
-  const { chosen } = totalOf(slots, picks);
+  const chosen = chosenOf(slots, picks);
   const watched = useMemo(
     () => everywhere.filter((name) => slots.some((s) => s.member === name)),
     [everywhere, slots],
@@ -149,16 +150,6 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
     const at = top.current!.getBoundingClientRect().top;
     if (at < 0) top.current!.scrollIntoView({ block: "start" });
   }
-  const add = (some: Slot[]) => {
-    const { chosen, tickets, baht } = totalOf(some, picks, planner.price);
-    return [
-      chosen.length + " รอบ",
-      tickets > 0 && money.format(tickets) + " ใบ",
-      baht > 0 && money.format(baht) + " บาท",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  };
   const view = { planner, slots, plan };
 
   return (
@@ -182,7 +173,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
           </button>
         ))}
       </div>
-      {tab === "now" && <Now {...view} refresh={refresh} />}
+      {tab === "now" && <Now {...view} />}
       {tab === "all" && (
         <>
           <Days days={days} day={day} choose={setDay} />
@@ -203,7 +194,6 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
           planner={planner}
           plan={plan}
           event={event}
-          total={add}
           clear={() => setPicks(planner.event, {})}
           find={() => show("all")}
         />

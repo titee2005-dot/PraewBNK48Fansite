@@ -87,6 +87,12 @@ export const planners: Planner[] = [
         id: "tea",
         activity: "ชงชา Hachi Cha",
         options: [],
+        sells: {
+          name: "Hachi Cha",
+          unit: "แก้ว",
+          price: 145,
+          like: "Santy Factory",
+        },
         queue: true,
         rounds: hourly([
           [
