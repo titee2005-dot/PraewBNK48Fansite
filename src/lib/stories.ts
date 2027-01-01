@@ -3,6 +3,9 @@ export type Story = {
   id: string;
   // The day she posted it, like 2027-01-01.
   date: string;
+  // Whose it is, if it is not her own story but one with her in it. Its id is the post of Beside
+  // Praew that showed it.
+  by?: string;
   // The picture, a small copy of it for the grid, and the clip if it is one.
   image: string;
   thumb: string;

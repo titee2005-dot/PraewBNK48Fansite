@@ -277,6 +277,7 @@ export function StoryAdmin({
                 )}
                 <span>
                   {s.clip ? "คลิป " + length(s.seconds ?? 0) : "รูป"}
+                  {s.by && " · " + s.by}
                   {s.size > 0 && " · " + megabytes(s.size)}
                 </span>
               </div>

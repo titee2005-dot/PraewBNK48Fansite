@@ -56,6 +56,9 @@ export function StoryView({
     ),
   );
   const story = all[at];
+  const { by } = story;
+  const title =
+    "สตอรี่ของ" + (by ? " " + by + " " : "แพรว ") + dayName(story.date);
   const day = days.find((d) => d.date === story.date)!.stories;
   const [loaded, setLoaded] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -191,7 +194,7 @@ export function StoryView({
     <dialog
       ref={dialog}
       className="storyView"
-      aria-label={"สตอรี่ของแพรว " + dayName(story.date)}
+      aria-label={title}
       data-lenis-prevent
       onCancel={(e) => {
         e.preventDefault();
@@ -232,7 +235,7 @@ export function StoryView({
           className="storyPicture"
           data-gone={playing}
           src={story.image}
-          alt={"สตอรี่ของแพรว " + dayName(story.date)}
+          alt={title}
           draggable={false}
           ref={(img) => {
             if (img?.complete && img.naturalWidth) setLoaded(story.id);
@@ -273,10 +276,26 @@ export function StoryView({
               </i>
             ))}
           </div>
-          <a href={channels.instagram} {...external}>
-            <Image src="/images/praew/iam.webp" alt="" width={36} height={36} />
+          <a
+            href={
+              by
+                ? `https://x.com/BesidePraewTH/status/${story.id}`
+                : channels.instagram
+            }
+            {...external}
+          >
+            {by ? (
+              <i aria-hidden>{by[0]}</i>
+            ) : (
+              <Image
+                src="/images/praew/iam.webp"
+                alt=""
+                width={36}
+                height={36}
+              />
+            )}
             <span>
-              <strong>praew.bnk48.official</strong>
+              <strong>{by ?? "praew.bnk48.official"}</strong>
               <small lang="en">
                 {dayName(story.date)} {story.date.slice(0, 4)}
               </small>

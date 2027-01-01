@@ -37,12 +37,13 @@ export function Stories({ days }: { days: StoryDay[] }) {
                 <button
                   key={story.id}
                   className="storyTile"
-                  aria-label={`สตอรี่ ${dayName(date)} ${i + 1} จาก ${stories.length}`}
+                  aria-label={`สตอรี่ ${dayName(date)} ${i + 1} จาก ${stories.length}${story.by ? " ของ " + story.by : ""}`}
                   onClick={() => open(story.id)}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- made for this size */}
                   <img src={story.thumb} alt="" loading="lazy" />
                   {!i && <b lang="en">{dayName(date)}</b>}
+                  {story.by && <em lang="en">{story.by}</em>}
                   {story.clip && (
                     <span>
                       <Play size={11} fill="currentColor" aria-hidden />

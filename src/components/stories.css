@@ -164,6 +164,24 @@
   color: #27517a;
   background: #fffdf9e8;
 }
+/* Whose story it is, if not hers. It stands below the day. */
+.storyTile em {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  max-width: calc(100% - 14px);
+  padding: 2px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 20px;
+  font: 700 11.5px/1.6 var(--body);
+  color: #fff;
+  background: #b81f58e6;
+}
+.storyTile b + em {
+  top: 33px;
+}
 .storyTile span {
   position: absolute;
   right: 7px;
@@ -308,6 +326,16 @@
 .storyTop a img {
   border-radius: 50%;
 }
+.storyTop a i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font: 700 16px/1 var(--body);
+  background: #b81f58;
+}
 .storyTop a span {
   display: grid;
   min-width: 0;
@@ -412,6 +440,16 @@
     left: 5px;
     padding-inline: 7px;
     font-size: 11px;
+  }
+  .storyTile em {
+    top: 5px;
+    left: 5px;
+    max-width: calc(100% - 10px);
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .storyTile b + em {
+    top: 30px;
   }
   .storyTile span {
     right: 5px;

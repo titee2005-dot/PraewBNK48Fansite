@@ -254,16 +254,61 @@ const paraOnFacebook: Post[] = [
   ["122199274988888836", "2026-11-02"],
 ];
 
-export const ownStories: Story[] = [...beside, ...para, ...paraOnFacebook]
+// Stories of others with Praew in them, as Beside Praew showed them: the post, the day, whose it is
+// and the seconds of a clip
+const others: [post: string, date: string, by: string, seconds?: number][] = [
+  ["2084252693493915747", "2026-08-03", "Monet"],
+  ["2084299943968493573", "2026-08-03", "Hoop"],
+  ["2086724072021627152", "2026-08-10", "Kaiwanmanita"],
+  ["2089715491959152832", "2026-08-18", "Monet"],
+  ["2091429279225835682", "2026-08-23", "Kaiwanmanita"],
+  ["2094973513736294870", "2026-09-02", "Blythe"],
+  ["2095125940603101459", "2026-09-02", "Kaiwanmanita"],
+  ["2098454273348743512", "2026-09-11", "Emmy"],
+  ["2099136076044710042", "2026-09-13", "Monet"],
+  ["2106394352423727407", "2026-10-03", "Nisha", 12],
+  ["2106428375992852949", "2026-10-03", "Prae"],
+  ["2106428969918857473", "2026-10-03", "Prae"],
+  ["2106616544616968463", "2026-10-04", "Pimwarinnnnn"],
+  ["2106619697311760493", "2026-10-04", "Proud"],
+  ["2106757644790935568", "2026-10-04", "Monet"],
+  ["2108766199966568951", "2026-10-10", "BNK48"],
+  ["2109670233527271832", "2026-10-12", "BNK48"],
+  ["2109887832911487125", "2026-10-13", "CGM48"],
+  ["2109888065242313094", "2026-10-13", "BNK48", 7.6],
+  ["2109915345171665259", "2026-10-13", "BNK48", 5.8],
+  ["2116131678053912691", "2026-10-30", "Luksorn"],
+  ["2116176425091011069", "2026-10-30", "Monet"],
+  ["2121652623522869562", "2026-11-14", "Angelnpssn"],
+  ["2121988643191763107", "2026-11-15", "Monet"],
+  ["2123304379084349816", "2026-11-19", "Sindy", 13.7],
+  ["2123763669880463391", "2026-11-20", "Ppunchii", 27],
+  ["2134247972808671500", "2026-12-19", "Arlee"],
+  ["2134534562533519498", "2026-12-20", "Monet"],
+  ["2134989038834872537", "2026-12-21", "Wawa", 20],
+  ["2137193746332799488", "2026-12-27", "Monet", 7.4],
+  ["2139060215521886593", "2027-01-02", "Monet"],
+];
+
+export const ownStories: Story[] = [
+  ...[...beside, ...para, ...paraOnFacebook].map(([id, date, seconds]) => ({
+    id,
+    date,
+    seconds,
+    by: undefined,
+  })),
+  ...others.map(([id, date, by, seconds]) => ({ id, date, seconds, by })),
+]
   // The oldest first. The number of a post grows with time.
-  .sort((a, b) => (a[1] + a[0] < b[1] + b[0] ? -1 : 1))
-  .map(([id, date, seconds]) => {
+  .sort((a, b) => (a.date + a.id < b.date + b.id ? -1 : 1))
+  .map(({ id, date, seconds, by }) => {
     const file = "/images/stories/" + id;
     return {
       id,
       date,
       image: file + ".webp",
       thumb: file + "-s.webp",
+      ...(by && { by }),
       ...(seconds && { clip: file + ".mp4", seconds }),
       // They are part of the site and take no room in the store.
       size: 0,
