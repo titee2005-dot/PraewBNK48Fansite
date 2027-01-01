@@ -1,12 +1,26 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ComponentType,
+  type FormEvent,
+} from "react";
 import { cells, pickUrl, wears } from "./map/looks";
 import type { Post } from "./map/town";
 
-// Everything on the map in one list, so the team can take a message down or stop new ones.
+// Everything on the map in one list, so the team can take a message down or stop new ones. The
+// train of wishes has the same page.
+type Place = {
+  at: string;
+  // Where its messages come from, and what the place is called.
+  list: string;
+  name: string;
+  Face?: ComponentType<{ look: string }>;
+};
 const failed = "บันทึกไม่สำเร็จ เน็ตอาจสะดุด ลองอีกครั้ง";
-async function send(to: string, body: object): Promise<string | null> {
+async function send(url: string, body: object): Promise<string | null> {
   try {
-    const answer = await fetch("/countdown2026/" + to, {
+    const answer = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -17,8 +31,8 @@ async function send(to: string, body: object): Promise<string | null> {
     return failed;
   }
 }
-async function load(from: string) {
-  const answer = await fetch("/countdown2026/" + from, { cache: "no-store" });
+async function load(url: string) {
+  const answer = await fetch(url, { cache: "no-store" });
   if (!answer.ok) throw Error(String(answer.status));
   return answer.json();
 }
@@ -30,7 +44,7 @@ const clock = new Intl.DateTimeFormat("th-TH", {
   minute: "2-digit",
   timeZone: "Asia/Bangkok",
 });
-function Face({ look }: { look: string }) {
+export function MapFace({ look }: { look: string }) {
   const [kind, coat, wear] = look.split("-");
   const cell = cells[kind];
   const row = wears.findIndex((w) => w.id === wear);
@@ -47,17 +61,17 @@ function Face({ look }: { look: string }) {
   );
 }
 
-export function Team() {
+export function Team(place: Place) {
   const [door, setDoor] = useState<"" | "closed" | "open" | "unready">("");
   const [problem, setProblem] = useState("");
   useEffect(() => {
-    load("door").then(
+    load("/countdown2026/door").then(
       ({ signedIn, ready }) =>
         setDoor(!ready ? "unready" : signedIn ? "open" : "closed"),
       () => setProblem("เปิดหน้านี้ไม่สำเร็จ ลองโหลดใหม่"),
     );
   }, []);
-  if (door === "open") return <Messages />;
+  if (door === "open") return <Messages {...place} />;
   return (
     <div className="team door">
       <h1>ทีมงาน</h1>
@@ -77,7 +91,7 @@ function SignIn({ onOpen }: { onOpen: () => void }) {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get("password");
     setBusy(true);
-    const answer = await send("door", { password });
+    const answer = await send("/countdown2026/door", { password });
     setBusy(false);
     if (answer) setProblem(answer);
     else onOpen();
@@ -105,7 +119,7 @@ function SignIn({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function Messages() {
+function Messages({ at, list, name, Face }: Place) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [closed, setClosed] = useState(false);
   const [sure, setSure] = useState("");
@@ -114,14 +128,14 @@ function Messages() {
 
   const refresh = useCallback(
     () =>
-      load("posts").then(
+      load(at + "/" + list).then(
         (all: { posts: Post[]; closed: boolean }) => {
           setPosts(all.posts);
           setClosed(all.closed);
         },
         () => setProblem("โหลดข้อความไม่สำเร็จ ลองอีกครั้ง"),
       ),
-    [],
+    [at, list],
   );
   useEffect(() => {
     refresh();
@@ -133,7 +147,7 @@ function Messages() {
 
   async function change(what: string, body: object) {
     setBusy(what);
-    const answer = await send("manage", body);
+    const answer = await send(at + "/manage", body);
     setProblem(answer ?? "");
     if (!answer) await refresh();
     setBusy("");
@@ -143,7 +157,9 @@ function Messages() {
   return (
     <div className="team">
       <header>
-        <h1>บนแผนที่ {posts?.length ?? ""}</h1>
+        <h1>
+          บน{name} {posts?.length ?? ""}
+        </h1>
         <button type="button" onClick={() => refresh()}>
           โหลดใหม่
         </button>
@@ -168,7 +184,7 @@ function Messages() {
           {posts.map((post) => (
             <li key={post.id}>
               <div className="wrote">
-                <Face look={post.look} />
+                {Face && <Face look={post.look} />}
                 <div>
                   <h2>{post.name}</h2>
                   <time dateTime={new Date(post.at).toISOString()}>
@@ -203,7 +219,7 @@ function Messages() {
                     className="no"
                     onClick={() => setSure(post.id)}
                   >
-                    ลบออกจากแผนที่
+                    ลบออกจาก{name}
                   </button>
                 )}
               </div>
@@ -211,7 +227,7 @@ function Messages() {
           ))}
         </ul>
       ) : (
-        <p className="empty">{posts ? "ยังไม่มีข้อความบนแผนที่" : "กำลังโหลด…"}</p>
+        <p className="empty">{posts ? "ยังไม่มีข้อความบน" + name : "กำลังโหลด…"}</p>
       )}
     </div>
   );

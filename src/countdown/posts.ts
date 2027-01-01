@@ -21,14 +21,14 @@ const pictureFile = (id: string) => `countdown2026/${id}.webp`;
 // days after that. The map stops taking messages well before.
 const mostWrites = 1400;
 
-const isId = (id: string) =>
+export const isId = (id: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(
     id,
   );
 export class Refused extends Error {}
 // Invisible and direction-changing characters can break the page or hide words.
 const hidden = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/gu;
-function clean(value: unknown, longest: number, lines = false) {
+export function clean(value: unknown, longest: number, lines = false) {
   const text = String(value ?? "")
     .normalize("NFC")
     .replace(/\r\n?/g, "\n")

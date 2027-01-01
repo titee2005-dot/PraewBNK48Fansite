@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <title>รถไฟอวยพรวันเกิดแพรว</title>
+    <meta
+      name="description"
+      content="ต่อตู้รถไฟอวยพรวันเกิดปีที่ 19 ของแพรว BNK48 เลือกสัตว์ ชุด และของแต่งเค้ก แล้วเขียนคำอวยพรไปด้วยกัน แฟนๆ ทำเอง โดย Beside Praew"
+    />
+    <link
+      rel="canonical"
+      href="https://beside-praew.vercel.app/praew19thbirthday"
+    />
+    <meta property="og:title" content="รถไฟอวยพรวันเกิดแพรว" />
+    <meta
+      property="og:description"
+      content="เลือกสัตว์หนึ่งตัว เขียนคำอวยพร แล้วต่อตู้ไปหาแพรวด้วยกัน 23 MAY 2027"
+    />
+    <meta
+      property="og:url"
+      content="https://beside-praew.vercel.app/praew19thbirthday"
+    />
+    <meta property="og:site_name" content="Beside Praew" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="th_TH" />
+    <meta
+      property="og:image"
+      content="https://beside-praew.vercel.app/images/praew19thbirthday/share.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#bfe2f6" />
+    <link rel="icon" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="stylesheet" href="/praew19thbirthday/page.css" />
+  </head>
+  <body class="ride">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas
+      id="view"
+      tabindex="0"
+      role="img"
+      aria-label="ขบวนรถไฟอวยพรวันเกิดแพรว แต่ละตู้มีสัตว์หนึ่งตัวและคำอวยพรหนึ่งข้อความ"
+    ></canvas>
+    <header id="board">
+      <h1 id="title"></h1>
+      <p id="sub" hidden>19 ปี · 23 MAY 2027</p>
+      <ol id="route"></ol>
+    </header>
+    <button id="hint"><span></span></button>
+    <nav id="bar">
+      <button id="join" class="go">ต่อตู้ของฉัน</button
+      ><button id="all" class="no">ดูทุกตู้<i id="count"></i></button>
+    </nav>
+
+    <section id="letter" class="sheet" aria-label="คำอวยพร" hidden>
+      <div class="row">
+        <canvas id="face"></canvas>
+        <div class="who">
+          <h2 id="name"></h2>
+          <p id="seat"></p>
+        </div>
+        <button class="x" data-close aria-label="ปิด">
+          <svg
+            viewBox="0 0 22 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M4 4l14 14M18 4L4 18" />
+          </svg>
+        </button>
+      </div>
+      <p id="wish"></p>
+      <div class="row foot">
+        <button id="prev" class="arrow" aria-label="ตู้ก่อนหน้า">
+          <svg
+            viewBox="0 0 22 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M14 3l-8 8 8 8" />
+          </svg></button
+        ><button id="edit" hidden>แก้ไขตู้ของฉัน</button><span id="place"></span
+        ><button id="next" class="arrow" aria-label="ตู้ถัดไป">
+          <svg
+            viewBox="0 0 22 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M8 3l8 8-8 8" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="make" class="sheet" aria-label="ต่อตู้ของฉัน" hidden>
+      <div id="tabs" role="tablist">
+        <button role="tab">สัตว์</button><button role="tab">ชุด</button
+        ><button role="tab">แต่งเค้ก</button><button role="tab">คำอวยพร</button>
+      </div>
+      <div class="pane" data-pane id="who">
+        <div
+          class="grid five"
+          id="kinds"
+          role="radiogroup"
+          aria-label="เลือกสัตว์"
+        ></div>
+        <div id="coats" role="radiogroup" aria-label="เลือกสี"></div>
+      </div>
+      <div class="pane" data-pane hidden>
+        <div
+          class="grid five"
+          id="wears"
+          role="radiogroup"
+          aria-label="เลือกชุด"
+        ></div>
+      </div>
+      <div class="pane" data-pane hidden>
+        <h3>ของแต่งเค้กที่ขนไปให้แพรว</h3>
+        <div
+          class="grid three"
+          id="cars"
+          role="radiogroup"
+          aria-label="เลือกของแต่งเค้ก"
+        ></div>
+      </div>
+      <div class="pane" data-pane id="write" hidden>
+        <label
+          >ชื่อบนตู้<input id="myname" maxlength="20" autocomplete="off"
+        /></label>
+        <div class="row">
+          <label for="mywish">คำอวยพรถึงแพรว</label><label id="left"></label>
+        </div>
+        <textarea id="mywish" maxlength="200"></textarea>
+      </div>
+      <p id="problem" role="alert" hidden></p>
+      <div class="row foot">
+        <button class="no" id="back">ยกเลิก</button
+        ><button class="go" id="on">ต่อไป</button>
+      </div>
+    </section>
+
+    <section id="list" class="sheet" aria-label="ทุกตู้ในขบวน" hidden>
+      <div class="row">
+        <input
+          id="find"
+          type="search"
+          placeholder="ค้นหาชื่อ"
+          aria-label="ค้นหาชื่อ"
+        /><button class="x" data-close aria-label="ปิด">
+          <svg
+            viewBox="0 0 22 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M4 4l14 14M18 4L4 18" />
+          </svg>
+        </button>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <section id="ticket" aria-label="ตั๋วของฉัน" hidden>
+      <div>
+        <h2>ตั๋วรถไฟอวยพร</h2>
+        <canvas id="stub"></canvas>
+        <hr />
+        <dl>
+          <div>
+            <dt>ผู้โดยสาร</dt>
+            <dd id="tname"></dd>
+          </div>
+          <div>
+            <dt>ตู้ที่</dt>
+            <dd id="tseat"></dd>
+          </div>
+          <div>
+            <dt>ของแต่งเค้ก</dt>
+            <dd id="ttop"></dd>
+          </div>
+          <div>
+            <dt>ถึงสถานี</dt>
+            <dd class="day">23 MAY</dd>
+          </div>
+        </dl>
+        <button class="go" id="ride">ไปดูตู้ของฉัน</button>
+      </div>
+    </section>
+
+    <div id="veil"></div>
+    <script src="/praew19thbirthday/art.js"></script>
+    <script src="/praew19thbirthday/train.js"></script>
+  </body>
+</html>

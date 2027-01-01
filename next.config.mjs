@@ -55,8 +55,18 @@ export default {
       { source: "/gallery/:album", destination: "/gallery", permanent: false },
     ];
   },
+  // The birthday train is a page by itself, in public/praew19thbirthday.
+  rewrites() {
+    return [
+      {
+        source: "/praew19thbirthday",
+        destination: "/praew19thbirthday/index.html",
+      },
+    ];
+  },
   headers() {
     return [
+      { source: "/praew19thbirthday/fonts/:path*", headers: keep },
       { source: "/images/:path*", headers: keep },
       { source: "/:clip(.+\\.mp4)", headers: keep },
       {

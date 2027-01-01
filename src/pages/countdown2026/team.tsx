@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { Team } from "@/countdown/Team";
+import { MapFace, Team } from "@/countdown/Team";
 
 export default function Page() {
   return (
@@ -8,7 +8,7 @@ export default function Page() {
         <title>ทีมงาน · รีวิว 2026 กับแพรว</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <Team />
+      <Team at="/countdown2026" list="posts" name="แผนที่" Face={MapFace} />
     </>
   );
 }

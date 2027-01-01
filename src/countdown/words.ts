@@ -36,12 +36,12 @@ const address =
 const phone = /(\+66|0)[\s.-]*[2-9]([\s.-]*\d){7,8}/;
 
 // Null when there is nothing wrong with it.
-export function problemWith(text: string) {
+export function problemWith(text: string, where = "แผนที่") {
   if (address.test(text) || phone.test(text))
     return "ใส่ลิงก์หรือเบอร์โทรไม่ได้นะ ลองเอาออกแล้วส่งอีกครั้ง";
   // Written with gaps or dots in between, it is still the same word.
   const joined = text.replace(/[^\p{L}\p{M}\p{N}]/gu, "");
   return wrong.test(text) || wrong.test(joined)
-    ? "มีบางคำที่ขึ้นแผนที่ไม่ได้ ลองแก้แล้วส่งอีกครั้ง"
+    ? `มีบางคำที่ขึ้น${where}ไม่ได้ ลองแก้แล้วส่งอีกครั้ง`
     : null;
 }
