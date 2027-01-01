@@ -4,7 +4,8 @@ import { photos } from "@/content/site";
 import { letterKey, mergeEvents, mergeLetters } from "@/lib/content";
 import { adminReady, isAdmin, minimumPassword } from "@/lib/session";
 import { storageReady } from "@/lib/storage";
-import { readContent } from "@/lib/store";
+import { byDay } from "@/lib/stories";
+import { readContent, readStories } from "@/lib/store";
 import { AdminPanel, LoginForm } from "./AdminPanel";
 import "../subpages.css";
 import "./admin.css";
@@ -46,7 +47,7 @@ export default async function Admin() {
         </section>
       </div>
     );
-  const content = await readContent();
+  const [content, stories] = await Promise.all([readContent(), readStories()]);
   const added = new Set(content.events.map((e) => String(e.id)));
   const automatic = new Set(content.auto.map((e) => String(e.id)));
   const rows = mergeEvents([], content.events, content.auto, events)
@@ -81,6 +82,7 @@ export default async function Admin() {
             letter,
             hidden: content.hidden.includes(letterKey(letter.id)),
           }))}
+        stories={byDay(stories).flatMap((day) => day.stories)}
       />
     </div>
   );

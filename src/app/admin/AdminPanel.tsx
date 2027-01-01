@@ -29,9 +29,11 @@ import {
 } from "@/content/letters";
 import { photoCategories, type Photo } from "@/content/site";
 import { letterKey } from "@/lib/content";
+import type { Story } from "@/lib/stories";
 import * as actions from "./actions";
 import type { Result } from "./actions";
 import { largest, shrink } from "./shrink";
+import { StoryAdmin } from "./StoryAdmin";
 
 type EventRow = {
   event: Station;
@@ -87,7 +89,7 @@ function useRunner() {
   }
   return { busy, result, run };
 }
-type Runner = ReturnType<typeof useRunner>;
+export type Runner = ReturnType<typeof useRunner>;
 
 function EventForm({
   editing,
@@ -454,12 +456,16 @@ export function AdminPanel({
   rows,
   photos,
   letters,
+  stories,
 }: {
   rows: EventRow[];
   photos: PhotoRow[];
   letters: LetterRow[];
+  stories: Story[];
 }) {
-  const [tab, setTab] = useState<"events" | "photos" | "letters">("events");
+  const [tab, setTab] = useState<"events" | "photos" | "stories" | "letters">(
+    "events",
+  );
   const [event, setEvent] = useState<Station>();
   const [photo, setPhoto] = useState<Photo>();
   const [letter, setLetter] = useState<Letter>();
@@ -489,6 +495,12 @@ export function AdminPanel({
           onClick={() => setTab("photos")}
         >
           รูปภาพ
+        </button>
+        <button
+          aria-pressed={tab === "stories"}
+          onClick={() => setTab("stories")}
+        >
+          สตอรี่
         </button>
         <button
           aria-pressed={tab === "letters"}
@@ -587,6 +599,8 @@ export function AdminPanel({
             })}
           </ul>
         </>
+      ) : tab === "stories" ? (
+        <StoryAdmin stories={stories} runner={runner} />
       ) : tab === "letters" ? (
         <>
           {letter && (

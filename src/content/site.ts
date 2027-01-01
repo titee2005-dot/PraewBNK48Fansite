@@ -6,6 +6,7 @@ export const pages = {
   gallery: ["Captured Memories", "อัลบั้มภาพและบันทึกการเดินทาง"],
   videos: ["Video Archive", "คลังวิดีโอของแพรว"],
   interviews: ["Interviews", "รวมบทสัมภาษณ์ของแพรว"],
+  stories: ["Stories", "สตอรี่ไอจีของแพรว"],
   schedule: ["Schedule", "ตารางกิจกรรมของแพรว"],
   planner: ["Praew's Rounds", "รอบของแพรวในงานถัดไป"],
   fanprojects: ["Fan Projects", "กิจกรรมจากแฟนคลับ"],
@@ -51,6 +52,7 @@ export const sections: Record<string, string> = {
   interviews: "stop1",
   letters: "stop6",
   follow: "follow",
+  stories: "follow",
   fanprojects: "stop7",
 };
 export const siteName = "Beside Praew";

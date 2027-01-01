@@ -176,6 +176,15 @@
     grid-column: 2;
     margin-top: -6px;
   }
+  .adminTabs {
+    gap: 6px;
+  }
+  .adminTabs button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
 }
 .adminForm .adminCheck {
   display: flex;
@@ -189,4 +198,77 @@
   height: 20px;
   min-height: 0;
   margin: 0;
+}
+.storyChoose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+}
+.storyPicks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.storyPicks li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 2px 7px 7px;
+  border-radius: 15px;
+  background: var(--soft);
+}
+.storyPicks :is(img, i) {
+  width: 56px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--line);
+}
+.storyPicks input {
+  width: 100%;
+  min-height: 42px;
+}
+.storyPicks small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.storyPicks [data-problem="true"] small {
+  font-weight: 700;
+  color: #b8324f;
+}
+[data-theme="night"] .storyPicks [data-problem="true"] small {
+  color: #ff9db3;
+}
+/* A date is short, so its buttons fit beside it on a phone too. */
+.storyKept li {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  padding: 6px 8px 6px 6px;
+}
+.storyKept img {
+  width: 44px;
+  height: 70px;
+}
+.storyKept .adminTools {
+  grid-column: auto;
+  margin: 0;
+}
+.storyKept input {
+  width: 100%;
+  min-height: 42px;
+}
+.storyMore {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.adminTools button[aria-pressed="true"] {
+  background: var(--soft);
 }

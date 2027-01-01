@@ -1,6 +1,7 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
+import { thaiDay } from "@/components/planner/days";
 import { events as fixed, type Station } from "@/content/events";
 import { letterKinds, type Letter } from "@/content/letters";
 import { photos as fixedPhotos, type Photo } from "@/content/site";
@@ -15,12 +16,16 @@ import {
 import { letterKey } from "@/lib/content";
 import { feedTag, syncFeed } from "@/lib/feed";
 import { isAdmin, signIn, signOut } from "@/lib/session";
+import { clipName, type Story } from "@/lib/stories";
 import {
   BadImage,
   changeContent,
+  changeStories,
   readContent,
   removeUpload,
   saveImage,
+  saveStory,
+  sizeOfClip,
 } from "@/lib/store";
 
 export type Result = { ok: boolean; message: string };
@@ -39,11 +44,14 @@ async function guarded(work: () => Promise<string>): Promise<Result> {
     return { ok: false, message: "บันทึกไม่สำเร็จ ดูรายละเอียดใน log ของเซิร์ฟเวอร์" };
   }
 }
-async function uploaded(form: FormData) {
+async function uploaded<T>(
+  form: FormData,
+  save: (input: ArrayBuffer) => Promise<T>,
+) {
   const file = form.get("image");
   if (!(file instanceof File) || !file.size) return null;
   try {
-    return await saveImage(await file.arrayBuffer());
+    return await save(await file.arrayBuffer());
   } catch (error) {
     if (!(error instanceof BadImage)) throw error;
     throw new InputError("เปิดไฟล์ภาพนี้ไม่ได้ ใช้ JPG, PNG หรือ WebP");
@@ -69,7 +77,7 @@ export async function saveEvent(form: FormData) {
       ? [...events, ...auto, ...fixed].find((e) => String(e.id) === id)
       : undefined;
     if (id && !old) throw new InputError("ไม่พบงานนี้แล้ว ลองโหลดหน้าใหม่");
-    const image = await uploaded(form);
+    const image = await uploaded(form, saveImage);
     if (!image && !old) throw new InputError("กรุณาเลือกโปสเตอร์");
     const event: Station = {
       ...details,
@@ -172,7 +180,7 @@ function checkCover(photo: Omit<Photo, "src">) {
 export async function addPhoto(form: FormData) {
   return guarded(async () => {
     const details = photoDetails(form);
-    const image = await uploaded(form);
+    const image = await uploaded(form, saveImage);
     if (!image) throw new InputError("กรุณาเลือกภาพ");
     try {
       checkCover({ ...image, ...details });
@@ -210,5 +218,60 @@ export async function deletePhoto(src: string) {
     }));
     await dropUnused(src);
     return "ลบภาพแล้ว";
+  });
+}
+
+function storyDay(value: string) {
+  const form = new FormData();
+  form.set("date", value);
+  const date = day(form, "date", "วันที่ลงสตอรี่");
+  if (!date) throw new InputError("กรุณาใส่วันที่ลงสตอรี่");
+  if (date > thaiDay(Date.now())) throw new InputError("วันที่ลงสตอรี่ยังมาไม่ถึง");
+  return date;
+}
+// A clip is in the store already when this is called. See clip/route.ts.
+export async function addStory(form: FormData) {
+  return guarded(async () => {
+    const date = storyDay(String(form.get("date") ?? ""));
+    const clip = text(form, "clip", "คลิป", 50);
+    const seconds = Number(form.get("seconds"));
+    const clipSize = clip && clipName.test(clip) ? await sizeOfClip(clip) : 0;
+    if (clip && !clipSize) throw new InputError("ส่งคลิปไม่สำเร็จ ลองใหม่อีกครั้ง");
+    const picture = await uploaded(form, saveStory);
+    if (!picture) throw new InputError("กรุณาเลือกรูปหรือคลิป");
+    const story: Story = {
+      ...picture,
+      id: randomUUID().slice(0, 8),
+      date,
+      size: picture.size + clipSize,
+      ...(clip && {
+        clip: "/uploads/" + clip,
+        seconds: seconds > 0 ? Math.round(seconds * 10) / 10 : undefined,
+      }),
+    };
+    await changeStories((now) => [...now, story]);
+    return "เก็บสตอรี่แล้ว";
+  });
+}
+export async function moveStory(id: string, to: string) {
+  return guarded(async () => {
+    const date = storyDay(to);
+    await changeStories((now) =>
+      now.map((s) => (s.id === id ? { ...s, date } : s)),
+    );
+    return "แก้วันที่แล้ว";
+  });
+}
+export async function deleteStory(id: string) {
+  return guarded(async () => {
+    let gone: Story | undefined;
+    await changeStories((now) => {
+      gone = now.find((s) => s.id === id);
+      return now.filter((s) => s.id !== id);
+    });
+    await Promise.all(
+      [gone?.image, gone?.thumb, gone?.clip].map((src) => removeUpload(src)),
+    );
+    return "ลบสตอรี่แล้ว";
   });
 }

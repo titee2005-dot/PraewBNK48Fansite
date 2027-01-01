@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 import {
   BlobNotFoundError,
   BlobPreconditionFailedError,
@@ -11,7 +13,7 @@ import {
 } from "@vercel/blob";
 
 // Server only. Vercel sets one of these when a Blob store is connected to the project.
-const useBlob = !!(
+export const useBlob = !!(
   process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
 );
 // Vercel has no lasting disk, so without a Blob store there is nowhere to save.
@@ -23,7 +25,11 @@ type Storage = {
   read(name: string, latest?: boolean): Promise<Saved | null>;
   // False means someone else saved since `version` was read.
   replace(name: string, data: string, version?: string): Promise<boolean>;
-  add(name: string, data: Buffer): Promise<void>;
+  add(name: string, data: Buffer, type?: string): Promise<void>;
+  // A clip on its way to a visitor, piece by piece. Vercel sends nothing larger than 4.5 MB whole.
+  open(name: string): Promise<{ stream: ReadableStream; size: number } | null>;
+  // In bytes, or 0 if there is no such file.
+  size(name: string): Promise<number>;
   remove(name: string): Promise<void>;
 };
 
@@ -61,8 +67,22 @@ const blobStorage: Storage = {
       throw error;
     }
   },
-  async add(name, data) {
-    await put(name, data, { access, contentType: "image/webp" });
+  async add(name, data, contentType = "image/webp") {
+    await put(name, data, { access, contentType });
+  },
+  async open(name) {
+    const found = await get(name, { access });
+    return found?.stream
+      ? { stream: found.stream, size: found.blob.size }
+      : null;
+  },
+  async size(name) {
+    try {
+      return (await head(name)).size;
+    } catch (error) {
+      if (error instanceof BlobNotFoundError) return 0;
+      throw error;
+    }
   },
   async remove(name) {
     await del(name);
@@ -105,6 +125,19 @@ const diskStorage: Storage = {
     const file = path.join(folder, name);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, data);
+  },
+  async open(name) {
+    const file = path.join(folder, name);
+    const found = await stat(file).catch(() => null);
+    return (
+      found && {
+        stream: Readable.toWeb(createReadStream(file)) as ReadableStream,
+        size: found.size,
+      }
+    );
+  },
+  async size(name) {
+    return (await stat(path.join(folder, name)).catch(() => null))?.size ?? 0;
   },
   async remove(name) {
     await rm(path.join(folder, name), { force: true });

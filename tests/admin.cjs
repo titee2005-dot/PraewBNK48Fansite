@@ -131,6 +131,84 @@ const password = process.env.ADMIN_PASSWORD;
         [title, left - 1],
       );
     }
+    // A story's picture and a clip. The clip is made here, as the tests bring none along.
+    await btn("สตอรี่").click();
+    const clip = await p.evaluate(async () => {
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [360, 640];
+      const pen = canvas.getContext("2d");
+      const paint = setInterval(() => {
+        pen.fillStyle = "hsl(" + performance.now() / 5 + " 80% 60%)";
+        pen.fillRect(0, 0, 360, 640);
+      }, 30);
+      const recorder = new MediaRecorder(canvas.captureStream(30), {
+        mimeType: 'video/mp4;codecs="avc1.640028"',
+      });
+      const parts = [];
+      recorder.ondataavailable = (e) => parts.push(e.data);
+      recorder.start(200);
+      // A busy computer takes some seconds before the first pictures are in.
+      for (let i = 0; i < 150 && !parts.some((part) => part.size); i++)
+        await new Promise((done) => setTimeout(done, 100));
+      await new Promise((done) => setTimeout(done, 2000));
+      const stopped = new Promise((done) => (recorder.onstop = done));
+      recorder.stop();
+      await stopped;
+      clearInterval(paint);
+      return [...new Uint8Array(await new Blob(parts).arrayBuffer())];
+    });
+    // Only the latest are listed at first.
+    const more = btn(/^ดูเพิ่มอีก/);
+    await more.waitFor();
+    while (await more.count()) await more.click();
+    const kept = p.locator(".storyKept li");
+    const before = await kept.count();
+    const keeps = (number) =>
+      p.waitForFunction(
+        (n) => document.querySelectorAll(".storyKept li").length === n,
+        number,
+      );
+    await p.locator("input[type=file]").setInputFiles([
+      { ...poster, name: "Screenshot_20240229-203012.png" },
+      {
+        name: "story_1709294400.mp4",
+        mimeType: "video/mp4",
+        buffer: Buffer.from(clip),
+      },
+      { ...poster, name: "broken.mp4", mimeType: "video/mp4" },
+    ]);
+    await p.locator(".storyPicks li").nth(2).waitFor();
+    await p.getByText("เปิดคลิปนี้ไม่ได้").waitFor();
+    await btn("เก็บ 2 รายการ").click();
+    await status("เก็บสตอรี่แล้ว 2 รายการ");
+    await keeps(before + 2);
+    await site.goto(url + "/stories");
+    const month = (name) => site.getByRole("region", { name });
+    assert.equal(await month("February 2024").locator("button").count(), 1);
+    await month("March 2024").getByRole("button").click();
+    await site.waitForFunction(
+      () => document.querySelector(".storyView video").currentTime > 0.3,
+    );
+    await site.goBack();
+    await site.locator(".storyView").waitFor({ state: "detached" });
+    assert.equal(new URL(site.url()).pathname, "/stories");
+    await btn("แก้วันที่ สตอรี่ THU 29 FEB 2024").click();
+    await p.getByLabel("วันที่ลงสตอรี่").last().fill("2024-03-02");
+    await status("แก้วันที่แล้ว");
+    await btn("ลบ สตอรี่ SAT 2 MAR 2024").click();
+    await keeps(before + 1);
+    await btn("ลบ สตอรี่ FRI 1 MAR 2024").click();
+    await keeps(before);
+    // A story that came with the site.
+    for (const [from, to, day] of [
+      ["WED 5 AUG 2026", "2026-08-04", "TUE 4 AUG 2026"],
+      ["TUE 4 AUG 2026", "2026-08-05", "WED 5 AUG 2026"],
+    ]) {
+      await btn("แก้วันที่ สตอรี่ " + from).click();
+      await p.getByLabel("วันที่ลงสตอรี่").last().fill(to);
+      await btn("แก้วันที่ สตอรี่ " + day).waitFor();
+      assert.equal(await kept.count(), before);
+    }
     await btn("ออกจากระบบ").click();
     await p.locator("[name=password]").waitFor();
     assert.ok(heaviest > 0 && heaviest < 4.5e6, "largest request " + heaviest);

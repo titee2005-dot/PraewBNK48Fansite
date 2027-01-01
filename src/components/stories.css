@@ -1,0 +1,421 @@
+/* The stories Praew showed on Instagram: a row of rings on the home page, a page with all of them,
+   and the viewer that fills the screen. */
+.storyRow {
+  max-width: 900px;
+  margin: 0 auto 18px;
+  padding: 12px 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 8px 25px #214f7410;
+}
+.storyRow > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+.storyRow h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 18px/1.4 var(--rounded);
+  color: var(--blue);
+}
+.storyRow h3 svg {
+  color: #d02463;
+}
+.storyRow a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--blue);
+}
+.storyRings {
+  display: flex;
+  gap: 10px;
+  padding: 4px 18px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+  overscroll-behavior-x: contain;
+}
+.storyRings button {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 74px;
+  scroll-snap-align: start;
+}
+.storyRings span {
+  width: 70px;
+  height: 70px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f0a23c, #d02463 52%, #7939cb);
+}
+.storyRings img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--soft);
+}
+.storyRings small {
+  font: 700 12px/1.3 var(--body);
+  white-space: nowrap;
+}
+
+.inner[data-page="stories"] {
+  --page-width: 1080px;
+}
+/* The page is long, so the way back comes along. */
+.inner[data-page="stories"] .backHome {
+  position: fixed;
+  z-index: 2;
+  top: 100px;
+  left: auto;
+  justify-self: start;
+  margin-left: -115px;
+  translate: none;
+  box-shadow: 0 4px 14px #1b3f6329;
+}
+.storyCredit {
+  margin: -14px 0 18px;
+  text-align: center;
+  font-size: 13px;
+}
+.storyCredit a {
+  padding: 8px 3px;
+  font-weight: 650;
+  color: var(--blue);
+}
+@media (max-width: 760px) {
+  .inner[data-page="stories"] .backHome {
+    top: 84px;
+    margin: 0;
+  }
+  .inner.inner[data-page="stories"] .mast {
+    padding-top: 45px;
+  }
+  .storyCredit {
+    margin-top: -12px;
+  }
+}
+/* Beside the pictures where there is room, so that it covers none of them. */
+@media (min-width: 1360px) {
+  .inner[data-page="stories"] .backHome {
+    translate: calc(-100% - 16px) 0;
+  }
+}
+.storyMonth + .storyMonth {
+  margin-top: 30px;
+}
+.storyMonth h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-bottom: 10px;
+  font: 600 22px/1.3 var(--rounded);
+  color: var(--blue);
+}
+.storyMonth h2 small {
+  font: 700 14px var(--body);
+  opacity: 0.75;
+}
+.storyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.storyTile {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--soft);
+  box-shadow: 0 5px 16px #214f741f;
+}
+.storyTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.4s var(--ease);
+}
+.storyTile:hover img {
+  scale: 1.04;
+}
+.storyTile b {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font: 750 11.5px/1.6 var(--body);
+  color: #27517a;
+  background: #fffdf9e8;
+}
+.storyTile span {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 7px;
+  border-radius: 20px;
+  font: 700 12px/1.7 var(--body);
+  color: #fff;
+  background: #10182fb8;
+}
+.storyNone {
+  padding: 50px 0;
+  text-align: center;
+}
+
+.storyView {
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  color: #fff;
+  background: #0b1022;
+}
+.storyView[open] {
+  display: grid;
+  place-items: center;
+}
+.storyGlow {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  max-width: none;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(34px) brightness(0.5) saturate(1.15);
+  pointer-events: none;
+}
+.storyFrame {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.storyPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.storyPicture[data-gone="true"] {
+  opacity: 0;
+}
+.storyTurn {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.storyTurn[data-way="back"] {
+  right: 66%;
+}
+.storyTurn[data-way="on"] {
+  left: 34%;
+}
+.storyView button {
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+.storyView button:hover {
+  transform: none;
+}
+.storyTop {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) 6px 26px 14px;
+  background: linear-gradient(#0b1022b8, #0b102273 55%, #0b102200);
+  text-shadow: 0 1px 5px #0b102266;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.storyTop > :is(a, button) {
+  pointer-events: auto;
+}
+/* Nothing in front of the picture while a finger holds it. */
+.storyFrame[data-held="true"] .storyTop {
+  opacity: 0;
+}
+.storyBars {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+.storyBars i {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff59;
+}
+.storyBars i[data-seen="true"] {
+  background: #fff;
+}
+.storyBars b {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: 0 50%;
+  animation: storyRun linear both;
+}
+@keyframes storyRun {
+  from {
+    transform: scaleX(0);
+  }
+}
+.storyTop a {
+  justify-content: start;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 0;
+  border: 0;
+  font: inherit;
+  color: #fff;
+  animation: none;
+}
+.storyTop a:hover {
+  padding-left: 0;
+  color: #fff;
+}
+.storyTop a img {
+  border-radius: 50%;
+}
+.storyTop a span {
+  display: grid;
+  min-width: 0;
+}
+.storyTop strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 14.5px/1.35 var(--body);
+}
+.storyTop small {
+  font: 650 12.5px/1.35 var(--body);
+  opacity: 0.88;
+}
+.storyTop button svg {
+  filter: drop-shadow(0 1px 3px #0b102280);
+  width: 25px;
+  height: 25px;
+}
+
+@media (min-width: 700px) {
+  /* A mouse cannot pull the row along, so it has the days that fit. */
+  .storyRings {
+    flex-wrap: wrap;
+    row-gap: 30px;
+    height: 97px;
+    overflow: hidden;
+  }
+  .storyFrame {
+    width: auto;
+    height: min(92dvh, 900px);
+    aspect-ratio: 9 / 16;
+  }
+  .storyPicture {
+    border-radius: 18px;
+  }
+  .storyTop {
+    padding-top: 12px;
+    border-radius: 18px 18px 0 0;
+  }
+  /* The arrows stand beside the picture, and each half of it turns the page too. */
+  .storyTurn {
+    opacity: 1;
+  }
+  .storyTurn svg {
+    width: 46px;
+    height: 46px;
+    padding: 10px;
+    border-radius: 50%;
+    background: #ffffff2e;
+  }
+  .storyTurn:hover svg {
+    background: #ffffff4d;
+  }
+  .storyTurn[data-way="back"] {
+    left: -74px;
+    justify-content: start;
+  }
+  .storyTurn[data-way="on"] {
+    right: -74px;
+    justify-content: end;
+  }
+  .storyTurn[aria-disabled="true"] {
+    visibility: hidden;
+  }
+}
+@media (max-width: 700px) {
+  .storyRow {
+    max-width: 475px;
+    margin-bottom: 14px;
+    padding-block: 6px 12px;
+    border-radius: 22px;
+  }
+  .storyRow > div:first-child {
+    padding: 0 16px;
+  }
+  /* The last ring in sight is cut off, which shows that there are more. */
+  .storyRings {
+    gap: 6px;
+    padding-inline: 13px;
+    scroll-padding-inline: 13px;
+  }
+  .storyRings button {
+    width: 70px;
+  }
+  .storyRings span {
+    width: 62px;
+    height: 62px;
+  }
+  .storyRings small {
+    font-size: 11.5px;
+  }
+  .storyGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .storyTile {
+    border-radius: 13px;
+  }
+  .storyTile b {
+    top: 5px;
+    left: 5px;
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .storyTile span {
+    right: 5px;
+    bottom: 5px;
+    font-size: 11.5px;
+  }
+}

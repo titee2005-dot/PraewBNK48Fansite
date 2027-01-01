@@ -28,6 +28,7 @@ import { Souvenir } from "@/components/Travel";
 import { Passport } from "@/components/passport/Passport";
 import { PraewPage } from "@/components/planner/PraewPage";
 import { Profile } from "@/components/Profile";
+import { SavedStories } from "@/components/SavedStories";
 import { Social } from "@/components/Social";
 import { Birthday, Projects } from "@/components/Projects";
 import "../subpages.css";
@@ -89,6 +90,7 @@ export default async function PageView({ params }: Props) {
     discography: <Library music />,
     videos: <Library />,
     interviews: <Interviews />,
+    stories: <SavedStories />,
     fanprojects: (
       <div className="projectPanel">
         <HeartHandshake size={36} />

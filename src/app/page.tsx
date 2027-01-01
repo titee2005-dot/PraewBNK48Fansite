@@ -8,6 +8,7 @@ import { Journey } from "@/components/Journey";
 import { Library } from "@/components/Media";
 import { Profile } from "@/components/Profile";
 import { SavedLetters } from "@/components/SavedLetters";
+import { LatestStories } from "@/components/SavedStories";
 import { Series } from "@/components/Series";
 import { Social } from "@/components/Social";
 import { Schedule } from "@/components/Stations";
@@ -79,7 +80,12 @@ const chapters = [
     section: "follow",
     title: "Follow Praew",
     label: "ช่องทางติดตาม",
-    content: <Social />,
+    content: (
+      <>
+        <LatestStories />
+        <Social />
+      </>
+    ),
   },
   {
     section: "fanprojects",

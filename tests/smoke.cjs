@@ -162,6 +162,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       "/gallery",
       "/videos",
       "/interviews",
+      "/stories",
       "/schedule",
       "/planner",
     ]) {
