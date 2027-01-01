@@ -184,6 +184,8 @@ const password = process.env.ADMIN_PASSWORD;
     await keeps(before + 2);
     await site.goto(url + "/stories");
     const month = (name) => site.getByRole("region", { name });
+    // A busy computer shows the page a moment after it has loaded.
+    await month("February 2024").waitFor();
     assert.equal(await month("February 2024").locator("button").count(), 1);
     await month("March 2024").getByRole("button").click();
     await site.waitForFunction(
