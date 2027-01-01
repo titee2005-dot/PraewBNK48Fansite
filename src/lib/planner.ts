@@ -141,6 +141,9 @@ export const slotsOf = (planner: Planner) =>
   planner.groups
     .flatMap((group) => group.rounds.flatMap((r) => slotsIn(planner, group, r)))
     .sort((a, b) => (a.day + a.start).localeCompare(b.day + b.start));
+// Whether nobody but Praew is known to be there, so there is nothing to plan.
+export const isHers = (planner: Planner) =>
+  slotsOf(planner).every((s) => s.member === praew);
 export const daysOf = (list: { day: string }[]) =>
   [...new Set(list.map((r) => r.day))].sort();
 
@@ -156,6 +159,9 @@ export const stateOf = (r: When, now: number) =>
 
 export const coming = (slots: Slot[], now: number) =>
   slots.filter((s) => endOf(s) > now);
+// When the rounds of one time close, said once as the booths close together.
+export const closesOf = (slots: Slot[]) =>
+  [...new Set(slots.flatMap((s) => s.closes ?? []))].join(" / ");
 // Whether the queue of a round has closed already.
 export const isClosed = ({ day, closes }: Slot, now: number) =>
   Boolean(closes) && Date.parse(day + "T" + closes + ":00+07:00") <= now;

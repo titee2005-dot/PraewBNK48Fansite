@@ -8,5 +8,8 @@ checks/
 data/
 out/
 
+# Copied from node_modules by scripts/ocr-files.mjs.
+public/ocr/
+
 # Source footage. Only the finished cut in public/ belongs to the site.
 /*.mp4

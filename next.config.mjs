@@ -91,6 +91,18 @@ export default {
           },
         ],
       },
+      // The worker that reads timetables on the admin page. A worker answers to the policy it
+      // was sent with, so WebAssembly stays off for every page.
+      {
+        source: "/ocr/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+          },
+        ],
+      },
     ];
   },
 };

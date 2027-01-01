@@ -26,13 +26,16 @@ import {
 } from "lucide-react";
 import { Souvenir } from "@/components/Travel";
 import { Passport } from "@/components/passport/Passport";
-import { PraewPage } from "@/components/planner/PraewPage";
+import { PlannerPage } from "@/components/planner/PlannerPage";
+import { planners as fixedPlanners } from "@/content/planners";
+import { mergePlanners } from "@/lib/content";
 import { Profile } from "@/components/Profile";
 import { SavedStories } from "@/components/SavedStories";
 import { Social } from "@/components/Social";
 import { Birthday, Projects } from "@/components/Projects";
 import "../subpages.css";
 import { Gallery } from "@/components/Gallery";
+import { pageContent } from "@/lib/store";
 type Props = { params: Promise<{ slug: Page }> };
 export const generateStaticParams = () => openPages.map((slug) => ({ slug }));
 export const dynamicParams = false;
@@ -79,6 +82,10 @@ function Directory({ items }: { items: (keyof typeof icons)[] }) {
 export default async function PageView({ params }: Props) {
   const { slug } = await params;
   if (!openPages.includes(slug)) notFound();
+  const planners =
+    slug === "planner"
+      ? mergePlanners(fixedPlanners, (await pageContent()).planners)
+      : [];
   const content: Record<Page, React.ReactNode> = {
     about: (
       <>
@@ -101,7 +108,7 @@ export default async function PageView({ params }: Props) {
     schedule: <Schedule />,
     planner: (
       <Suspense fallback={<div className="eventLoading" aria-busy="true" />}>
-        <PraewPage />
+        <PlannerPage planners={planners} />
       </Suspense>
     ),
     passport: <Passport />,
@@ -117,9 +124,9 @@ export default async function PageView({ params }: Props) {
       <article className="policy">
         <h3>ข้อมูลของคุณ</h3>
         <p>
-          ธีมและตราประทับเก็บใน localStorage ของเบราว์เซอร์ ส่วนสถานะฉากเปิดอยู่ใน
-          sessionStorage ลบได้โดยล้างข้อมูลเว็บไซต์ในเบราว์เซอร์ โปสการ์ดและตั๋วสร้างในเครื่อง
-          ไม่มีการส่งให้ศิลปิน
+          ธีม ตราประทับ และแผนใน Planner เก็บใน localStorage ของเบราว์เซอร์
+          ส่วนสถานะฉากเปิดอยู่ใน sessionStorage ลบได้โดยล้างข้อมูลเว็บไซต์ในเบราว์เซอร์
+          โปสการ์ดและตั๋วสร้างในเครื่อง ไม่มีการส่งให้ศิลปิน
         </p>
         <p>
           ภาพปกวิดีโอโหลดจาก YouTube และเมื่อกดเล่น เบราว์เซอร์จะเชื่อมต่อ YouTube
@@ -137,6 +144,11 @@ export default async function PageView({ params }: Props) {
             <PhotoCredit photo={photo} />
           </p>
         ))}
+        <p>
+          รูปเมมเบอร์ใน Planner มาจากเว็บไซต์ทางการของ{" "}
+          <a href="https://www.bnk48.com/index.php?page=members">BNK48</a> และ{" "}
+          <a href="https://www.cgm48official.com/">CGM48</a>
+        </p>
         <p>
           เว็บไซต์ปรับขนาด บีบอัด และจัดกรอบภาพตามหน้าจอ
           การใช้ภาพไม่ได้หมายถึงการรับรองเว็บไซต์โดยช่างภาพหรือ BNK48

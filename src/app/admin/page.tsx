@@ -1,7 +1,13 @@
 import { events } from "@/content/events";
 import { letters } from "@/content/letters";
+import { planners } from "@/content/planners";
 import { photos } from "@/content/site";
-import { letterKey, mergeEvents, mergeLetters } from "@/lib/content";
+import {
+  letterKey,
+  mergeEvents,
+  mergeLetters,
+  mergePlanners,
+} from "@/lib/content";
 import { adminReady, isAdmin, minimumPassword } from "@/lib/session";
 import { storageReady } from "@/lib/storage";
 import { byDay } from "@/lib/stories";
@@ -76,6 +82,7 @@ export default async function Admin() {
           ...row,
           hidden: content.hidden.includes(row.photo.src),
         }))}
+        planners={mergePlanners(planners, content.planners)}
         letters={mergeLetters([], content.letters, [])
           .filter(({ id }) => !letters.some((l) => l.id === id))
           .map((letter) => ({

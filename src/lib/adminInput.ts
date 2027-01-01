@@ -1,4 +1,5 @@
 import type { Station } from "@/content/events";
+import type { Planner, PlanRound } from "./planner";
 
 // Checks for the admin forms. Each throws the message shown to the admin.
 export class InputError extends Error {}
@@ -73,4 +74,98 @@ export function eventFrom(form: FormData): Omit<Station, "id" | "image"> {
     category: required(form, "category", "หมวด", 40),
     source: link(form, "source", "ลิงก์ประกาศ"),
   };
+}
+
+// Checks a planner from the admin page.
+export function plannerFrom(input: string): Planner {
+  let data: Partial<Planner>;
+  try {
+    data = JSON.parse(input) ?? {};
+  } catch {
+    data = {};
+  }
+  const broken = new InputError("ข้อมูลไม่ครบ ลองโหลดหน้าใหม่");
+  if (typeof data.event !== "string" || !Array.isArray(data.groups))
+    throw broken;
+  if (data.groups.length > 40) throw new InputError("มีกิจกรรมมากเกินไป");
+  const short = name(data.name, 40);
+  return {
+    event: data.event,
+    ...(short && { name: short }),
+    ...(typeof data.source === "string" &&
+      /^https:\/\/\S+$/.test(data.source) && { source: data.source }),
+    ...(typeof data.color === "string" &&
+      /^#[0-9a-f]{6}$/i.test(data.color) && { color: data.color }),
+    price: whole(data.price, "ราคาบัตร", 100000),
+    closes: whole(data.closes, "เวลาปิดรับแถว", 120),
+    ...(data.noPicture === true && { noPicture: true }),
+    groups: data.groups.map((group) => {
+      const { id, options, rounds, queue, tone } = group;
+      const activity = name(group.activity);
+      const note = name(group.note, 160);
+      if (!activity) throw new InputError("กรุณาใส่ชื่อกิจกรรมให้ครบ");
+      if (
+        !/^[\w-]{1,40}$/.test(id) ||
+        !Array.isArray(rounds) ||
+        !Array.isArray(options)
+      )
+        throw broken;
+      if (rounds.length > 200 || options.length > 6)
+        throw new InputError(activity + ": มีรอบหรือแบบบัตรมากเกินไป");
+      // Two rows of the same time are one round, unless each has a lane of its own.
+      const byTime = new Map<string, PlanRound>();
+      for (const { day, start, end, members, ...r } of rounds) {
+        if (!/^\d{4}-\d\d-\d\d$/.test(day))
+          throw new InputError(activity + ": กรุณาเลือกวันให้ครบทุกรอบ");
+        if (!isTime(start))
+          throw new InputError(activity + ": กรุณาใส่เวลาเริ่มให้ครบทุกรอบ");
+        if (end && (!isTime(end) || end <= start))
+          throw new InputError(activity + ": เวลาจบต้องอยู่หลังเวลาเริ่ม");
+        if (!Array.isArray(members) || members.length > 80) throw broken;
+        const lane = whole(r.lane, "เลน", 99);
+        const time = day + start + (lane ?? "");
+        const same = byTime.get(time);
+        byTime.set(time, {
+          day,
+          start,
+          end: same?.end ?? (end || undefined),
+          ...(lane && { lane }),
+          members: [
+            ...new Set([
+              ...(same?.members ?? []),
+              ...members.map((m) => name(m, 30)).filter(Boolean),
+            ]),
+          ],
+        });
+      }
+      return {
+        id,
+        activity,
+        options: options.flatMap((o) => {
+          const tickets = whole(o?.tickets, "จำนวนบัตร", 99);
+          return tickets
+            ? [{ name: name(o.name, 40) || undefined, tickets }]
+            : [];
+        }),
+        ...(note && { note }),
+        ...(typeof queue === "boolean" && { queue }),
+        ...(typeof tone === "number" &&
+          /^[0-7]$/.test(String(tone)) && { tone }),
+        rounds: [...byTime.values()]
+          .filter((r) => r.members.length)
+          .sort((a, b) => (a.day + a.start).localeCompare(b.day + b.start)),
+      };
+    }),
+  };
+}
+const isTime = (value: unknown) =>
+  typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const name = (value: unknown, most = 60) =>
+  typeof value === "string" ? value.trim().slice(0, most) : "";
+function whole(value: unknown, label: string, max: number) {
+  if (value === undefined || value === null || value === "") return undefined;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 0 || number > max)
+    throw new InputError(label + "ต้องเป็นจำนวนเต็ม 0–" + max);
+  return number || undefined;
 }

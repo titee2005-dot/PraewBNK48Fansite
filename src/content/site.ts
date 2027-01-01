@@ -8,7 +8,7 @@ export const pages = {
   interviews: ["Interviews", "รวมบทสัมภาษณ์ของแพรว"],
   stories: ["Stories", "สตอรี่ไอจีของแพรว"],
   schedule: ["Schedule", "ตารางกิจกรรมของแพรว"],
-  planner: ["Praew's Rounds", "รอบของแพรวในงานถัดไป"],
+  planner: ["Planner", "วางแผนรอบเจอแพรวและทุกเมมเบอร์"],
   fanprojects: ["Fan Projects", "กิจกรรมจากแฟนคลับ"],
   special: ["Travel Desk", "ของที่ระลึกและบันทึกการเดินทาง"],
   birthday: ["Happy Birthday, Praew.", "ฉลองวันเกิดแพรว"],

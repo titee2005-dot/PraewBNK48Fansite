@@ -29,9 +29,11 @@ import {
 } from "@/content/letters";
 import { photoCategories, type Photo } from "@/content/site";
 import { letterKey } from "@/lib/content";
+import type { Planner } from "@/lib/planner";
 import type { Story } from "@/lib/stories";
 import * as actions from "./actions";
 import type { Result } from "./actions";
+import { mayLeave, PlannerEditor } from "./PlannerEditor";
 import { largest, shrink } from "./shrink";
 import { StoryAdmin } from "./StoryAdmin";
 
@@ -44,9 +46,9 @@ type EventRow = {
 type PhotoRow = { photo: Photo; added: boolean; hidden: boolean };
 type LetterRow = { letter: Letter; hidden: boolean };
 const origins = { added: "เพิ่มเอง", auto: "ดึงอัตโนมัติ", built: "มากับเว็บ" };
-const imageTypes = "image/jpeg,image/png,image/webp,image/avif";
+export const imageTypes = "image/jpeg,image/png,image/webp,image/avif";
 
-const tooLarge = (file: File): Result => ({
+export const tooLarge = (file: File): Result => ({
   ok: false,
   message: file.name + " ใหญ่เกินไป บันทึกเป็น JPG หรือ PNG แล้วลองใหม่",
 });
@@ -456,16 +458,24 @@ export function AdminPanel({
   rows,
   photos,
   letters,
+  planners,
   stories,
 }: {
   rows: EventRow[];
   photos: PhotoRow[];
   letters: LetterRow[];
+  planners: Planner[];
   stories: Story[];
 }) {
-  const [tab, setTab] = useState<"events" | "photos" | "stories" | "letters">(
-    "events",
-  );
+  const [tab, openTab] = useState<
+    "events" | "planner" | "photos" | "stories" | "letters"
+  >("events");
+  const [unsaved, setUnsaved] = useState(false);
+  function setTab(next: typeof tab) {
+    if (next === tab || !mayLeave(unsaved)) return;
+    setUnsaved(false);
+    openTab(next);
+  }
   const [event, setEvent] = useState<Station>();
   const [photo, setPhoto] = useState<Photo>();
   const [letter, setLetter] = useState<Letter>();
@@ -491,6 +501,12 @@ export function AdminPanel({
           กิจกรรม
         </button>
         <button
+          aria-pressed={tab === "planner"}
+          onClick={() => setTab("planner")}
+        >
+          Planner
+        </button>
+        <button
           aria-pressed={tab === "photos"}
           onClick={() => setTab("photos")}
         >
@@ -509,8 +525,9 @@ export function AdminPanel({
           จดหมาย
         </button>
       </div>
+      {/* The planner is long and shows this beside its save button. */}
       <p className="adminStatus" role="status" data-ok={result?.ok}>
-        {result?.message}
+        {tab !== "planner" && result?.message}
       </p>
       {tab === "events" ? (
         <>
@@ -599,6 +616,14 @@ export function AdminPanel({
             })}
           </ul>
         </>
+      ) : tab === "planner" ? (
+        <PlannerEditor
+          events={rows.map((r) => r.event)}
+          planners={planners}
+          runner={runner}
+          unsaved={unsaved}
+          setUnsaved={setUnsaved}
+        />
       ) : tab === "stories" ? (
         <StoryAdmin stories={stories} runner={runner} />
       ) : tab === "letters" ? (

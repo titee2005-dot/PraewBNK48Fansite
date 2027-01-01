@@ -1,0 +1,120 @@
+"use client";
+import { useState } from "react";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import {
+  isClosed,
+  placeOf,
+  ticketsOf,
+  timesOf,
+  type Planner,
+  type Slot,
+} from "@/lib/planner";
+import { dayName, hours, money } from "./days";
+import { Closes } from "./Closes";
+import { Face } from "./Face";
+import { lookOf } from "./look";
+import { Popup } from "./Popup";
+
+// A tap on a name: how many times, and what it costs.
+export function PickDialog({
+  planner,
+  slot,
+  picked,
+  now,
+  set,
+  close,
+}: {
+  planner: Planner;
+  slot: Slot;
+  picked?: number[];
+  now: number;
+  set: (times: number[]) => void;
+  close: () => void;
+}) {
+  const { group } = slot;
+  const { tone, Sign } = lookOf(planner, group);
+  // One time of the first kind is what most people want.
+  const [times, setTimes] = useState(() =>
+    group.options.length
+      ? group.options.map((_, i) => picked?.[i] ?? (picked || i ? 0 : 1))
+      : [1],
+  );
+  const tickets = ticketsOf(group, times);
+  return (
+    <Popup name={slot.member + " " + group.activity} tone={tone} close={close}>
+      <div className="pickHead">
+        <Face name={slot.member} size={92} />
+        <div>
+          <h2>{slot.member}</h2>
+          <p className="pickActivity">
+            <Sign size={18} aria-hidden /> {placeOf(slot)}
+          </p>
+          <p>
+            {dayName(slot.day)} · {hours(slot)}
+          </p>
+          <Closes at={slot.closes} over={isClosed(slot, now)} />
+        </div>
+      </div>
+      {group.note && <p className="pickNote">{group.note}</p>}
+      {group.options.map((option, i) => {
+        const name = option.name || "จำนวนรอบ";
+        const step = (by: number) =>
+          setTimes((times) =>
+            times.map((n, j) =>
+              j === i ? Math.min(99, Math.max(0, n + by)) : n,
+            ),
+          );
+        return (
+          <div className="pickTimes" key={i}>
+            <span>
+              {name}
+              <small>{option.tickets} ใบต่อรอบ</small>
+            </span>
+            <button
+              aria-label={"ลด " + name}
+              disabled={!times[i]}
+              onClick={() => step(-1)}
+            >
+              <Minus size={18} />
+            </button>
+            <output aria-label={name}>{times[i]}</output>
+            <button aria-label={"เพิ่ม " + name} onClick={() => step(1)}>
+              <Plus size={18} />
+            </button>
+          </div>
+        );
+      })}
+      {group.options.length > 0 && (
+        <p className="pickSum" aria-live="polite">
+          ใช้ <b>{tickets} ใบ</b>
+          {planner.price && ` (${money.format(tickets * planner.price)} บาท)`}
+        </p>
+      )}
+      <div className="pickButtons">
+        {picked && (
+          <button
+            className="pickOut"
+            onClick={() => {
+              set([]);
+              close();
+            }}
+          >
+            <Trash2 size={17} aria-hidden /> เอาออก
+          </button>
+        )}
+        {(!picked || group.options.length > 0) && (
+          <button
+            className="planPrimary"
+            disabled={!timesOf(times)}
+            onClick={() => {
+              set(times);
+              close();
+            }}
+          >
+            {picked ? "บันทึก" : "เพิ่มลงแผน"}
+          </button>
+        )}
+      </div>
+    </Popup>
+  );
+}

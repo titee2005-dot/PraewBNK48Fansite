@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { Download } from "lucide-react";
 import type { Station } from "@/content/events";
 import {
+  bandsOf,
+  closesOf,
   daysOf,
   eventDays,
   placeOf,
@@ -72,12 +74,11 @@ export function KeepPicture({
         place: event.venue,
         days: daysOf(slots).map((day) => ({
           name: dayName(day),
-          rows: slots
-            .filter((s) => s.day === day)
-            .map((s) => ({
-              start: s.start,
-              end: s.end,
-              closes: s.closes,
+          bands: bandsOf(slots.filter((s) => s.day === day)).map((band) => ({
+            start: band.start,
+            end: band.end,
+            closes: closesOf(band.slots),
+            rows: band.slots.map((s) => ({
               name: picks ? s.member : placeOf(s),
               ...looks.get(s.group)!,
               face: picks && faceOf(s.member),
@@ -93,6 +94,7 @@ export function KeepPicture({
                 .join(" · "),
               times: picks ? timesOf(picks[s.key]) : 0,
             })),
+          })),
         })),
         total,
       });

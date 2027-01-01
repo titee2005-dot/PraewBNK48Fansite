@@ -38,7 +38,7 @@ const { chromium } = require("playwright"),
     // From the schedule through the bar to the book, on a computer.
     const p = await open(1280, "/schedule");
     await p.locator("button.checkIn").first().click();
-    await p.locator("a.checkIn").waitFor();
+    await p.locator("a.checkIn[data-stamped]").waitFor();
     assert.equal(await p.locator("header nav a").count(), 9);
     // The menu lists every section on a computer too.
     await p.locator(".menuToggle").click();

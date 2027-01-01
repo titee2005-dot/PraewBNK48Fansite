@@ -18,22 +18,26 @@ export type PlanPicture = {
   days: {
     // FRI 8 JAN
     name: string;
-    rows: {
+    // A time is written once, with all its rows beside it.
+    bands: {
       start: string;
       end?: string;
-      closes?: string;
-      name: string;
-      note: string;
-      times: number;
-      // A portrait, or a sign on the colour of the activity.
-      face?: string;
-      sign?: string;
-      color: string;
+      closes: string;
+      rows: {
+        name: string;
+        note: string;
+        times: number;
+        // A portrait, or a sign on the colour of the activity.
+        face?: string;
+        sign?: string;
+        color: string;
+      }[];
     }[];
   }[];
   total: string;
 };
-type Row = PlanPicture["days"][number]["rows"][number];
+type Band = PlanPicture["days"][number]["bands"][number];
+type Row = Band["rows"][number];
 
 const width = 1080,
   edge = 44,
@@ -41,6 +45,10 @@ const width = 1080,
   row = 92,
   above = 22,
   gap = 24;
+// Where the writing on a ticket begins and ends, and where the rows beside a time do.
+const left = edge + stub + 34,
+  right = width - edge - 34,
+  beside = left + 254;
 const ground = "#1f3d7a",
   muted = "#5b7189",
   rose = "#c63d6b";
@@ -109,26 +117,38 @@ function drawStub(ctx: Ctx, name: string, y: number, height: number) {
   ctx.textAlign = "left";
 }
 
-function drawRow(
-  ctx: Ctx,
-  r: Row,
-  y: number,
-  tone: string,
-  pictures: Map<string, HTMLImageElement | undefined>,
-) {
-  const middle = y + row / 2,
-    left = edge + stub + 34,
-    right = width - edge - 34;
+// When: on the left the time, on the right when it closes. Returns where the room for it begins.
+function drawTime(ctx: Ctx, band: Band, middle: number, tone: string) {
   // The time is what people look for, so it is the largest and the only one in the day's colour.
   ctx.fillStyle = tone;
   font(ctx, 54, "round", 700);
-  ctx.fillText(r.start, left, middle + 18);
-  const after = left + ctx.measureText(r.start).width + 9;
+  ctx.fillText(band.start, left, middle + 18);
+  const after = left + ctx.measureText(band.start).width + 9;
   font(ctx, 28, "round", 700);
-  if (r.end) ctx.fillText("– " + r.end, after, middle + 17);
+  if (band.end) ctx.fillText("– " + band.end, after, middle + 17);
 
-  const x = left + 288,
-    size = 34;
+  if (!band.closes) return right;
+  ctx.textAlign = "right";
+  ctx.fillStyle = muted;
+  font(ctx, 23, "body", 700);
+  ctx.fillText("ปิดรอบ", right, middle - 12);
+  ctx.fillStyle = navy;
+  font(ctx, 36, "round", 700);
+  ctx.fillText(band.closes, right, middle + 27);
+  ctx.textAlign = "left";
+  return right - ctx.measureText(band.closes).width - 20;
+}
+
+function drawRow(
+  ctx: Ctx,
+  r: Row,
+  middle: number,
+  end: number,
+  tone: string,
+  pictures: Map<string, HTMLImageElement | undefined>,
+) {
+  const size = 34,
+    x = beside + size;
   const image = pictures.get(r.face ?? r.sign ?? "");
   ctx.save();
   ctx.beginPath();
@@ -145,7 +165,7 @@ function drawRow(
     times = r.times > 1 ? " ×" + r.times : "";
   font(ctx, 36, "round", 700);
   const more = times ? ctx.measureText(times).width : 0;
-  const room = right - (r.closes ? 112 : 0) - from;
+  const room = end - from;
   ctx.fillStyle = navy;
   const line = middle + (r.note ? -3 : 13);
   // A long name gets smaller letters before it loses any.
@@ -153,29 +173,19 @@ function drawRow(
   font(ctx, Math.max(28, Math.min(36, (36 * room) / wide)), "round", 700);
   write(ctx, r.name, from, line, room - more, 40, 1);
   if (times) {
-    const end = Math.min(ctx.measureText(r.name).width, room - more);
+    const name = Math.min(ctx.measureText(r.name).width, room - more);
     ctx.fillStyle = tone;
-    ctx.fillText(times, from + end, line);
+    ctx.fillText(times, from + name, line);
   }
   ctx.fillStyle = r.face ? r.color : muted;
   font(ctx, 26, "body", 700);
   if (r.note) write(ctx, r.note, from, middle + 32, room, 30, 1);
-
-  if (!r.closes) return;
-  ctx.textAlign = "right";
-  ctx.fillStyle = muted;
-  font(ctx, 23, "body", 700);
-  ctx.fillText("ปิดรอบ", right, middle - 12);
-  ctx.fillStyle = navy;
-  font(ctx, 36, "round", 700);
-  ctx.fillText(r.closes, right, middle + 27);
-  ctx.textAlign = "left";
 }
 
 // The rounds as a poster to keep on a phone, a ticket for each day. It grows with them.
 export async function drawPlan(plan: PlanPicture) {
   const wanted = plan.days.flatMap((d) =>
-    d.rows.flatMap((r) => r.face ?? r.sign ?? []),
+    d.bands.flatMap((b) => b.rows.flatMap((r) => r.face ?? r.sign ?? [])),
   );
   const [loaded] = await Promise.all([
     Promise.all([...new Set([photo.src, ...wanted])].map(picture)),
@@ -184,8 +194,10 @@ export async function drawPlan(plan: PlanPicture) {
   const pictures = new Map(loaded);
   const her = pictures.get(photo.src);
   const top = her ? photo.under : 560;
+  const tall = (bands: Band[]) =>
+    bands.reduce((sum, b) => sum + b.rows.length * row, 0);
   const heights = plan.days.map((d) =>
-    Math.max(190, d.rows.length * row + above * 2),
+    Math.max(190, tall(d.bands) + above * 2),
   );
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -197,11 +209,11 @@ export async function drawPlan(plan: PlanPicture) {
   ctx.fillRect(0, 0, width, canvas.height);
   let end = top;
   if (her) {
-    const { left, up, wide } = photo;
+    const { up, wide } = photo;
     const high = her.height - up;
-    const tall = (high * width) / wide;
-    ctx.drawImage(her, left, up, wide, high, 0, photo.top, width, tall);
-    end = Math.min(photo.top + tall, canvas.height - 100);
+    const under = (high * width) / wide;
+    ctx.drawImage(her, photo.left, up, wide, high, 0, photo.top, width, under);
+    end = Math.min(photo.top + under, canvas.height - 100);
     const above = ctx.createLinearGradient(0, photo.top, 0, photo.top + 150);
     above.addColorStop(0, wall);
     above.addColorStop(1, wall + "00");
@@ -249,18 +261,18 @@ export async function drawPlan(plan: PlanPicture) {
     ctx.fillRect(edge, y, stub, height);
     ctx.restore();
     drawStub(ctx, day.name, y, height);
-    const first = y + (height - day.rows.length * row) / 2;
-    day.rows.forEach((r, n) => {
-      if (n) {
+    let at = y + (height - tall(day.bands)) / 2;
+    day.bands.forEach((band, n) => {
+      const high = band.rows.length * row;
+      ctx.fillStyle = "#24476b1f";
+      if (n) ctx.fillRect(left, at - 1, right - left, 2);
+      const end = drawTime(ctx, band, at + high / 2, tone);
+      band.rows.forEach((r, m) => {
         ctx.fillStyle = "#24476b1f";
-        ctx.fillRect(
-          edge + stub + 34,
-          first + n * row - 1,
-          width - edge * 2 - stub - 68,
-          2,
-        );
-      }
-      drawRow(ctx, r, first + n * row, tone, pictures);
+        if (m) ctx.fillRect(beside, at + m * row - 1, end - beside, 2);
+        drawRow(ctx, r, at + (m + 0.5) * row, end, tone, pictures);
+      });
+      at += high;
     });
     y += height + gap;
   });

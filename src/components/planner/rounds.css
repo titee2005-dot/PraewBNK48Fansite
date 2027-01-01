@@ -44,6 +44,8 @@
   --pill: #fff;
   justify-self: center;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   max-width: 100%;
   padding: 5px;
   border-radius: 26px;
@@ -53,6 +55,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  max-width: 100%;
   min-height: 42px;
   padding: 4px 24px;
   border-radius: 21px;
@@ -69,8 +72,13 @@
   border-radius: inherit;
   background: var(--pill);
 }
+/* A name stays on one line. Those without room beside each other go below. */
 .planEvents span {
   position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 [data-theme="night"] .planEvents {
   --pill: #6d3f5c;
@@ -198,16 +206,16 @@
   color: var(--rose-ink);
 }
 /* A card for each day in the colour of the day, beside each other where there is room. */
-.herDays {
+.dayBoxes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   align-items: start;
   gap: 12px;
 }
-.herDays .roundCard {
+.dayBox {
   border-color: var(--day);
 }
-.herDays h3 {
+.dayBox h3 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -217,12 +225,12 @@
   color: #fff;
   font: 600 17px/1.5 var(--rounded);
 }
-.herDays h3 span {
+.dayBox h3 span {
   font:
     500 14px var(--body),
     var(--thai);
 }
-.herDays li + li {
+.dayBox li + li {
   border-top: 1px solid var(--line);
 }
 .herRound {
@@ -277,7 +285,7 @@
   color: var(--act-ink);
 }
 
-:is(.planSlot, .herRound) > i {
+.herRound > i {
   display: grid;
   place-items: center;
   flex: none;
@@ -289,7 +297,7 @@
   color: var(--blue);
   font: 700 13px var(--body);
 }
-:is(.planSlot, .herRound) > i svg {
+.herRound > i svg {
   width: 15px;
   height: 15px;
 }

@@ -10,6 +10,7 @@ import {
   eventFrom,
   InputError,
   link,
+  plannerFrom,
   required,
   text,
 } from "@/lib/adminInput";
@@ -104,12 +105,14 @@ async function dropUnused(src?: string) {
 export async function deleteEvent(id: string) {
   return guarded(async () => {
     const old = (await readContent()).events.find((e) => String(e.id) === id);
+    const gone = id.startsWith("add-");
     await changeContent((now) => ({
       ...now,
       events: now.events.filter((e) => String(e.id) !== id),
+      planners: now.planners.filter((p) => !gone || p.event !== id),
     }));
     await dropUnused(old?.image);
-    return id.startsWith("add-") ? "ลบงานแล้ว" : "คืนข้อมูลเดิมแล้ว";
+    return gone ? "ลบงานแล้ว" : "คืนข้อมูลเดิมแล้ว";
   });
 }
 export async function setHidden(id: string, hide: boolean) {
@@ -146,6 +149,31 @@ export async function saveLetter(form: FormData) {
       letters: now.letters.map((l) => (l.id === id ? { ...l, ...details } : l)),
     }));
     return "แก้ไขแล้ว";
+  });
+}
+export async function savePlanner(input: string) {
+  return guarded(async () => {
+    const planner = plannerFrom(input);
+    const { events, auto } = await readContent();
+    const known = [...events, ...auto, ...fixed].map((e) => String(e.id));
+    await changeContent((now) => {
+      const others = now.planners.filter((p) => p.event !== planner.event);
+      // One that is saved already may outlive the id of its event, see plannerFor.
+      const saved = others.length < now.planners.length;
+      if (!saved && !known.includes(planner.event))
+        throw new InputError("ไม่พบงานนี้แล้ว ลองโหลดหน้าใหม่");
+      return { ...now, planners: [planner, ...others] };
+    });
+    return "บันทึกขึ้นเว็บแล้ว";
+  });
+}
+export async function deletePlanner(event: string) {
+  return guarded(async () => {
+    await changeContent((now) => ({
+      ...now,
+      planners: now.planners.filter((p) => p.event !== event),
+    }));
+    return "ลบ Planner ของงานนี้แล้ว";
   });
 }
 export async function fetchEvents() {

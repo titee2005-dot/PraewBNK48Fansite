@@ -1,5 +1,4 @@
 "use client";
-import type { CSSProperties } from "react";
 import { Check, ListPlus, Plus } from "lucide-react";
 import type { Station } from "@/content/events";
 import {
@@ -17,7 +16,8 @@ import {
   type Slot,
 } from "@/lib/planner";
 import { Closes } from "./Closes";
-import { dayName, dayTone, hours, until } from "./days";
+import { DayBox } from "./DayBox";
+import { hours, until } from "./days";
 import { Face } from "./Face";
 import { KeepPicture } from "./KeepPicture";
 import { lookOf } from "./look";
@@ -65,33 +65,23 @@ export function PraewRounds({
           <h2>ครบทุกรอบแล้ว</h2>
         )}
       </section>
-      <div className="herDays">
+      <div className="dayBoxes">
         {daysOf(hers).map((day) => {
           const list = hers.filter((s) => s.day === day);
-          const name = dayName(day);
           return (
-            <section
-              className="roundCard"
-              key={day}
-              style={{ "--day": dayTone(name) } as CSSProperties}
-            >
-              <h3>
-                {name} <span>{list.length} รอบ</span>
-              </h3>
-              <ul>
-                {list.map((s) => (
-                  <li key={s.key}>
-                    <HerRound
-                      planner={planner}
-                      slot={s}
-                      now={now}
-                      plan={plan}
-                      next={s === first}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <DayBox key={day} day={day} note={list.length + " รอบ"}>
+              {list.map((s) => (
+                <li key={s.key}>
+                  <HerRound
+                    planner={planner}
+                    slot={s}
+                    now={now}
+                    plan={plan}
+                    next={s === first}
+                  />
+                </li>
+              ))}
+            </DayBox>
           );
         })}
       </div>
