@@ -161,7 +161,7 @@
     i.src = "/images/praew19thbirthday/" + n + ".webp";
     return (pics[n] = i);
   };
-  const train = pic("train");
+  const train = pic("train-2");
   const places = (d) =>
     ["far_", "mid_", "near_", "ground_"]
       .map((n) => pic(n + d))
@@ -564,18 +564,157 @@
     );
     wheels(c, x, y + 5, [-45, -27, 27, 45]);
   };
-  const PETS = ["yuki", "lucky"].map((coat, i) => ({
-    kind: coat,
-    coat,
-    wear: 0,
-    t0: -i * 2,
-    due: 2 + i * 3,
-    act: "",
-  }));
+  // Monet drives and Praew has the first carriage. Their heads may turn to any place at any time: the
+  // eyes go first, the head follows and the hair comes last. A wave and a cheer are short films.
+  const GIRLS = ART.girls,
+    PETS = [0, 1].map((n) => ({
+      n,
+      act: "",
+      t0: 0,
+      t: 0,
+      yaw: 0,
+      vy: 0,
+      hair: 0,
+      vh: 0,
+      goal: 0,
+      turn: 0,
+      last: n ? 1 : -1,
+      place: 0,
+      due: 1.5 + n * 1.7 + random() * 2,
+      wink: 1 + n + random() * 2,
+      shut: -1,
+    }));
+  // which drawing of the girl, which piece over her eyes (0 none, then half shut, shut, left, right)
+  const moveGirl = (r, t) => {
+    const { step, side, lags, film } = GIRLS,
+      [up, loop, down, fps] = film,
+      rows = side * 2 + 1,
+      still0 = lags * rows + side;
+    if (still) return [still0, 0, 0];
+    const on = r.act && t >= r.t0;
+    if (r.act && r.act !== "wave" && r.act !== "cheer") r.act = "";
+    if (on && !r.film && abs(r.yaw) < 3 && abs(r.hair) < 5) r.film = t;
+    if (r.film) {
+      const i = floor((t - r.film) * fps),
+        end = up + loop * 3;
+      if (on && i < end + down) {
+        r.t = t;
+        return [
+          (lags * 2 + 1) * rows +
+            (r.act === "cheer" ? up + loop + down : 0) +
+            (i < up ? i : i < end ? up + ((i - up) % loop) : i - loop * 2),
+          0,
+          0,
+        ];
+      }
+      r.film = 0;
+      if (on) r.act = "";
+      r.yaw = r.vy = r.hair = r.vh = r.goal = r.place = 0;
+      r.due = t + 1.5 + random() * 2.5;
+      r.wink = t + 1 + random() * 2;
+    }
+    if (!r.act && t > r.due) {
+      const ahead = abs(r.goal) < 8;
+      if (ahead && random() < 0.12) act(r, "wave");
+      else {
+        r.last = random() < 0.8 ? -r.last : r.last;
+        r.goal = ahead ? r.last * (12 + random() * 11) : random() * 6 - 3;
+        r.turn = t;
+        // people blink as they turn
+        if (abs(r.goal - r.yaw) > 11) r.wink = t + 0.08;
+        r.due = t + (ahead ? 1.7 + random() * 2 : 2.6 + random() * 3);
+      }
+    }
+    if (on) r.goal = 0;
+    if (t > r.wink) {
+      r.shut = t;
+      r.wink = t + (random() < 0.15 ? 0.34 : 2.4 + random() * 3);
+    }
+    const goal = r.goal + (on ? 0 : sin(t * 0.6 + r.n * 2) * 1.6);
+    let gap = min(0.25, max(0, t - r.t));
+    r.t = t;
+    while (gap > 1e-4) {
+      const d = min(gap, 1 / 120),
+        w = on ? 13 : 5.4;
+      gap -= d;
+      if (on || t - r.turn > 0.12) {
+        r.vy += (w * w * (goal - r.yaw) - 2 * w * r.vy) * d;
+        r.yaw += r.vy * d;
+      }
+      // a little slower, and it swings past once
+      r.vh += (64 * (r.yaw - r.hair) - 7.4 * r.vh) * d;
+      r.hair += r.vh * d;
+    }
+    if (abs(r.yaw / step - r.place) > 0.6)
+      r.place = max(-side, min(side, round(r.yaw / step)));
+    const lag = max(
+        -lags,
+        min(
+          lags,
+          round((r.hair - r.yaw) / 3.4 + sin(t * 1.5 + r.n * 2.4) * 0.72),
+        ),
+      ),
+      b = t - r.shut,
+      far = r.goal - r.yaw;
+    return [
+      (lag + lags) * rows + r.place + side,
+      b < 0.05 || (b > 0.15 && b < 0.21)
+        ? 1
+        : b < 0.15
+          ? 2
+          : !on && abs(far) > 6
+            ? far < 0
+              ? 3
+              : 4
+            : 0,
+      sin(t * 2 + r.n * 1.4) > 0.2 ? 1 : 0,
+    ];
+  };
+  const girl = (c, r, x, y, t, sill) => {
+    const s = pic("girls-1"),
+      G = GIRLS;
+    if (!s.ok) return;
+    const [f, eyes, breath] = moveGirl(r, t),
+      n = r.n * G.n + f,
+      u = (n % G.c) * G.w,
+      v = floor(n / G.c) * G.h,
+      X = snap(x - G.ox),
+      Y = snap(y - sill - G.cut),
+      // she breathes above her hands, which stay on the sill
+      low = G.cut - 9;
+    c.drawImage(s, u, v, G.w, low, X, Y - breath, G.w, low);
+    c.drawImage(
+      s,
+      u,
+      v + low - breath,
+      G.w,
+      G.h - low + breath,
+      X,
+      Y + low - breath,
+      G.w,
+      G.h - low + breath,
+    );
+    if (!eyes) return;
+    const [bw, bh, bc, bx, by] = G.bit,
+      turns = (G.side * 2 + 1) * (G.lags * 2 + 1),
+      q = ((r.n * turns + f) * 4 + eyes - 1) * 4,
+      i = parseInt(G.bits.slice(q, q + 2), 36);
+    c.drawImage(
+      s,
+      (i % bc) * bw,
+      G.low + floor(i / bc) * bh,
+      bw,
+      bh,
+      X + bx + parseInt(G.bits[q + 2], 36),
+      Y - breath + by + parseInt(G.bits[q + 3], 36),
+      bw,
+      bh,
+    );
+  };
   const engine = (c, x, y, t) => {
     bit(c, "engine-b", x, y);
     bit(c, "engine-f", x, y);
-    passenger(c, PETS[0], x + 50, y, t, 45);
+    girl(c, PETS[0], x + 47, y, t, 45);
     wheels(c, x, y + 5, [-70, -50, 44, 64]);
     const f = ((floor((dist / 9.676) * 6) % 6) + 6) % 6;
     for (const q of [-22, 12]) bit(c, "W" + f, x + q, y + 5);
@@ -600,7 +739,7 @@
   const tender = (c, x, y, t) => {
     bit(c, "tender-b", x, y);
     bit(c, "tender-f", x, y);
-    passenger(c, PETS[1], x, y, t, 44);
+    girl(c, PETS[1], x, y, t, 44);
     wheels(c, x, y + 5, [-45, -27, 27, 45]);
   };
   const jolt = (i) =>
@@ -932,14 +1071,15 @@
         r.love = 0;
         const x =
           r === PETS[0]
-            ? 50
+            ? 47
             : r === PETS[1]
               ? 148
               : spot(everyone().indexOf(r)) + r.off;
         for (let i = 0; i < 4; i++)
           loves.push({
             x: x + (i - 1.5) * 15,
-            y: -92 - (i % 2) * 9,
+            y:
+              (r === PETS[0] ? -122 : r === PETS[1] ? -132 : -92) - (i % 2) * 9,
             t: -i * 0.09,
             l: 1.3 + random() * 0.5,
             s: i * 2,
@@ -1750,7 +1890,7 @@
     size();
     ty = wantTy();
     cam = first();
-    for (const p of PETS) pic(p.kind + "-" + p.coat);
+    pic("girls-1");
     addEventListener("resize", size);
     if (document.fonts)
       Promise.all(
