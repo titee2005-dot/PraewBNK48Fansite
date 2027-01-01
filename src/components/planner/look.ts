@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import type { PlanGroup, Planner } from "@/lib/planner";
 
-// Every activity has a colour by its place in the list, and a sign by its name.
+// Every activity has a colour, by its place in the list unless it names one, and a sign by its name.
 const tones = 8;
 const signs: [RegExp, LucideIcon][] = [
   [/snap|photo|cheki|2.?shot|ถ่ายรูป/i, Camera],
@@ -40,7 +40,8 @@ const signs: [RegExp, LucideIcon][] = [
 ];
 export function lookOf(planner: Planner, group: PlanGroup) {
   return {
-    tone: planner.groups.findIndex((g) => g.id === group.id) % tones,
+    tone:
+      group.tone ?? planner.groups.findIndex((g) => g.id === group.id) % tones,
     Sign: signs.find(([name]) => name.test(group.activity))?.[1] ?? Sparkles,
   };
 }

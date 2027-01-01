@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import type { Station } from "@/content/events";
 import { eventDays, type Planner } from "@/lib/planner";
-import { Dropdown } from "../Dropdown";
 import { useSchedule } from "../useSchedule";
 import { daysName } from "./days";
 import { usePlanners } from "./usePlanners";
@@ -22,8 +22,8 @@ export function PlanShell({
 }) {
   const { ready, next, past } = useSchedule();
   const plannerOf = usePlanners(planners);
-  const router = useRouter();
   const wanted = useSearchParams()?.get("event");
+  const still = useReducedMotion();
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
   const has = (e: Station) =>
     Boolean(plannerOf(e)?.groups.some((g) => g.rounds.length));
@@ -47,18 +47,30 @@ export function PlanShell({
   return (
     <div className="planPage">
       {choices.length > 1 && (
-        <Dropdown
-          label="งาน"
-          className="planEvents"
-          name={(id) => choices.find((e) => String(e.id) === id)?.title ?? id}
-          value={String(event.id)}
-          options={choices.map((e) => String(e.id))}
-          change={(id) =>
-            router.replace("/planner?event=" + encodeURIComponent(id), {
-              scroll: false,
-            })
-          }
-        />
+        <nav className="planEvents" aria-label="เลือกงาน">
+          {choices.map((e) => (
+            <Link
+              key={e.id}
+              href={"/planner?event=" + encodeURIComponent(String(e.id))}
+              replace
+              scroll={false}
+              aria-current={e === event ? "page" : undefined}
+            >
+              {e === event && (
+                <motion.i
+                  layoutId="planEvent"
+                  transition={
+                    still
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 420, damping: 36 }
+                  }
+                  aria-hidden
+                />
+              )}
+              <span>{plannerOf(e)?.name ?? e.title}</span>
+            </Link>
+          ))}
+        </nav>
       )}
       <div className="planEvent">
         <Image
@@ -79,7 +91,7 @@ export function PlanShell({
         </div>
         {source && (
           <a href={source} target="_blank" rel="noopener noreferrer">
-            ดูประกาศ <ArrowUpRight size={15} aria-hidden />
+            <span>ดูประกาศ</span> <ArrowUpRight size={15} aria-hidden />
           </a>
         )}
       </div>

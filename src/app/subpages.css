@@ -399,12 +399,12 @@
 .souvenirDesign .dropdown {
   width: 100%;
 }
-/* At an event the rounds matter more than the heading. */
+/* At an event the rounds matter more than the heading. The way back is an arrow, as on the passport page. */
 @media (max-width: 600px) {
   .inner[data-page="planner"] .mast {
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    margin-bottom: 8px;
+    min-height: 44px;
+    margin-bottom: 6px;
+    padding: 0 50px;
   }
   .inner[data-page="planner"] .mast h1 {
     font-size: 24px;
@@ -413,6 +413,19 @@
     display: none;
   }
   .inner[data-page="planner"] .backHome {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
     margin: 0;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .inner[data-page="planner"] .backHome svg {
+    width: 20px;
+    height: 20px;
   }
 }

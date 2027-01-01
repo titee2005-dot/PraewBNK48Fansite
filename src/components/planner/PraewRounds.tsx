@@ -7,6 +7,7 @@ import {
   daysOf,
   endOf,
   isClosed,
+  placeOf,
   praew,
   startOf,
   stateOf,
@@ -58,7 +59,7 @@ export function PraewRounds({
                 ? `ตอนนี้แพรวอยู่ที่ · เหลืออีก ${until(now, endOf(first))}`
                 : `รอบถัดไปของแพรว · อีก ${until(now, startOf(first))}`}
             </p>
-            <h2>{first.group.activity}</h2>
+            <h2>{placeOf(first)}</h2>
           </div>
         ) : (
           <h2>ครบทุกรอบแล้ว</h2>
@@ -94,43 +95,47 @@ export function PraewRounds({
           );
         })}
       </div>
-      <div className="planActions">
-        {plan && first && (
-          <button
-            className="planPrimary"
-            disabled={!left.length}
-            onClick={() =>
-              plan.pick(
-                Object.fromEntries(
-                  left.map((s) => [
-                    s.key,
-                    s.group.options.length
-                      ? s.group.options.map((_, i) => (i ? 0 : 1))
-                      : [1],
-                  ]),
-                ),
-              )
-            }
-          >
-            {left.length ? (
-              <>
-                <ListPlus size={18} aria-hidden /> เพิ่มทุกรอบลงแผน
-              </>
-            ) : (
-              <>
-                <Check size={18} aria-hidden /> อยู่ในแผนครบแล้ว
-              </>
-            )}
-          </button>
-        )}
-        <KeepPicture
-          title={["รอบของ", "แพรว"]}
-          planner={planner}
-          event={event}
-          slots={hers}
-          total={`รวม ${hers.length} รอบ`}
-        />
-      </div>
+      {(plan || !planner.noPicture) && (
+        <div className="planActions">
+          {plan && first && (
+            <button
+              className="planPrimary"
+              disabled={!left.length}
+              onClick={() =>
+                plan.pick(
+                  Object.fromEntries(
+                    left.map((s) => [
+                      s.key,
+                      s.group.options.length
+                        ? s.group.options.map((_, i) => (i ? 0 : 1))
+                        : [1],
+                    ]),
+                  ),
+                )
+              }
+            >
+              {left.length ? (
+                <>
+                  <ListPlus size={18} aria-hidden /> เพิ่มทุกรอบลงแผน
+                </>
+              ) : (
+                <>
+                  <Check size={18} aria-hidden /> อยู่ในแผนครบแล้ว
+                </>
+              )}
+            </button>
+          )}
+          {!planner.noPicture && (
+            <KeepPicture
+              title={["รอบของ", "แพรว"]}
+              planner={planner}
+              event={event}
+              slots={hers}
+              total={`รวม ${hers.length} รอบ`}
+            />
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -171,7 +176,7 @@ function HerRound({
         <Sign size={19} />
       </span>
       <strong>
-        {s.group.activity}
+        {placeOf(s)}
         {next && <em>{state === "now" ? "ตอนนี้" : "รอบถัดไป"}</em>}
       </strong>
     </>

@@ -1,6 +1,7 @@
 import type { Planner, PlanRound } from "@/lib/planner";
 
 // Timetables that come with the site. One saved on the admin page for the same event replaces it.
+// The next event comes first, as the menu wears the colour of the first one that is not over.
 
 // The way the sheets of Children's Day stand: a list for each day, a line for each row of names,
 // and eight rounds of an hour from 11:00.
@@ -17,6 +18,7 @@ const hourly = (sheet: string[][]): PlanRound[] =>
 export const planners: Planner[] = [
   {
     event: "ota-26961",
+    name: "วันเด็ก",
     source: "https://x.com/bnk48official/status/2138247621240369366",
     color: "#7a4491",
     price: 250,
@@ -126,6 +128,40 @@ export const planners: Planner[] = [
             "L Mayji Janry Arlee Nammonn Patt Mirin Inkcha",
           ],
         ]),
+      },
+    ],
+  },
+  {
+    event: "25",
+    name: "Sign Event",
+    source:
+      "https://www.facebook.com/bnk48official/posts/pfbid03ayD7zJwTUz7ivkuSndPMMr7fU2fEcBxeyzGLg6aANCuX7dp8TFVt55C1fWtkDdal",
+    color: "#506cac",
+    closes: 15,
+    noPicture: true,
+    groups: [
+      {
+        id: "sign",
+        activity: "แจกลายเซ็น",
+        options: [],
+        queue: true,
+        tone: 3,
+        rounds: [
+          {
+            day: "2027-02-06",
+            start: "11:00",
+            end: "12:00",
+            lane: 5,
+            members: ["Praew"],
+          },
+          {
+            day: "2027-02-07",
+            start: "18:00",
+            end: "19:00",
+            lane: 4,
+            members: ["Praew"],
+          },
+        ],
       },
     ],
   },

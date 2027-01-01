@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hours } from "../src/components/planner/days.ts";
 import { planners } from "../src/content/planners.ts";
-import { isClosed, onlyPraew, slotsOf } from "../src/lib/planner.ts";
+import { isClosed, onlyPraew, placeOf, slotsOf } from "../src/lib/planner.ts";
 
-const hers = slotsOf(onlyPraew(planners)[0]);
+const [hers, signing] = onlyPraew(planners).map(slotsOf);
 test("Praew's rounds at Children's Day are those of the official sheets", () => {
   assert.deepEqual(
     hers.map((s) => `${s.day.slice(8)} ${hours(s)} ${s.group.activity}`),
@@ -20,8 +20,21 @@ test("Praew's rounds at Children's Day are those of the official sheets", () => 
     ],
   );
 });
+test("Praew's rounds at the sign event are those of the official sheet", () => {
+  assert.deepEqual(
+    signing.map((s) => `${s.day} ${hours(s)} ${placeOf(s)} ปิด ${s.closes}`),
+    [
+      "2027-02-06 11:00 – 12:00 แจกลายเซ็น เลน\u00a05 ปิด 11:45",
+      "2027-02-07 18:00 – 19:00 แจกลายเซ็น เลน\u00a04 ปิด 18:45",
+    ],
+  );
+});
+test("the planners stand in the order of their events", () => {
+  const starts = planners.map((p) => slotsOf(p)[0].day);
+  assert.deepEqual(starts, starts.toSorted());
+});
 test("nobody else's rounds go to every page", () => {
-  assert.ok(hers.every((s) => s.member === "Praew"));
+  assert.ok([...hers, ...signing].every((s) => s.member === "Praew"));
   assert.ok(!JSON.stringify(onlyPraew(planners)).includes("Janry"));
 });
 test("a queue closes 15 minutes before the end of its round", () => {

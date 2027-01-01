@@ -7,6 +7,7 @@ import type { Station } from "@/content/events";
 import {
   daysOf,
   eventDays,
+  placeOf,
   ticketsOf,
   timesOf,
   type Picks,
@@ -77,11 +78,11 @@ export function KeepPicture({
               start: s.start,
               end: s.end,
               closes: s.closes,
-              name: picks ? s.member : s.group.activity,
+              name: picks ? s.member : placeOf(s),
               ...looks.get(s.group)!,
               face: picks && faceOf(s.member),
               note: [
-                picks && s.group.activity,
+                picks && placeOf(s),
                 picks
                   ? ticketsOf(s.group, picks[s.key]) > 0 &&
                     ticketsOf(s.group, picks[s.key]) + " ใบ"

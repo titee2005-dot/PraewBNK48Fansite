@@ -5,6 +5,8 @@ export type PlanRound = {
   day: string;
   start: string;
   end?: string;
+  // The lane to queue in, where the sheet numbers them.
+  lane?: number;
   members: string[];
 };
 // One way to join an activity, such as a print or a print with the file.
@@ -18,11 +20,15 @@ export type PlanGroup = {
   note?: string;
   // Whether its queue closes early, see Planner. Left out, it does when it needs tickets.
   queue?: boolean;
+  // Its colour, see look.ts. Left out, it goes by the place in the list.
+  tone?: number;
   rounds: PlanRound[];
 };
 export type Planner = {
   // The id of the event.
   event: string;
+  // What fans call the event for short, where there are more to choose from.
+  name?: string;
   // The post that announced the rounds.
   source?: string;
   // The colour of the event, taken from its poster.
@@ -31,6 +37,8 @@ export type Planner = {
   price?: number;
   // Queues close this many minutes before the end of a round.
   closes?: number;
+  // Too few rounds for a picture to keep.
+  noPicture?: boolean;
   groups: PlanGroup[];
 };
 export const praew = "Praew";
@@ -93,6 +101,7 @@ export type Slot = {
   day: string;
   start: string;
   end?: string;
+  lane?: number;
   // The last minute to join the queue.
   closes?: string;
 };
@@ -121,8 +130,12 @@ export const slotsIn = (planner: Planner, group: PlanGroup, r: PlanRound) =>
     day: r.day,
     start: r.start,
     end: r.end,
+    lane: r.lane,
     closes: closesAt(planner, group, r),
   }));
+// Where to go for a round. The lane stays in one piece.
+export const placeOf = ({ group, lane }: Slot) =>
+  group.activity + (lane ? " เลน\u00a0" + lane : "");
 // In the order of the day.
 export const slotsOf = (planner: Planner) =>
   planner.groups
