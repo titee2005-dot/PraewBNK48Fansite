@@ -71,7 +71,8 @@ const stops = Object.keys(nav);
 // Pages the bar and the shortcuts do not already reach.
 const extras = openPages.filter(
   (slug) =>
-    !(slug in nav) && !["special", "passport", "interviews"].includes(slug),
+    !(slug in nav) &&
+    !["special", "passport", "interviews", "stories"].includes(slug),
 );
 export function Header() {
   const path = usePathname() ?? "",
