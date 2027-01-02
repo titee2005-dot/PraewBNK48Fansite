@@ -113,13 +113,13 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   const views = tabs.filter(([id]) => id !== "hers" || hers.length);
   // The view in the address, so a reload or a shared link opens the same one. Every button that leads
   // here is about Praew, so her rounds come first.
-  const wantedView = useSearchParams()?.get("view");
+  const address = useSearchParams();
+  const wantedView = address?.get("view");
   const tab: Tab =
     views.find(([id]) => id === wantedView)?.[0] ??
     (hers.length ? "hers" : "all");
   const [wantedDay, setDay] = useState<string>();
   const [opened, open] = useState<string>();
-  const [wantedAlone, setAlone] = useState<string>();
   const top = useRef<HTMLDivElement>(null);
   // Rounds that were taken off the site leave the plan as well.
   const picks = useMemo(() => {
@@ -141,7 +141,8 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
     [everywhere, slots],
   );
   // One of the chosen members whose rounds are shown without everybody else's.
-  const alone = watched.has(wantedAlone ?? "") ? wantedAlone : undefined;
+  const wantedAlone = address?.get("of") ?? "";
+  const alone = watched.has(wantedAlone) ? wantedAlone : undefined;
   const plan: Plan = { now, picks, chosen, watched, open };
   const day = wantedDay ?? today ?? days[0];
   const slot = slots.find((s) => s.key === opened);
@@ -153,10 +154,11 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
       ),
     );
   // A view starts at its top, not where the last one was left.
-  function show(next: Tab) {
-    if (next === "all") setAlone(undefined);
+  function show(next: Tab, member?: string) {
     const query = new URLSearchParams(window.location.search);
     query.set("view", next);
+    if (member) query.set("of", member);
+    else query.delete("of");
     window.history.replaceState(null, "", "?" + query);
     const at = top.current!.getBoundingClientRect().top;
     if (at < 0) top.current!.scrollIntoView({ block: "start" });
@@ -191,7 +193,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
             people={[...new Set(slots.map((s) => s.member))]}
             watched={watched}
             alone={alone}
-            show={setAlone}
+            show={(name) => show("all", name)}
           />
           {alone ? (
             <MemberRounds

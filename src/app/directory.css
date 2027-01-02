@@ -177,6 +177,7 @@ header:has(.directory[open]) + .directoryShade {
 /* The way to Praew's rounds: the button of the passport below it, in the colour of the event.
    Like that one it keeps its colour when it is pointed at. */
 .directory .detailList .menuRounds {
+  --tone: var(--event, #2f6fa8);
   position: relative;
   display: flex;
   align-items: center;
@@ -188,15 +189,35 @@ header:has(.directory[open]) + .directoryShade {
   border-radius: 16px;
   background: linear-gradient(
     120deg,
-    color-mix(in srgb, var(--event) 46%, #fff),
-    color-mix(in srgb, var(--event) 66%, #fff)
+    color-mix(in srgb, var(--tone) 46%, #fff),
+    color-mix(in srgb, var(--tone) 66%, #fff)
   );
-  color: color-mix(in srgb, var(--event) 40%, #0c0312);
+  color: color-mix(in srgb, var(--tone) 40%, #0c0312);
   font: 600 16px/1.2 var(--rounded);
 }
 .directory .detailList .menuRounds svg {
   width: 18px;
   color: inherit;
+}
+/* Everybody's rounds: in line with the two buttons around it, but of plain glass like the stops. */
+.directory .detailList .menuPlanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0 15px;
+  border: 1px solid color-mix(in srgb, var(--lens-line) 72%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff16, transparent), var(--lens-tint);
+  color: var(--lens-text);
+  font: 600 16px/1.2 var(--rounded);
+}
+.directory .detailList .menuPlanner:hover {
+  background: var(--paper);
+}
+.directory .detailList .menuPlanner svg {
+  width: 18px;
 }
 @media (max-width: 360px), (max-height: 580px) {
   .directory {

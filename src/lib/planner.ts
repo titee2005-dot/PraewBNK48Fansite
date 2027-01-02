@@ -52,6 +52,8 @@ export type Planner = {
   closes?: number;
   // Too few rounds for a picture to keep.
   noPicture?: boolean;
+  // Set by onlyPraew where other members have rounds too.
+  others?: boolean;
   groups: PlanGroup[];
 };
 export const praew = "Praew";
@@ -97,6 +99,7 @@ export function plannerFor(
 export const onlyPraew = (planners: Planner[]) =>
   planners.map((p) => ({
     ...p,
+    others: !isHers(p),
     groups: p.groups.map((g) => ({
       ...g,
       rounds: g.rounds

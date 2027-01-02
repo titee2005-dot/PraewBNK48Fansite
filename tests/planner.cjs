@@ -401,9 +401,11 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     assert.equal(await site.locator(".planKeep").count(), 0);
     await shot(site, "alone");
     await face.click();
+    await rounds.first().waitFor();
     assert.equal(await rounds.count(), 4);
     await face.click();
     await site.getByRole("button", { name: "ตารางรวม" }).click();
+    await rounds.first().waitFor();
     assert.equal(await rounds.count(), 4);
     // When one leaves, the others keep their colours and the next one gets the free one.
     await site.locator(".whoEdit").click();
@@ -413,13 +415,25 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await choose("Mail");
     await look();
     assert.deepEqual(await colours(), ["mail0", "praew1", "wawa2"]);
-    // The menu leads back to Praew from everybody's table.
-    await site
-      .locator("header a[href='/planner']")
-      .first()
-      .evaluate((link) => link.click());
+    // The menu leads back to Praew from everybody's table, and from one member to everybody.
+    const menu = async (name) => {
+      await site.getByRole("button", { name: "เปิดเมนู" }).click();
+      await site
+        .locator("#site-menu")
+        .getByRole("link", { name, exact: true })
+        .click();
+    };
+    await menu("Praew’s Schedule");
     await site.locator("[data-tab=hers][aria-pressed=true]").waitFor();
     await site.locator(".herNow", { hasText: "แพรว" }).waitFor();
+    await menu("Planner");
+    await face.click();
+    await site.locator(".herNow", { hasText: "รอบถัดไปของ Wawa" }).waitFor();
+    await site.reload();
+    await site.locator(".herNow", { hasText: "รอบถัดไปของ Wawa" }).waitFor();
+    await menu("Planner");
+    await rounds.first().waitFor();
+    assert.equal(await rounds.count(), 4);
     await btn("กิจกรรม").click();
     await btn("ลบ " + title).click();
     await status("ลบงานแล้ว");

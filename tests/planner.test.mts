@@ -421,6 +421,11 @@ test("everybody of one time stands together", () => {
 test("an event with Praew's rounds alone has nothing to plan", () => {
   assert.deepEqual(planners.map(isHers), [false, true]);
   assert.ok(onlyPraew(planners).every(isHers));
+  // The menu has a link to everybody's rounds where there are any.
+  assert.deepEqual(
+    onlyPraew(planners).map((p) => p.others),
+    [true, false],
+  );
 });
 test("how long until a round", () => {
   const at = (time: string) => Date.parse(time + ":00+07:00");

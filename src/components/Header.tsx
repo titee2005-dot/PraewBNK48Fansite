@@ -17,6 +17,7 @@ import {
   TrainFront,
   ArrowRight,
   CalendarDays,
+  CalendarRange,
   Heart,
   Mails,
   Zap,
@@ -28,8 +29,11 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { nav, openPages, pages } from "@/content/site";
 import { SectionLink } from "./Effects";
+import { eventDays } from "@/lib/planner";
+import { usePlanners } from "./planner/usePlanners";
 import { useSiteContent } from "./SiteContent";
 import { Rail } from "./TrainArt";
+import { useSchedule } from "./useSchedule";
 import { useToday } from "./useToday";
 
 // Only the reflected light moves. The controls and photo stay still.
@@ -82,6 +86,11 @@ export function Header() {
   // The link to the rounds wears the colour of the event they are at.
   const event = useSiteContent().planners.find((p) =>
     p.groups.some((g) => g.rounds.some((r) => today && r.day >= today)),
+  );
+  // The next event where everybody's rounds are known has a link of its own below that one.
+  const plannerOf = usePlanners();
+  const shared = useSchedule().next.find(
+    (e) => !e.promo && plannerOf(e)?.others,
   );
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -295,14 +304,14 @@ export function Header() {
                 <p className="directoryTop">มุมแฟนคลับ</p>
                 <div className="detailList">
                   {extras.map((slug) => {
-                    const rounds = slug === "planner" && event?.color;
+                    const rounds = slug === "planner" && event;
                     return (
                       <Link
                         key={slug}
                         className={rounds ? "menuRounds" : undefined}
                         style={
                           rounds
-                            ? ({ "--event": rounds } as CSSProperties)
+                            ? ({ "--event": rounds.color } as CSSProperties)
                             : undefined
                         }
                         aria-current={path === "/" + slug ? "page" : undefined}
@@ -319,6 +328,26 @@ export function Header() {
                       </Link>
                     );
                   })}
+                  {shared && (
+                    <Link
+                      className="menuPlanner"
+                      lang="en"
+                      href={{
+                        pathname: "/planner",
+                        query: {
+                          event: String(shared.id),
+                          // What is on comes first on the day itself.
+                          view: eventDays(shared).includes(today)
+                            ? "now"
+                            : "all",
+                        },
+                      }}
+                      onClick={closeMenu}
+                    >
+                      <CalendarRange size={18} aria-hidden />
+                      Planner
+                    </Link>
+                  )}
                 </div>
               </>
             )}

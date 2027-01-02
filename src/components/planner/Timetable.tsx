@@ -73,17 +73,11 @@ export function Timetable({
           </div>
         )}
         {one?.note && <p className="dayTip">{one.note}</p>}
-        {(over > 0 || !plan.chosen.length) && (
+        {over > 0 && (
           <div className="dayTip">
-            {!plan.chosen.length &&
-              (watched.size
-                ? "แตะชื่อเพิ่มลงแผน · แตะรูปดูรอบรายคน"
-                : "แตะชื่อเพื่อเพิ่มลงแผน")}
-            {over > 0 && (
-              <button aria-expanded={past} onClick={() => setPast(!past)}>
-                {past ? "ซ่อน" : "ดู"}รอบที่ผ่านแล้ว {over} รอบ
-              </button>
-            )}
+            <button aria-expanded={past} onClick={() => setPast(!past)}>
+              {past ? "ซ่อน" : "ดู"}รอบที่ผ่านแล้ว {over} รอบ
+            </button>
           </div>
         )}
         <ol>
