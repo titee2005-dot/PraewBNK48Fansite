@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { longestName } from "@/countdown/limits";
 import type { PartyRound } from "@/lib/planner";
 import {
@@ -40,6 +40,19 @@ export function PartyForm({
   const [own, setOwn] = useState(
     () => party?.own.filter((name) => round.members.includes(name)) ?? [],
   );
+  // Who was found already, as marked on the party or here.
+  const [met, setMet] = useState(
+    () => party?.met.filter((name) => round.members.includes(name)) ?? [],
+  );
+  // A tap takes a member or leaves them. Where a party is changed, those who are looked for are
+  // found first, as that is what most come for.
+  function tap(name: string) {
+    const without = (list: string[]) => list.filter((n) => n !== name);
+    const isOurs = own.includes(name);
+    const isMet = met.includes(name);
+    setOwn(isOurs || (party && !isMet) ? without(own) : [...own, name]);
+    setMet(party && !isOurs && !isMet ? [...met, name] : without(met));
+  }
   const [bills, setBills] = useState(party?.bills ?? 1);
   const [name, setName] = useState(party?.name ?? me.name);
   const [by, setBy] = useState<Channel>(party?.by ?? me.by);
@@ -64,7 +77,6 @@ export function PartyForm({
     if (wrong) return;
     setBusy(true);
     const rest = round.members.filter((n) => !own.includes(n));
-    const met = rest.filter((n) => party?.met.includes(n));
     const { problem, id } = await send({
       ...{ id: party?.id, event, round: round.key, bills, note, by },
       ...{ own, met, seek: rest.filter((n) => !met.includes(n)) },
@@ -90,25 +102,33 @@ export function PartyForm({
           </p>
         </div>
         <fieldset>
-          <legend>แตะเมมเบอร์ที่เราจะเอา</legend>
+          <legend>
+            {party ? "แตะเพื่อเปลี่ยนว่าใครได้แล้ว" : "แตะเมมเบอร์ที่เราจะเอา"}
+          </legend>
           <div className="partyCups">
             {round.members.map((member) => {
               const ours = own.includes(member);
+              const found = met.includes(member);
               return (
                 <button
                   type="button"
                   key={member}
-                  aria-pressed={ours}
-                  data-wanted={own.length > 0 && !ours}
-                  onClick={() =>
-                    setOwn(
-                      ours ? own.filter((n) => n !== member) : [...own, member],
-                    )
-                  }
+                  aria-pressed={ours || found}
+                  data-wanted={own.length > 0 && !ours && !found}
+                  onClick={() => tap(member)}
                 >
                   <Face name={member} size={64} />
                   <b>{member}</b>
-                  <small>{ours ? "ของเรา" : own.length ? "หาเพื่อน" : "–"}</small>
+                  <small>
+                    {(ours || found) && <Check size={14} aria-hidden />}
+                    {ours
+                      ? "ของเรา"
+                      : found
+                        ? "มีแล้ว"
+                        : own.length
+                          ? "หาเพื่อน"
+                          : "–"}
+                  </small>
                 </button>
               );
             })}
