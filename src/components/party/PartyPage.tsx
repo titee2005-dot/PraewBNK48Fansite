@@ -42,12 +42,14 @@ export function PartyPage({ planners }: { planners: Planner[] }) {
         </div>
       }
     >
-      {(_, planner) => <Rounds key={planner.event} planner={planner} />}
+      {(event, planner) => (
+        <Rounds key={planner.event} planner={planner} event={event.title} />
+      )}
     </PlanShell>
   );
 }
 
-function Rounds({ planner }: { planner: Planner }) {
+function Rounds({ planner, event }: { planner: Planner; event: string }) {
   const now = useNow();
   const { parties, ready, closed, failed, send } = useParties();
   const keys = useKeys();
@@ -140,6 +142,7 @@ function Rounds({ planner }: { planner: Planner }) {
           key={party.id}
           party={party}
           round={roundOf(party)}
+          event={event}
           now={now}
           mine={!!keys[party.id]}
           send={send}

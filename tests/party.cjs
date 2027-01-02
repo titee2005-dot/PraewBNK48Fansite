@@ -82,10 +82,12 @@ const good = () => ({
 
     // A party is put up, and its writer sees it with the way to share it.
     const fan = await visit("", () => {
+      navigator.canShare = () => true;
       navigator.share = async (data) => {
         window.shared = data;
       };
     });
+    await fan.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await button(fan, "ลงประกาศ").first().tap();
     await button(dialog(fan), "ลงประกาศ").tap();
     await dialog(fan).getByText("แตะเมมเบอร์ที่เราจะเอาก่อนนะ").waitFor();
@@ -97,18 +99,53 @@ const good = () => ({
     await dialog(fan).getByLabel("หมายเหตุ").fill("มา 2 คน");
     await button(dialog(fan), "ลงประกาศ").tap();
     await button(dialog(fan), "แชร์").tap();
-    const shared = await fan.evaluate(() => window.shared);
-    assert.equal(
-      shared.text,
-      "หาตี้ Hachi Cha FRI 8 JAN 11:00 – 12:00\nหาเพื่อนเอา Grape, Cartoon · 2 บิล",
+    // As a picture, in five looks, and with the link for the post beside it.
+    const share = (page) => page.locator("dialog.shareParty");
+    const drawn = (page) =>
+      page.waitForFunction(
+        () =>
+          document.querySelectorAll('.shareLooks i[style*="data:image"]')
+            .length === 5,
+      );
+    await drawn(fan);
+    const looks = share(fan).locator(".shareLooks button");
+    for (let i = 4; i >= 0; i--) {
+      await looks.nth(i).tap();
+      const size = await share(fan)
+        .locator(".shareView img")
+        .evaluate(async (img) => {
+          await img.decode();
+          return [img.naturalWidth, img.naturalHeight];
+        });
+      assert.deepEqual(size, [1080, 1350]);
+    }
+    await share(fan).getByRole("button", { name: "แชร์", exact: true }).tap();
+    const sent = await fan.evaluate(() =>
+      window.shared.files.map((f) => [f.name, f.type, f.size > 50000]),
     );
+    assert.deepEqual(sent, [
+      ["hachicha-2027-01-08-1100-cafe.jpg", "image/jpeg", true],
+    ]);
+    await button(share(fan), "คัดลอกลิงก์").tap();
+    await button(share(fan), "คัดลอกแล้ว").waitFor();
     const [first] = await list();
-    assert.equal(shared.url, `${at}?event=ota-26961&party=${first.id}`);
+    const link = `${at}?event=ota-26961&party=${first.id}`;
+    assert.equal(
+      // Windows ends the lines of what is copied in its own way.
+      (await fan.evaluate(() => navigator.clipboard.readText())).replaceAll(
+        "\r\n",
+        "\n",
+      ),
+      "หาตี้ Hachi Cha FRI 8 JAN 11:00 – 12:00\nหาเพื่อนเอา Grape, Cartoon · 2 บิล\n" +
+        link,
+    );
+    await button(share(fan), "ปิด").tap();
+    assert.equal(await share(fan).count(), 0);
     assert.equal(first.contact, "example.48");
     assert.ok(!("lock" in first) && !("key" in first), "nothing secret");
 
     // Whoever opens the link sees that party, and only how to reach its writer.
-    const other = await visit("?" + shared.url.split("?")[1]);
+    const other = await visit("?" + link.split("?")[1]);
     await dialog(other).getByText("มา 2 คน").waitFor();
     const contact = dialog(other).getByRole("link", { name: /ทัก @example.48/ });
     assert.equal(
@@ -119,20 +156,25 @@ const good = () => ({
     await button(dialog(other), "ปิด").tap();
     assert.equal(await row(other).count(), 1);
     assert.equal(await row(other).locator('[data-wanted="true"]').count(), 2);
-    // Without a menu to share with, the words are copied.
-    await other
-      .context()
-      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    // Where pictures cannot be shared they are kept.
     await other.evaluate(() => {
-      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "canShare", { value: undefined });
     });
     await row(other).first().locator("button").tap();
     await button(dialog(other), "แชร์").tap();
-    await dialog(other).getByText("คัดลอกแล้ว").waitFor();
-    assert.match(
-      await other.evaluate(() => navigator.clipboard.readText()),
-      /หาเพื่อนเอา Grape, Cartoon[^]*party=/,
+    await drawn(other);
+    const [kept] = await Promise.all([
+      other.waitForEvent("download"),
+      button(share(other), "บันทึกภาพ").tap(),
+    ]);
+    assert.match(kept.suggestedFilename(), /^hachicha-.*-cafe\.jpg$/);
+    assert.equal(
+      await share(other)
+        .getByRole("button", { name: "แชร์", exact: true })
+        .count(),
+      0,
     );
+    await button(share(other), "ปิด").tap();
 
     // Nobody else can change or delete it.
     for (const more of [{ old: true }, { remove: true }]) {

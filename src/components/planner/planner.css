@@ -802,12 +802,35 @@ p.dayTip {
   padding: 12px 14px max(14px, env(safe-area-inset-bottom));
 }
 .pickDialog.shareDialog h2 {
-  padding-right: 44px;
   font-size: 20px;
+}
+.shareTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding-right: 44px;
+}
+.shareLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--ink);
+  font:
+    600 14px var(--body),
+    var(--thai);
+  white-space: nowrap;
 }
 .shareView {
   /* A story is seen whole. What is longer keeps its width and scrolls. */
   container-type: size;
+  display: grid;
+  align-content: safe center;
   overflow: auto;
   overscroll-behavior: contain;
   border-radius: 18px;
@@ -816,7 +839,7 @@ p.dayTip {
 }
 .shareView img {
   display: block;
-  width: min(100%, 56.25cqh);
+  width: min(100%, var(--shape, 56.25cqh));
   height: auto;
   margin: 0 auto;
 }
@@ -833,7 +856,8 @@ p.dayTip {
 }
 .shareLooks {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
 }
 .shareLooks button {

@@ -279,6 +279,13 @@
   background: var(--soft);
   color: var(--act-ink);
 }
+/* As tall as the picture and what is around it, where the screen has room for that. */
+.pickDialog.shareDialog.shareParty {
+  height: min(94dvh, calc((min(94vw, 460px) - 28px) * 1.25 + 226px));
+}
+.shareParty .shareView {
+  --shape: 80cqh;
+}
 .partyFull,
 .partyGone {
   flex: 1;

@@ -14,6 +14,23 @@ import {
 } from "../passport/draw";
 import { dayTone } from "./days";
 import { drawPlan, gather, type Pictures, type PlanPicture } from "./picture";
+import {
+  bits,
+  clock,
+  cloud,
+  disc,
+  dot,
+  flower,
+  frame,
+  heart,
+  late,
+  love,
+  mix,
+  muted,
+  portrait,
+  puff,
+  rose,
+} from "./shapes";
 
 // A plan as a picture to share, in several looks. Each is as tall as a story and grows with the plan.
 type Day = PlanPicture["days"][number];
@@ -29,22 +46,6 @@ type Look = {
 
 const W = 1080,
   story = 1920;
-const rose = "#c63d6b",
-  late = "#b3261e",
-  muted = "#5b7189";
-
-const mix = (a: string, b: string, part: number) =>
-  "#" +
-  [1, 3, 5]
-    .map((i) =>
-      Math.round(
-        parseInt(a.slice(i, i + 2), 16) * (1 - part) +
-          parseInt(b.slice(i, i + 2), 16) * part,
-      )
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
 const itemsOf = (day: Day): Item[] =>
   day.bands.flatMap(({ start, end, closes, rows }) =>
     rows.map((r) => ({ ...r, start, end, closes })),
@@ -56,78 +57,6 @@ const inRows = <T>(list: T[], most = 3) =>
 const sum = <T>(list: T[], of: (one: T) => number) =>
   list.reduce((all, one) => all + of(one), 0);
 
-function disc(ctx: Ctx, x: number, y: number, r: number, fill: string) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 7);
-  ctx.fill();
-}
-function heart(ctx: Ctx, x: number, y: number, size: number) {
-  const s = size / 2;
-  ctx.beginPath();
-  ctx.moveTo(x, y + s * 0.9);
-  ctx.bezierCurveTo(
-    x - s * 1.5,
-    y - s * 0.1,
-    x - s * 0.8,
-    y - s * 1.2,
-    x,
-    y - s * 0.4,
-  );
-  ctx.bezierCurveTo(
-    x + s * 0.8,
-    y - s * 1.2,
-    x + s * 1.5,
-    y - s * 0.1,
-    x,
-    y + s * 0.9,
-  );
-  ctx.closePath();
-}
-function flower(ctx: Ctx, x: number, y: number, size: number, leaf: string) {
-  for (let i = 0; i < 5; i++) {
-    const a = (i * Math.PI * 2) / 5 - 0.3;
-    disc(
-      ctx,
-      x + Math.cos(a) * size * 0.3,
-      y + Math.sin(a) * size * 0.3,
-      size * 0.25,
-      leaf,
-    );
-  }
-  disc(ctx, x, y, size * 0.17, "#ffd766");
-}
-// The portrait, or the sign of the activity for a guest without one.
-function portrait(
-  ctx: Ctx,
-  r: Row,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  round: number,
-  its: Pictures,
-) {
-  const face = its.get(r.face ?? ""),
-    sign = its.get(r.sign ?? "");
-  const size = Math.max(w, h);
-  ctx.save();
-  box(ctx, x, y, w, h, round);
-  ctx.clip();
-  ctx.fillStyle = face ? "#f3ece4" : r.color;
-  ctx.fillRect(x, y, w, h);
-  ctx.imageSmoothingQuality = "high";
-  if (face) ctx.drawImage(face, x + (w - size) / 2, y, size, size);
-  else if (sign)
-    ctx.drawImage(
-      sign,
-      x + w / 2 - size / 4,
-      y + h / 2 - size / 4,
-      size / 2,
-      size / 2,
-    );
-  ctx.restore();
-}
 // The sign on its colour with the word beside it, around `x` or from there on.
 function activity(
   ctx: Ctx,
@@ -157,30 +86,6 @@ function activity(
   ctx.fillStyle = r.color;
   ctx.textAlign = "left";
   shrinkTo(ctx, r.activity, from + mark + 8, y, room, size, "body");
-}
-// The time people look for is large, its end small beside it.
-function clock(
-  ctx: Ctx,
-  { start, end }: { start: string; end?: string },
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-  middle = true,
-) {
-  const small = size * 0.5,
-    rest = end ? "–" + end : "";
-  font(ctx, small, "round", 700);
-  const more = rest ? ctx.measureText(rest).width + 6 : 0;
-  font(ctx, size, "round", 700);
-  const wide = ctx.measureText(start).width;
-  const from = middle ? x - (wide + more) / 2 : x;
-  ctx.textAlign = "left";
-  ctx.fillStyle = color;
-  ctx.fillText(start, from, y);
-  font(ctx, small, "round", 700);
-  ctx.fillText(rest, from + wide + 6, y);
-  return wide + more;
 }
 function times(ctx: Ctx, r: Row, x: number, y: number, size: number) {
   if (r.times < 2) return;
@@ -228,22 +133,6 @@ const closing = (r: Item) => (r.closes ? "ปิดรอบ " + r.closes : "");
 const cell = 402;
 const carriage = (day: Day) =>
   88 + Math.ceil(itemsOf(day).length / 3) * cell + 46;
-function cloud(ctx: Ctx, x: number, y: number, s: number) {
-  // In one piece, so a see-through one has no seams.
-  ctx.beginPath();
-  for (const [dx, dy, r] of [
-    [-92, 8, 44],
-    [-42, -24, 60],
-    [26, -36, 70],
-    [86, 2, 48],
-    [0, 14, 56],
-  ]) {
-    ctx.moveTo(x + (dx + r) * s, y + dy * s);
-    ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7);
-  }
-  ctx.fillStyle = "#fff";
-  ctx.fill();
-}
 const train: Look = {
   tall: (plan) => 424 + sum(plan.days, (d) => carriage(d) + 128) + 214,
   paint(ctx, h, plan, its) {
@@ -792,60 +681,10 @@ const receipt: Look = {
 };
 
 // A game from long ago.
-const dot = 6;
 const quest = 126;
 const menu = (day: Day) =>
   92 + sum(day.bands, (b) => 66 + b.rows.length * quest) + 30;
-function bits(ctx: Ctx, rows: string[], x: number, y: number, s: number) {
-  rows.forEach((row, n) =>
-    [...row].forEach((c, m) => {
-      if (c !== ".") ctx.fillRect(x + m * s, y + n * s, s, s);
-    }),
-  );
-}
-const love = [
-  ".##.##.",
-  "#######",
-  "#######",
-  "#######",
-  ".#####.",
-  "..###..",
-  "...#...",
-];
 const next = ["#...", "##..", "###.", "####", "###.", "##..", "#..."];
-const puff = [
-  ".....####.......",
-  "...########.##..",
-  ".##############.",
-  "################",
-  ".##############.",
-];
-// A window of the game: steps for corners and a double edge.
-function frame(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  edge: string,
-  fill: string,
-) {
-  const steps = (by: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x + by + dot * 2, y + by, w - by * 2 - dot * 4, h - by * 2);
-    ctx.fillRect(x + by, y + by + dot * 2, w - by * 2, h - by * 2 - dot * 4);
-    ctx.fillRect(
-      x + by + dot,
-      y + by + dot,
-      w - by * 2 - dot * 2,
-      h - by * 2 - dot * 2,
-    );
-  };
-  steps(0, "#2b2f5b");
-  steps(dot, edge);
-  steps(dot * 2, "#2b2f5b");
-  steps(dot * 3, fill);
-}
 const pixel: Look = {
   tall: (plan) => 476 + sum(plan.days, (d) => menu(d) + 34) + 290,
   paint(ctx, h, plan, its) {
