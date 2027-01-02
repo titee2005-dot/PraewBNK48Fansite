@@ -674,7 +674,7 @@ p.dayTip {
     background: color-mix(in srgb, var(--act) 8%, transparent);
   }
 }
-.planRow button > span {
+.planRow button > .planPerson {
   flex: 1;
   min-width: 0;
 }
@@ -685,9 +685,19 @@ p.dayTip {
   gap: 0 5px;
   font: 600 16px/1.35 var(--rounded);
 }
-.planRow strong b {
-  font: inherit;
-  color: var(--act-ink);
+.planQuantity {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  min-width: 54px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.planPerson {
+  overflow-wrap: anywhere;
 }
 .planRow button em {
   display: flex;
@@ -703,10 +713,7 @@ p.dayTip {
     600 13px/1.4 var(--body),
     var(--thai);
 }
-.planRow strong small {
-  margin-left: auto;
-  white-space: nowrap;
-}
+
 .planRow svg {
   flex: none;
 }
@@ -864,6 +871,12 @@ p.dayTip {
   gap: 8px;
   min-height: 34px;
   padding-right: 44px;
+}
+.sharePlan .shareView {
+  --shape: 80cqh;
+}
+.sharePlan .shareLooks i {
+  aspect-ratio: 4 / 5;
 }
 .shareLink {
   display: flex;
@@ -1305,6 +1318,28 @@ p.dayTip {
   }
   .planRow {
     grid-template-columns: clamp(104px, 30vw, 124px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .planRow button {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .planRow .planFace {
+    width: 32px;
+    height: 32px;
+  }
+  .planRow button > svg {
+    display: none;
+  }
+  .planRow button em {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .planRow .planFace {
+    display: none;
   }
 }
 /* Narrow phones: a name is worth more than its face. */

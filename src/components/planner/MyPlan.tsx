@@ -1,10 +1,9 @@
 "use client";
 import { CalendarHeart, Trash2 } from "lucide-react";
 import type { Station } from "@/content/events";
-import { bandsOf, coming, costsOf, daysOf, type Planner } from "@/lib/planner";
+import { bandsOf, coming, daysOf, timesOf, type Planner } from "@/lib/planner";
 import { Costs } from "./Costs";
 import { DayBox } from "./DayBox";
-import { money } from "./days";
 import { usePastRounds } from "./HidePast";
 import type { Plan } from "./PlannerPage";
 import { PlanRow } from "./PlanRow";
@@ -45,7 +44,6 @@ export function MyPlan({
     );
   // What is over still counts for the costs and the picture.
   const shown = collapsed ? ahead : chosen;
-  const sums = costsOf(planner, chosen, plan.picks);
   return (
     <>
       {controls}
@@ -53,7 +51,14 @@ export function MyPlan({
         {daysOf(shown).map((day) => {
           const list = shown.filter((s) => s.day === day);
           return (
-            <DayBox key={day} day={day} note={list.length + " รอบ"}>
+            <DayBox
+              key={day}
+              day={day}
+              note={
+                list.reduce((n, s) => n + timesOf(plan.picks[s.key]), 0) +
+                " ครั้ง"
+              }
+            >
               {bandsOf(list).map((band) => (
                 <PlanRow
                   key={band.start + band.end}
@@ -77,20 +82,10 @@ export function MyPlan({
           <Trash2 size={16} aria-hidden /> ล้าง
         </button>
         <SharePlan
-          title={["แผน", "ของฉัน"]}
           planner={planner}
           event={event}
           slots={chosen}
           picks={plan.picks}
-          total={[
-            `รวม ${chosen.length} รอบ`,
-            sums.tickets && money.format(sums.tickets) + " ใบ",
-            ...sums.extras.map(({ sale, count }) =>
-              [sale.name, money.format(count), sale.unit].join(" "),
-            ),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
         />
       </div>
     </>

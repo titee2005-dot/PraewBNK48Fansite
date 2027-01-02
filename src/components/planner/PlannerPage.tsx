@@ -158,7 +158,9 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
               <Face name={praew} size={26} />
             )}
             {name}
-            {id === "mine" && chosen.length > 0 && <b>{chosen.length}</b>}
+            {id === "mine" && chosen.length > 0 && (
+              <b>{chosen.reduce((n, s) => n + timesOf(picks[s.key]), 0)}</b>
+            )}
           </button>
         ))}
       </div>

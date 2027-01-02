@@ -23,7 +23,6 @@ import {
   flower,
   frame,
   heart,
-  late,
   love,
   mix,
   muted,
@@ -32,11 +31,11 @@ import {
   rose,
 } from "./shapes";
 
-// A plan as a picture to share, in several looks. Each is as tall as a story and grows with the plan.
+// Each look lays out its own content before fitting the shared 4:5 frame.
 type Day = PlanPicture["days"][number];
 type Row = Day["bands"][number]["rows"][number];
 // One round with its time, for the looks that show each on its own.
-type Item = Row & { start: string; end?: string; closes: string };
+type Item = Row & { start: string; end?: string };
 type Painter = (ctx: Ctx, h: number, plan: PlanPicture, its: Pictures) => void;
 type Look = {
   // How much room the plan takes.
@@ -45,12 +44,12 @@ type Look = {
 };
 
 const W = 1080,
-  story = 1920;
+  H = 1350;
 const itemsOf = (day: Day): Item[] =>
-  day.bands.flatMap(({ start, end, closes, rows }) =>
-    rows.map((r) => ({ ...r, start, end, closes })),
+  day.bands.flatMap(({ start, end, rows }) =>
+    rows.map((r) => ({ ...r, start, end })),
   );
-const inRows = <T>(list: T[], most = 3) =>
+const inRows = <T>(list: T[], most = list.length === 4 ? 2 : 3) =>
   Array.from({ length: Math.ceil(list.length / most) }, (_, i) =>
     list.slice(i * most, (i + 1) * most),
   );
@@ -87,15 +86,6 @@ function activity(
   ctx.textAlign = "left";
   shrinkTo(ctx, r.activity, from + mark + 8, y, room, size, "body");
 }
-function times(ctx: Ctx, r: Row, x: number, y: number, size: number) {
-  if (r.times < 2) return;
-  disc(ctx, x, y, size, "#fff");
-  disc(ctx, x, y, size - 5, rose);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  font(ctx, size * 0.9, "round", 700);
-  ctx.fillText("×" + r.times, x, y + size * 0.32);
-}
 // What the picture is, in the middle. Returns where the next line would go.
 function heading(
   ctx: Ctx,
@@ -107,27 +97,125 @@ function heading(
 ) {
   ctx.textAlign = "center";
   ctx.fillStyle = ink;
-  shrinkTo(ctx, plan.title.join(""), W / 2, y, 800, 112, family);
+  shrinkTo(ctx, plan.title.join(" "), W / 2, y, 740, 86, family);
   ctx.fillStyle = accent;
-  shrinkTo(ctx, plan.event, W / 2, y + 74, 860, 48);
+  shrinkTo(ctx, plan.event, W / 2, y + 72, 740, 46);
   ctx.fillStyle = ink;
-  shrinkTo(ctx, plan.when, W / 2, y + 124, 860, 34);
-  shrinkTo(ctx, plan.place, W / 2, y + 166, 860, 27, "body");
+  shrinkTo(ctx, plan.place, W / 2, y + 124, 740, 32, "body");
+  if (plan.when) shrinkTo(ctx, plan.when, W / 2, y + 168, 740, 28, "body");
   return y + 200;
 }
-function footing(ctx: Ctx, plan: PlanPicture, y: number, ink: string) {
+function footing(ctx: Ctx, plan: PlanPicture, y: number, ink: string, gap = 80) {
   ctx.textAlign = "center";
   ctx.fillStyle = ink;
   shrinkTo(ctx, plan.total, W / 2, y, 860, 34);
-  if (plan.cost) shrinkTo(ctx, plan.cost, W / 2, y + 62, 860, 58);
-}
-function host(ctx: Ctx, y: number, ink: string) {
-  ctx.textAlign = "center";
+  if (!plan.ticketLabel) return;
+  const side = ctx.measureText(plan.total).width / 2 + 26;
+  ctx.fillStyle = mix(ink, "#ffffff", 0.65);
+  for (const direction of [-1, 1]) {
+    ctx.fillRect(W / 2 + direction * side, y - 14, direction * 72, 3);
+    disc(ctx, W / 2 + direction * (side + 78), y - 13, 5, ctx.fillStyle);
+  }
   ctx.fillStyle = ink;
-  font(ctx, 26, "body", 700);
-  ctx.fillText(location.host, W / 2, y);
+  shrinkTo(ctx, plan.ticketLabel, W / 2, y + gap, 690, 56);
 }
-const closing = (r: Item) => (r.closes ? "ปิดรอบ " + r.closes : "");
+function signature(ctx: Ctx, y: number, ink: string, right?: number) {
+  ctx.save();
+  ctx.textAlign = right === undefined ? "center" : "right";
+  ctx.fillStyle = ink;
+  ctx.globalAlpha = 0.74;
+  font(ctx, 21, "body", 600);
+  ctx.fillText("Beside Praew", right ?? W / 2, y, 180);
+  ctx.restore();
+}
+
+// Long plans use the same cover and footer, with a compact schedule between them.
+const denseHeight = (day: Day) => 78 + Math.ceil(itemsOf(day).length / 3) * 174;
+const isDense = (plan: PlanPicture) =>
+  plan.days.length > 1 || sum(plan.days, (day) => itemsOf(day).length) > 4;
+function schedule(
+  ctx: Ctx,
+  plan: PlanPicture,
+  its: Pictures,
+  top: number,
+  bottom: number,
+  width: number,
+  rails = false,
+) {
+  const heightNeeded = sum(plan.days, denseHeight);
+  const scale = Math.min(1, (bottom - top) / heightNeeded);
+  ctx.save();
+  ctx.translate(W / 2, top + (bottom - top - heightNeeded * scale) / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-W / 2, 0);
+  width /= scale;
+  let y = 0;
+  for (const day of plan.days) {
+    const tone = dayTone(day.name);
+    const left = (W - width) / 2;
+    const height = denseHeight(day);
+    if (rails) {
+      const track = y + height - 5;
+      ctx.fillStyle = "#7c8ba1";
+      ctx.fillRect(left, track, width, 4);
+      for (const wheel of [48, 96, width - 96, width - 48]) {
+        disc(ctx, left + wheel, track - 15, 16, navy);
+        disc(ctx, left + wheel, track - 15, 8, "#fff");
+      }
+      if (day === plan.days[0]) {
+        ctx.fillStyle = tone;
+        box(ctx, left + 64, y - 34, 42, 44, 6);
+        ctx.fill();
+        box(ctx, left + 55, y - 42, 60, 14, 6);
+        ctx.fill();
+        ctx.fillStyle = rose;
+        heart(ctx, left + 86, y - 66, 30);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#ffffffed";
+    box(ctx, left, y, width, height - 16, 24);
+    ctx.fill();
+    ctx.fillStyle = tone;
+    box(ctx, left, y, width, 54, 24);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    font(ctx, 32, "body", 700);
+    ctx.fillText(day.label ?? day.name, W / 2, y + 38);
+    inRows(itemsOf(day)).forEach((row, i) => {
+      const step = width / row.length;
+      const at = y + 64 + i * 174;
+      row.forEach((r, j) => {
+        const x = left + (j + 0.5) * step;
+        if (j) {
+          ctx.fillStyle = "#24476b23";
+          ctx.fillRect(left + j * step, at + 6, 2, 146);
+        }
+        ctx.fillStyle = navy;
+        ctx.textAlign = "center";
+        shrinkTo(
+          ctx,
+          [r.start, r.end].filter(Boolean).join(" – "),
+          x,
+          at + 33,
+          step - 18,
+          35,
+        );
+        const name = r.name;
+        font(ctx, 30, "body", 700);
+        const room = Math.min(ctx.measureText(name).width, step - 76);
+        portrait(ctx, r, x - room / 2 - 26, at + 54, 44, 44, 22, its);
+        ctx.textAlign = "center";
+        ctx.fillStyle = navy;
+        shrinkTo(ctx, name, x + 26, at + 87, step - 76, 30, "body");
+        activity(ctx, r, x, at + 137, 29, step - 20, its);
+      });
+    });
+    y += height;
+  }
+  ctx.restore();
+}
 
 // A train above the clouds: a carriage for each day, and everybody looks out of a window.
 const cell = 402;
@@ -237,10 +325,7 @@ const train: Look = {
       ctx.fillStyle = "#fff";
       ctx.textAlign = "left";
       font(ctx, 54, "round", 700);
-      ctx.fillText(day.name, x + 44, y + 63);
-      ctx.textAlign = "right";
-      font(ctx, 34, "round", 700);
-      ctx.fillText(itemsOf(day).length + " รอบ", x + w - 44, y + 58);
+      ctx.fillText(day.label ?? day.name, x + 44, y + 63);
       rows.forEach((row, n) => {
         const step = (w - 44) / 3;
         row.forEach((r, m) => {
@@ -256,21 +341,17 @@ const train: Look = {
           ctx.fillStyle = "#fff";
           box(ctx, cx - 124, at + 200, 248, 18, 9);
           ctx.fill();
-          times(ctx, r, cx + 104, at + 18, 32);
           clock(ctx, r, cx, at + 274, 56, navy);
           ctx.fillStyle = navy;
           ctx.textAlign = "center";
-          shrinkTo(ctx, r.name, cx, at + 314, step - 24, 36);
-          activity(ctx, r, cx, at + 348, 25, step - 20, its);
-          ctx.fillStyle = late;
-          ctx.textAlign = "center";
-          shrinkTo(ctx, closing(r), cx, at + 381, step - 20, 25, "body");
+          shrinkTo(ctx, r.name, cx, at + 320, step - 24, 38);
+          activity(ctx, r, cx, at + 365, 28, step - 20, its);
         });
       });
       y += high + 128;
     });
-    footing(ctx, plan, h - 132, navy);
-    host(ctx, h - 28, navy);
+    footing(ctx, plan, h - 160, navy);
+    signature(ctx, h - 34, navy);
   },
 };
 
@@ -279,7 +360,7 @@ const line = 138;
 const page = (day: Day) =>
   112 + sum(day.bands, (b) => b.rows.length * line) + 34;
 const diary: Look = {
-  tall: (plan) => 476 + sum(plan.days, page) + 330,
+  tall: (plan) => 476 + sum(plan.days, page) + 364,
   paint(ctx, h, plan, its) {
     ctx.fillStyle = "#cfe3f7";
     ctx.fillRect(0, 0, W, h);
@@ -328,6 +409,8 @@ const diary: Look = {
       ctx.bezierCurveTo(rx - 22, top + 6, rx - 16, top - 40, rx + 2, top - 30);
       ctx.stroke();
     }
+    ctx.save();
+    if (!plan.days.length) ctx.translate(0, -26);
     turned(ctx, W / 2, top + 168, -1.4, 1, () => {
       ctx.fillStyle = "#fff0a3";
       box(ctx, -300, -32, 600, 58, 20);
@@ -343,6 +426,7 @@ const diary: Look = {
     });
     ctx.fillStyle = "#ffcf5c";
     sparkle(ctx, W - 226, top + 214, 26);
+    ctx.restore();
     let y = 476 + (h - this.tall(plan)) * 0.3;
     plan.days.forEach((day, d) => {
       const tone = dayTone(day.name),
@@ -363,7 +447,7 @@ const diary: Look = {
         ctx.save();
         lift(ctx, mix(tone, "#000000", 0.2), 5, 2);
         font(ctx, 48, "round", 700);
-        ctx.fillText(day.name, 0, 17);
+        ctx.fillText(day.label ?? day.name, 0, 17, 330);
         ctx.restore();
       });
       if (d % 2) flower(ctx, W - 130, y + 44, 74, mix(tone, "#ffffff", 0.55));
@@ -396,10 +480,6 @@ const diary: Look = {
           mix(tone, "#1b2f55", 0.35),
           false,
         );
-        ctx.fillStyle = late;
-        font(ctx, 29, "body", 700);
-        if (band.closes)
-          ctx.fillText("ปิดรอบ " + band.closes, x + 104, middle + 52);
         band.rows.forEach((r, n) => {
           const ry = at + n * line + line / 2,
             px = x + 436;
@@ -414,31 +494,27 @@ const diary: Look = {
           turned(ctx, px, ry - 58, -6, 0.42, () =>
             tape(ctx, 0, 0, 0, mix(tone, "#ffffff", 0.5)),
           );
-          times(ctx, r, px + 52, ry + 42, 25);
           ctx.fillStyle = navy;
           ctx.textAlign = "left";
           shrinkTo(ctx, r.name, px + 80, ry + 4, 380, 60, "script");
-          activity(ctx, r, px + 80, ry + 47, 28, 210, its, false);
-          ctx.fillStyle = muted;
-          ctx.textAlign = "right";
-          shrinkTo(ctx, r.amount, x + w - 40, ry + 47, 220, 28, "body");
+          activity(ctx, r, px + 80, ry + 47, 28, 345, its, false);
         });
         at += high;
       });
       y += page(day);
     });
     // What it comes to, on a note.
-    turned(ctx, W / 2, h - 236, -1, 1, () => {
+    turned(ctx, W / 2, h - 252, -1, 1, () => {
       ctx.save();
       lift(ctx, "#24314a33", 22, 9);
       ctx.fillStyle = "#fff3b8";
-      ctx.fillRect(-400, -74, 800, plan.cost ? 166 : 110);
+      ctx.fillRect(-400, -74, 800, plan.ticketLabel ? 184 : 110);
       ctx.restore();
       tape(ctx, 0, -76, -2, "#f8b4c6");
       ctx.translate(-W / 2, 0);
-      footing(ctx, plan, -2, navy);
+      footing(ctx, plan, -4, navy);
     });
-    host(ctx, h - 104, muted);
+    signature(ctx, h - 105, navy);
   },
 };
 
@@ -453,7 +529,11 @@ const cards: Look = {
     const roll = dice(plan.when);
     for (let i = 0; i < h / 90; i++) {
       ctx.fillStyle = ["#ff9dbb66", "#a8c8ff66", "#c8b0ff66"][i % 3];
-      heart(ctx, roll() * W, roll() * h, 26 + roll() * 46);
+      const x = roll() * W,
+        y = roll() * h,
+        size = 26 + roll() * 46;
+      if (y > h - 235 && Math.abs(x - W / 2) < 300) continue;
+      heart(ctx, x, y, size);
       ctx.fill();
     }
     heading(ctx, plan, 178, "#4a3a78");
@@ -467,7 +547,7 @@ const cards: Look = {
       ctx.fillStyle = "#fff";
       ctx.textAlign = "center";
       font(ctx, 46, "round", 700);
-      ctx.fillText(day.name, W / 2, y + 54);
+      ctx.fillText(day.label ?? day.name, W / 2, y + 54, 300);
       for (const side of [-1, 1]) {
         ctx.fillStyle = tone;
         ctx.globalAlpha = 0.45;
@@ -500,64 +580,60 @@ const cards: Look = {
             ctx.fillStyle = shine;
             ctx.fillRect(-142, -198, 284, 250);
             ctx.restore();
-            times(ctx, r, 134, -192, 32);
             ctx.fillStyle = tone;
             box(ctx, -128, 20, 256, 66, 33);
             ctx.fill();
             clock(ctx, r, 0, 69, 50, "#fff");
             ctx.fillStyle = navy;
             ctx.textAlign = "center";
-            shrinkTo(ctx, r.name, 0, 128, 270, 40);
+            shrinkTo(ctx, r.name, 0, 134, 270, 40);
             activity(ctx, r, 0, 163, 25, 270, its);
-            ctx.fillStyle = late;
-            ctx.textAlign = "center";
-            shrinkTo(ctx, closing(r), 0, 195, 270, 25, "body");
           });
         }),
       );
       y += shelf(day);
     });
-    footing(ctx, plan, h - 138, "#4a3a78");
-    host(ctx, h - 30, "#4a3a78");
+    footing(ctx, plan, h - 160, "#4a3a78");
+    signature(ctx, h - 34, "#4a3a78");
   },
 };
 
 // A receipt coming out of a smiling till.
-const entry = 96;
-const bill = (day: Day) =>
-  74 + sum(day.bands, (b) => 74 + b.rows.length * entry) + 26;
 const receipt: Look = {
-  tall: (plan) =>
-    738 +
-    sum(plan.days, bill) +
-    (plan.sums?.length ?? 0) * 52 +
-    (plan.cost ? 104 : 0) +
-    380,
+  tall: () => H,
   paint(ctx, h, plan, its) {
     ctx.fillStyle = "#ffeef2";
     ctx.fillRect(0, 0, W, h);
     ctx.fillStyle = "#ffb9cb5c";
     for (let gx = 0; gx < W; gx += 120) ctx.fillRect(gx, 0, 60, h);
     for (let gy = 0; gy < h; gy += 120) ctx.fillRect(0, gy, W, 60);
-    const x = 108,
+    const x = 66,
       w = W - x * 2,
-      top = 300,
-      end = h - 96,
+      top = 162,
+      end = h - 48,
       left = x + 54,
       right = x + w - 54;
     // The till.
     ctx.save();
+    ctx.translate(0, -18);
+    ctx.scale(1, 0.6);
+    ctx.save();
     lift(ctx, "#8e2f5250", 36, 14);
     ctx.fillStyle = "#ff9db5";
-    box(ctx, 54, 84, W - 108, 262, 70);
+    box(ctx, 24, 84, W - 48, 262, 70);
     ctx.fill();
     ctx.restore();
     ctx.fillStyle = "#ffc4d2";
     box(ctx, 84, 108, W - 168, 150, 50);
     ctx.fill();
     ctx.fillStyle = "#a63a5c";
-    box(ctx, 84, 284, W - 168, 34, 17);
+    box(ctx, 46, 284, W - 92, 34, 17);
     ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(W / 2, 88);
+    ctx.scale(0.78, 0.78);
+    ctx.translate(-W / 2, -178);
     for (const side of [-1, 1]) {
       disc(ctx, W / 2 + side * 92, 166, 17, "#5a2338");
       disc(ctx, W / 2 + side * 92 - 5, 160, 6, "#fff");
@@ -575,6 +651,7 @@ const receipt: Look = {
     ctx.beginPath();
     ctx.arc(W / 2 + 21, 182, 21, 0.15, Math.PI - 0.15);
     ctx.stroke();
+    ctx.restore();
     // The paper, cut in points at the foot.
     ctx.save();
     lift(ctx, "#8e2f5240", 30, 12);
@@ -603,65 +680,27 @@ const receipt: Look = {
       ctx.stroke();
       ctx.setLineDash([]);
     };
-    const pair = (a: string, b: string, y: number, size: number) => {
-      ctx.textAlign = "right";
-      font(ctx, size, "round", 700);
-      ctx.fillText(b, right, y);
-      const room = right - left - ctx.measureText(b).width - 30;
-      ctx.textAlign = "left";
-      shrinkTo(ctx, a, left, y, room, size);
-    };
-    const spare = h - this.tall(plan);
-    let y = heading(ctx, plan, top + 178 + spare * 0.12) + 24;
-    tear(y);
-    y += 20 + spare * 0.1;
-    plan.days.forEach((day) => {
-      const tone = dayTone(day.name);
-      ctx.fillStyle = tone;
-      ctx.textAlign = "center";
-      font(ctx, 44, "round", 700);
-      ctx.fillText("♥ " + day.name + " ♥", W / 2, y + 54);
-      let at = y + 74;
-      day.bands.forEach((band) => {
-        clock(ctx, band, left, at + 54, 54, tone, false);
-        ctx.fillStyle = late;
-        ctx.textAlign = "right";
-        font(ctx, 29, "body", 700);
-        if (band.closes) ctx.fillText("ปิดรอบ " + band.closes, right, at + 50);
-        at += 74;
-        band.rows.forEach((r) => {
-          portrait(ctx, r, left, at + 4, 78, 78, 39, its);
-          ctx.textAlign = "right";
-          ctx.fillStyle = muted;
-          font(ctx, 29, "body", 700);
-          ctx.fillText(r.amount, right, at + 56);
-          const room = right - left - 98 - ctx.measureText(r.amount).width - 24;
-          const name = r.name + (r.times > 1 ? " ×" + r.times : "");
-          ctx.fillStyle = navy;
-          ctx.textAlign = "left";
-          shrinkTo(ctx, name, left + 98, at + 38, room, 38);
-          activity(ctx, r, left + 98, at + 74, 26, room, its, false);
-          at += entry;
-        });
-      });
-      y += bill(day);
-      tear(y - 8);
-    });
+    ctx.textAlign = "center";
     ctx.fillStyle = navy;
-    plan.sums?.forEach(([a, b]) => pair(a, b, (y += 52), 32));
-    if (plan.cost) {
-      ctx.fillStyle = rose;
-      pair("รวม", plan.cost, (y += 92), 62);
-      y += 12;
-    }
-    const foot = end - 226;
-    tear(foot);
-    barcode(ctx, plan.event + plan.total, left, foot + 36, 420, 92);
+    shrinkTo(ctx, plan.title.join(" "), W / 2, top + 78, w - 80, 62);
+    ctx.fillStyle = rose;
+    shrinkTo(ctx, plan.event, W / 2, top + 130, w - 80, 39);
     ctx.fillStyle = muted;
+    shrinkTo(ctx, plan.place, W / 2, top + 171, w - 80, 29, "body");
+    const foot = end - 174;
+    tear(top + 192);
+    schedule(ctx, plan, its, top + 206, foot, w - 46);
+    tear(foot);
+    ctx.fillStyle = navy;
     ctx.textAlign = "left";
-    font(ctx, 26, "body", 700);
-    ctx.fillText(location.host, left, foot + 170);
-    turned(ctx, right - 118, foot + 92, -9, 1, () => {
+    shrinkTo(ctx, plan.total, left, foot + 59, 360, 38);
+    barcode(ctx, plan.event + plan.total, left, foot + 88, 330, 58);
+    ctx.fillStyle = rose;
+    ctx.textAlign = "right";
+    if (plan.ticketLabel)
+      shrinkTo(ctx, plan.ticketLabel, right, foot + 59, 360, 44);
+    signature(ctx, foot + 128, navy, right);
+    turned(ctx, W / 2 + 6, foot + 99, -9, 0.68, () => {
       ctx.strokeStyle = rose;
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -712,11 +751,14 @@ const pixel: Look = {
           y + Math.round(roll() * 9) * 10,
           11,
         );
-    frame(ctx, 70, 64, W - 140, 348, "#ffd0e0", "#fff8ec");
+    ctx.save();
+    if (!plan.days.length) ctx.translate(0, -24);
+    frame(ctx, 70, 64, W - 140, 294, "#ffd0e0", "#fff8ec");
     heading(ctx, plan, 196, "#2b2f5b");
     ctx.fillStyle = "#ff6f96";
     bits(ctx, love, 118, 112, 11);
     bits(ctx, love, W - 118 - 77, 112, 11);
+    ctx.restore();
     let y = 476 + (h - this.tall(plan)) * 0.4;
     plan.days.forEach((day) => {
       const tone = dayTone(day.name),
@@ -729,7 +771,7 @@ const pixel: Look = {
       ctx.fillStyle = "#fff";
       ctx.textAlign = "left";
       font(ctx, 48, "round", 700);
-      ctx.fillText(day.name, x + 52, y + 77);
+      ctx.fillText(day.label ?? day.name, x + 52, y + 77);
       // A heart for each round.
       const count = Math.min(8, itemsOf(day).length);
       for (let i = 0; i < count; i++)
@@ -744,11 +786,6 @@ const pixel: Look = {
         ctx.fillStyle = tone;
         bits(ctx, next, x + 48, at + 25, 6);
         clock(ctx, band, x + 88, at + 66, 56, tone, false);
-        ctx.fillStyle = late;
-        ctx.textAlign = "right";
-        font(ctx, 32, "body", 700);
-        if (band.closes)
-          ctx.fillText("ปิดรอบ " + band.closes, x + w - 50, at + 62);
         at += 66;
         band.rows.forEach((r) => {
           const px = x + 88,
@@ -757,14 +794,11 @@ const pixel: Look = {
           ctx.fillRect(px, py + dot, 96, 96 - dot * 2);
           ctx.fillRect(px + dot, py, 96 - dot * 2, 96);
           portrait(ctx, r, px + dot, py + dot, 84, 84, 0, its);
-          const name = r.name + (r.times > 1 ? " ×" + r.times : "");
+          const name = r.name;
           ctx.fillStyle = "#2b2f5b";
           ctx.textAlign = "left";
           shrinkTo(ctx, name, px + 118, py + 46, 560, 46);
           activity(ctx, r, px + 118, py + 84, 29, 400, its, false);
-          ctx.fillStyle = muted;
-          ctx.textAlign = "right";
-          shrinkTo(ctx, r.amount, x + w - 50, py + 84, 260, 30, "body");
           at += quest;
         });
       });
@@ -773,14 +807,14 @@ const pixel: Look = {
     frame(
       ctx,
       150,
-      h - 268,
+      h - 288,
       W - 300,
-      plan.cost ? 172 : 112,
+      plan.ticketLabel ? 218 : 112,
       "#ffe08a",
       "#fff8ec",
     );
-    footing(ctx, plan, h - 198, "#2b2f5b");
-    host(ctx, h - 40, "#2b2f5b");
+    footing(ctx, plan, h - 210, "#2b2f5b", 68);
+    signature(ctx, h - 34, "#2b2f5b");
   },
 };
 
@@ -796,7 +830,7 @@ export type LookName = keyof typeof looks;
 
 export async function drawPoster(name: LookName, plan: PlanPicture) {
   const look: Look | undefined = looks[name][1];
-  if (!look) return drawPlan(plan);
+  if (!look) return drawPlan(plan, H, schedule);
   const its = await gather([
     ...plan.days.flatMap((d) =>
       d.bands.flatMap((b) => b.rows.flatMap((r) => [r.face, r.sign])),
@@ -804,7 +838,19 @@ export async function drawPoster(name: LookName, plan: PlanPicture) {
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = W;
-  canvas.height = Math.max(story, Math.ceil(look.tall(plan)));
-  look.paint(canvas.getContext("2d")!, canvas.height, plan, its);
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  if (look !== receipt && (isDense(plan) || look.tall(plan) > H)) {
+    const [top, foot, width] =
+      look === diary
+        ? [385, 364, 900]
+        : look === pixel
+          ? [360, 304, 980]
+          : [350, 204, 980];
+    look.paint(ctx, H, { ...plan, days: [] }, its);
+    schedule(ctx, plan, its, top, H - foot, width, look === train);
+  } else {
+    look.paint(ctx, H, plan, its);
+  }
   return canvas;
 }

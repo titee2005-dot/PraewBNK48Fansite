@@ -2,10 +2,9 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { Station } from "@/content/events";
 import {
-  amountOf,
   bandsOf,
   closesOf,
-  costsOf,
+  ticketsOf,
   daysOf,
   eventDays,
   placeOf,
@@ -63,59 +62,46 @@ export function toPicture(
       signOf(planner, group, page),
     ]),
   );
-  const costs = picks && costsOf(planner, slots, picks);
-  const baht = (n: number) => money.format(n) + " บาท";
+  const tickets =
+    picks && slots.reduce((n, s) => n + ticketsOf(s.group, picks[s.key]), 0);
   return {
     title,
     event: event.title,
-    when: daysName(eventDays(event)),
+    when: picks ? "" : daysName(eventDays(event)),
     place: event.venue,
     days: daysOf(slots).map((day) => ({
       name: dayName(day),
+      label: picks
+        ? new Date(day).toLocaleDateString("th-TH", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            timeZone: "UTC",
+          })
+        : undefined,
       bands: bandsOf(slots.filter((s) => s.day === day)).map((band) => ({
         start: band.start,
         end: band.end,
-        closes: closesOf(band.slots),
+        closes: picks ? "" : closesOf(band.slots),
         rows: band.slots.map((s) => ({
-          name: picks ? s.member : placeOf(s),
+          name: picks ? s.member + " ×" + timesOf(picks[s.key]) : placeOf(s),
           ...looks.get(s.group)!,
           face: picks && faceOf(s.member),
           activity:
             (s.group.short ?? s.group.activity) +
             (s.lane ? " เลน " + s.lane : ""),
-          amount: picks ? amountOf(s.group, picks[s.key]) : "",
-          note: [
-            picks && placeOf(s),
-            picks
-              ? amountOf(s.group, picks[s.key])
-              : s.group.options[0] && s.group.options[0].tickets + " ใบต่อรอบ",
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          times: picks ? timesOf(picks[s.key]) : 0,
+          note: picks
+            ? placeOf(s)
+            : s.group.options[0]
+              ? s.group.options[0].tickets + " ใบต่อรอบ"
+              : "",
         })),
       })),
     })),
     total,
-    ...(costs &&
-      costs.total > 0 && {
-        cost: (costs.about ? "ประมาณ " : "") + baht(costs.total),
-        sums: [
-          ...(costs.ticketBaht
-            ? [
-                [
-                  `บัตร ${money.format(costs.tickets)} ใบ`,
-                  baht(costs.ticketBaht),
-                ],
-              ]
-            : []),
-          ...costs.extras
-            .filter((e) => e.baht)
-            .map(({ sale, count, baht: paid }) => [
-              [sale.name, money.format(count), sale.unit].join(" "),
-              baht(paid),
-            ]),
-        ] as [string, string][],
-      }),
+    ticketLabel:
+      tickets === undefined
+        ? undefined
+        : money.format(tickets) + (tickets === 1 ? " Ticket" : " Tickets"),
   };
 }

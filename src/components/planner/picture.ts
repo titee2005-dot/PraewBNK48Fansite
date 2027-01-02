@@ -18,6 +18,7 @@ export type PlanPicture = {
   days: {
     // FRI 8 JAN
     name: string;
+    label?: string;
     // A time is written once, with all its rows beside it.
     bands: {
       start: string;
@@ -26,10 +27,8 @@ export type PlanPicture = {
       rows: {
         name: string;
         note: string;
-        // One word for the activity, and what it takes: 2 ใบ.
+        // The activity shown under the member.
         activity: string;
-        amount: string;
-        times: number;
         // A portrait, or a sign on the colour of the activity.
         face?: string;
         sign?: string;
@@ -38,10 +37,8 @@ export type PlanPicture = {
     }[];
   }[];
   total: string;
-  // What it comes to, in a line of its own.
-  cost?: string;
-  // What that is made of, each with its price.
-  sums?: [string, string][];
+  // Tickets used by the selected rounds.
+  ticketLabel?: string;
 };
 export type Pictures = Map<string, HTMLImageElement | undefined>;
 type Band = PlanPicture["days"][number]["bands"][number];
@@ -184,29 +181,31 @@ function drawRow(
   } else if (image) ctx.drawImage(image, x - 19, middle - 19, 38, 38);
   ctx.restore();
 
-  const from = x + size + 22,
-    times = r.times > 1 ? " ×" + r.times : "";
-  font(ctx, 36, "round", 700);
-  const more = times ? ctx.measureText(times).width : 0;
+  const from = x + size + 22;
   const room = end - from;
   ctx.fillStyle = navy;
-  const line = middle + (r.note ? -3 : 13);
-  // A long name gets smaller letters before it loses any.
-  const wide = ctx.measureText(r.name).width + more;
+  font(ctx, 36, "round", 700);
+  const wide = ctx.measureText(r.name).width;
   font(ctx, Math.max(28, Math.min(36, (36 * room) / wide)), "round", 700);
-  write(ctx, r.name, from, line, room - more, 40, 1);
-  if (times) {
-    const name = Math.min(ctx.measureText(r.name).width, room - more);
-    ctx.fillStyle = tone;
-    ctx.fillText(times, from + name, line);
-  }
+  write(ctx, r.name, from, middle + (r.note ? -3 : 13), room, 40, 1);
   ctx.fillStyle = r.face ? r.color : muted;
   font(ctx, 26, "body", 700);
   if (r.note) write(ctx, r.note, from, middle + 32, room, 30, 1);
 }
 
 // The rounds as a poster to keep on a phone, a ticket for each day. It grows with them.
-export async function drawPlan(plan: PlanPicture) {
+export async function drawPlan(
+  plan: PlanPicture,
+  outputHeight = 0,
+  compact?: (
+    ctx: Ctx,
+    plan: PlanPicture,
+    pictures: Pictures,
+    top: number,
+    bottom: number,
+    width: number,
+  ) => void,
+) {
   const pictures = await gather([
     photo.src,
     ...plan.days.flatMap((d) =>
@@ -214,7 +213,6 @@ export async function drawPlan(plan: PlanPicture) {
     ),
   ]);
   const her = pictures.get(photo.src);
-  const top = her ? photo.under : 560;
   const tall = (bands: Band[]) =>
     bands.reduce((sum, b) => sum + b.rows.length * row, 0);
   const heights = plan.days.map((d) =>
@@ -222,11 +220,18 @@ export async function drawPlan(plan: PlanPicture) {
   );
   const canvas = document.createElement("canvas");
   canvas.width = width;
-  canvas.height =
-    top +
-    heights.reduce((sum, h) => sum + h + gap, 0) -
-    gap +
-    (plan.cost ? 168 : 112);
+  const tickets = heights.reduce((sum, h) => sum + h + gap, 0) - gap;
+  const footer = plan.ticketLabel ? 168 : 112;
+  const available = outputHeight - tickets - footer;
+  const useGrid = compact && available < 640;
+  const top = outputHeight
+    ? useGrid
+      ? 560
+      : available
+    : her
+      ? photo.under
+      : 560;
+  canvas.height = outputHeight || top + tickets + footer;
   const ctx = canvas.getContext("2d")!;
 
   ctx.fillStyle = wall;
@@ -245,7 +250,7 @@ export async function drawPlan(plan: PlanPicture) {
     ctx.fillRect(0, photo.top - 1, width, 151);
   }
   // Her dress goes over into the blue that the tickets lie on.
-  const start = her ? top + 170 : top - 60;
+  const start = her ? Math.min(top + 170, end - 40) : top - 60;
   const fade = ctx.createLinearGradient(0, start, 0, end);
   fade.addColorStop(0, ground + "00");
   fade.addColorStop(1, ground);
@@ -266,52 +271,61 @@ export async function drawPlan(plan: PlanPicture) {
   font(ctx, 28, "body", 700);
   aside(ctx, plan.place, aside(ctx, plan.when, when, 38, 2), 34, 3);
 
-  let y = top;
-  plan.days.forEach((day, i) => {
-    const height = heights[i],
-      tone = dayTone(day.name);
-    ctx.save();
-    ctx.shadowColor = "#0d1f4759";
-    ctx.shadowBlur = 34;
-    ctx.shadowOffsetY = 12;
-    ctx.fillStyle = paper;
-    ticket(ctx, y, height);
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ticket(ctx, y, height);
-    ctx.clip();
-    ctx.fillStyle = tone;
-    ctx.fillRect(edge, y, stub, height);
-    ctx.restore();
-    drawStub(ctx, day.name, y, height);
-    let at = y + (height - tall(day.bands)) / 2;
-    day.bands.forEach((band, n) => {
-      const high = band.rows.length * row;
-      ctx.fillStyle = "#24476b1f";
-      if (n) ctx.fillRect(left, at - 1, right - left, 2);
-      const end = drawTime(ctx, band, at + high / 2, tone);
-      band.rows.forEach((r, m) => {
+  if (useGrid) {
+    compact(ctx, plan, pictures, top, canvas.height - 94, width - 72);
+  } else {
+    let y = top;
+    plan.days.forEach((day, i) => {
+      const height = heights[i],
+        tone = dayTone(day.name);
+      ctx.save();
+      ctx.shadowColor = "#0d1f4759";
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 12;
+      ctx.fillStyle = paper;
+      ticket(ctx, y, height);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ticket(ctx, y, height);
+      ctx.clip();
+      ctx.fillStyle = tone;
+      ctx.fillRect(edge, y, stub, height);
+      ctx.restore();
+      drawStub(ctx, day.label ?? day.name, y, height);
+      let at = y + (height - tall(day.bands)) / 2;
+      day.bands.forEach((band, n) => {
+        const high = band.rows.length * row;
         ctx.fillStyle = "#24476b1f";
-        if (m) ctx.fillRect(beside, at + m * row - 1, end - beside, 2);
-        drawRow(ctx, r, at + (m + 0.5) * row, end, tone, pictures);
+        if (n) ctx.fillRect(left, at - 1, right - left, 2);
+        const end = drawTime(ctx, band, at + high / 2, tone);
+        band.rows.forEach((r, m) => {
+          ctx.fillStyle = "#24476b1f";
+          if (m) ctx.fillRect(beside, at + m * row - 1, end - beside, 2);
+          drawRow(ctx, r, at + (m + 0.5) * row, end, tone, pictures);
+        });
+        at += high;
       });
-      at += high;
+      y += height + gap;
     });
-    y += height + gap;
-  });
+  }
 
   const foot = canvas.height - 40;
   ctx.fillStyle = "#fff";
   font(ctx, 38, "round", 700);
-  if (plan.cost) {
+  if (useGrid) {
+    ctx.fillText(plan.total, edge, foot);
+    ctx.textAlign = "right";
+    font(ctx, 46, "round", 700);
+    if (plan.ticketLabel) ctx.fillText(plan.ticketLabel, width - edge, foot, 620);
+  } else if (plan.ticketLabel) {
     font(ctx, 50, "round", 700);
-    ctx.fillText(plan.cost, edge + 8, foot);
+    ctx.fillText(plan.ticketLabel, edge + 8, foot);
     font(ctx, 32, "round", 700);
-    write(ctx, plan.total, edge + 8, foot - 62, width - edge * 2 - 16, 40, 1);
+    write(ctx, plan.total, edge + 8, foot - 78, width - edge * 2 - 16, 40, 1);
   } else ctx.fillText(plan.total, edge + 8, foot);
   ctx.textAlign = "right";
   font(ctx, 28, "body", 700);
-  ctx.fillText(location.host, width - edge - 8, foot - 2);
+  if (!outputHeight) ctx.fillText(location.host, width - edge - 8, foot - 2);
   return canvas;
 }

@@ -207,7 +207,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     assert.equal(await times.count(), 1);
     assert.match(
       (await times.innerText()).replace(/\s+/g, " "),
-      /^10:15 – 11:30 ปิดรอบ 11:15 Prae 3 ใบ Snap & Smile!? Emma ×3 11 ใบ Snap & Smile!?$/,
+      /^10:15 – 11:30 ปิดรอบ 11:15 Prae Snap & Smile!? 1 ครั้ง Emma Snap & Smile!? 3 ครั้ง$/,
     );
     await shot(site, "together");
     // It can be shared as a picture, which is seen first and comes in several looks.
@@ -217,9 +217,11 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await site.waitForFunction(
       () =>
         document.querySelectorAll('.shareLooks i[style*="data:image"]')
-          .length === 6,
+          .length === 5,
     );
-    for (let i = 0; i < 6; i++) {
+    assert.equal(await looks.count(), 5);
+    assert.equal(await looks.filter({ hasText: "แพรว" }).count(), 0);
+    for (let i = 0; i < 5; i++) {
       await looks.nth(i).click();
       const picture = share.locator(".shareView img");
       const size = await picture.evaluate(async (img) => {
@@ -227,8 +229,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
         return [img.naturalWidth, img.naturalHeight];
       });
       assert.equal(size[0], 1080);
-      // All but the one with the photo are at least as tall as a story.
-      assert.ok(size[1] >= (i < 5 ? 1920 : 1200), i + ": " + size);
+      assert.equal(size[1], 1350, i + ": " + size);
     }
     await looks.first().click();
     const [kept] = await Promise.all([
@@ -305,7 +306,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     const poster = sharp(await picked.path());
     const { format, width, height } = await poster.metadata();
     assert.equal(format, "jpeg");
-    assert.ok(width === 1080 && height > 1200, width + "x" + height);
+    assert.deepEqual([width, height], [1080, 1350]);
     assert.ok((await poster.stats()).entropy > 4, "the picture is empty");
     if (shots) await picked.saveAs(shots + "/plan.jpg");
     await shot(site, "mine");

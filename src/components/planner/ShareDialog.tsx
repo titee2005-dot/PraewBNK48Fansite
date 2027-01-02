@@ -10,11 +10,11 @@ type Made = { file: File; url: string; small: string };
 function smaller(canvas: HTMLCanvasElement) {
   const small = document.createElement("canvas");
   small.width = 144;
-  small.height = 192;
+  small.height = canvas.width * 5 === canvas.height * 4 ? 180 : 192;
   const ctx = small.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
   // Filled from the top, whatever the shape of the picture.
-  const by = Math.max(144 / canvas.width, 192 / canvas.height);
+  const by = Math.max(144 / canvas.width, small.height / canvas.height);
   const wide = canvas.width * by;
   ctx.drawImage(canvas, (144 - wide) / 2, 0, wide, canvas.height * by);
   return small.toDataURL("image/jpeg", 0.85);
