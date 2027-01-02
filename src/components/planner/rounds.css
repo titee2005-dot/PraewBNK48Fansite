@@ -290,6 +290,10 @@
 .herRound strong {
   font: 600 16px/1.35 var(--rounded);
 }
+/* Without a button the name has the room to the edge. */
+div.herRound strong {
+  grid-column: 3 / -1;
+}
 .herRound em {
   display: block;
   font:

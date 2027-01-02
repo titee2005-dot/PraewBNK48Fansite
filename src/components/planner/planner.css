@@ -1253,6 +1253,9 @@ p.dayTip {
   .whoFaces button {
     min-width: 33px;
   }
+  div.herRound strong {
+    font-size: 14px;
+  }
   .planCosts :is(th, td) {
     padding-inline: 3px;
     font-size: 13px;
