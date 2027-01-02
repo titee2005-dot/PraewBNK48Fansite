@@ -56,6 +56,7 @@ type Painter = (ctx: Ctx, party: PartyPicture, its: Pictures) => void;
 const W = 1080,
   H = 1350;
 const pink = "#e0527f",
+  green = "#23875a",
   plum = "#4a3a78",
   ink = "#2b2f5b";
 
@@ -71,7 +72,6 @@ function side(
     paint(cup, W / 2 + (i - (count - 1) / 2) * step, step / 330, i),
   );
 }
-// Those who are taken already step back a little.
 function face(
   ctx: Ctx,
   cup: Cup,
@@ -89,10 +89,6 @@ function face(
     font(ctx, w * 0.42, "round", 700);
     ctx.fillText(cup.name[0], x + w / 2, y + h / 2 + w * 0.15);
   }
-  if (cup.wanted) return;
-  ctx.fillStyle = "#ffffff73";
-  box(ctx, x, y, w, h, round);
-  ctx.fill();
 }
 function tick(ctx: Ctx, x: number, y: number, size: number, color: string) {
   ctx.strokeStyle = color;
@@ -111,7 +107,7 @@ function state(
   x: number,
   y: number,
   size: number,
-  color = cup.wanted ? "#fff" : muted,
+  color = "#fff",
 ) {
   const word = cup.wanted ? "หาเพื่อน" : "มีแล้ว",
     mark = cup.wanted ? 0 : size * 1.1;
@@ -130,7 +126,7 @@ function label(
   w: number,
   size: number,
 ) {
-  ctx.fillStyle = cup.wanted ? pink : "#e4ebf2";
+  ctx.fillStyle = cup.wanted ? pink : green;
   box(ctx, x - w / 2, y - size * 0.95, w, size * 1.75, size * 0.875);
   ctx.fill();
   state(ctx, cup, x, y + size * 0.3, size);
@@ -284,8 +280,8 @@ const cafe: Painter = (ctx, p, its) => {
   ctx.fillRect(0, counter - 26, W, 12);
   side(p, 990, (cup, x, scale) =>
     turned(ctx, x, counter - 20, 0, scale, () => {
-      const body = cup.wanted ? pink : "#fbfdff",
-        edge = cup.wanted ? "#c23c69" : "#c6d3e0";
+      const body = cup.wanted ? pink : green,
+        edge = cup.wanted ? "#c23c69" : "#186644";
       // Behind the cup, down to the rim.
       ctx.save();
       lift(ctx, "#6b432733", 18, 8);
@@ -297,7 +293,7 @@ const cafe: Painter = (ctx, p, its) => {
       ctx.beginPath();
       ctx.ellipse(0, -6, 146, 17, 0, 0, 7);
       ctx.fill();
-      ctx.strokeStyle = cup.wanted ? body : edge;
+      ctx.strokeStyle = body;
       ctx.lineWidth = 20;
       ctx.beginPath();
       ctx.arc(118, -96, 32, -1.3, 1.5);
@@ -439,7 +435,7 @@ const cards: Painter = (ctx, p, its) => {
       ctx.save();
       if (cup.wanted) lift(ctx, "#ff5f93", 44, 0);
       else lift(ctx, "#4a3a7845", 26, 10);
-      ctx.fillStyle = cup.wanted ? pink : "#fff";
+      ctx.fillStyle = cup.wanted ? pink : green;
       box(ctx, -156, -228, 312, 448, 34);
       ctx.fill();
       ctx.restore();
@@ -552,14 +548,12 @@ const bill: Painter = (ctx, p, its) => {
     const middle = first + (i + 0.5) * room,
       size = room - 20;
     face(ctx, cup, left, middle - size / 2, size, size, size / 2, its);
-    if (cup.wanted) {
-      ctx.strokeStyle = pink;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(left + size / 2, middle, size / 2, 0, 7);
-      ctx.stroke();
-    }
-    ctx.fillStyle = cup.wanted ? navy : muted;
+    ctx.strokeStyle = cup.wanted ? pink : green;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(left + size / 2, middle, size / 2, 0, 7);
+    ctx.stroke();
+    ctx.fillStyle = navy;
     ctx.textAlign = "left";
     shrinkTo(ctx, cup.name, left + size + 28, middle + 18, 360, 54);
     label(ctx, cup, right - 122, middle, 244, 42);
@@ -626,10 +620,10 @@ const pixel: Painter = (ctx, p, its) => {
         -230,
         312,
         460,
-        cup.wanted ? "#ff8fb0" : "#b9cde0",
-        cup.wanted ? "#fff0f4" : "#f6f9fc",
+        cup.wanted ? "#ff8fb0" : "#7fcfa6",
+        cup.wanted ? "#fff0f4" : "#effaf4",
       );
-      ctx.fillStyle = cup.wanted ? pink : muted;
+      ctx.fillStyle = cup.wanted ? pink : green;
       ctx.textAlign = "left";
       font(ctx, 34, "round", 700);
       ctx.fillText("P" + (i + 1), -122, -168);
@@ -640,7 +634,7 @@ const pixel: Painter = (ctx, p, its) => {
       ctx.fillStyle = ink;
       ctx.textAlign = "center";
       shrinkTo(ctx, cup.name, 0, 125, 264, 48);
-      ctx.fillStyle = cup.wanted ? pink : "#dfe7ef";
+      ctx.fillStyle = cup.wanted ? pink : green;
       ctx.fillRect(-122, 146, 244, 58);
       ctx.fillRect(-122 - dot, 146 + dot, 244 + dot * 2, 58 - dot * 2);
       state(ctx, cup, 0, 188, 40);
