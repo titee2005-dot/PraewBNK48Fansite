@@ -17,15 +17,16 @@ import {
 } from "@/lib/planner";
 import { dayName } from "./days";
 import { Face } from "./Face";
+import { MemberRounds } from "./MemberRounds";
 import { MyPlan } from "./MyPlan";
 import { Now } from "./Now";
 import { PickDialog } from "./PickDialog";
 import { PlanShell } from "./PlanShell";
-import { PraewRounds } from "./PraewRounds";
 import { setPicks, usePlans, useWatched } from "./store";
 import { Timetable } from "./Timetable";
 import { useFresh } from "./useFresh";
 import { useNow } from "./useNow";
+import { WhoBar } from "./WhoBar";
 import "./planner.css";
 
 // What every view needs to show a round and to open it.
@@ -33,10 +34,12 @@ export type Plan = {
   now: number;
   picks: Picks;
   chosen: Slot[];
-  // Who a fan chose to look out for, as far as they are at this event.
-  watched: string[];
+  // Who a fan chose to look out for, as far as they are at this event, and the colour of each.
+  watched: Map<string, number>;
   open: (key: string) => void;
 };
+// As many as people.css has. After that they start again.
+const hues = 8;
 type Tab = "now" | "all" | "hers" | "mine";
 // Praew has her portrait for a sign.
 const tabs: [Tab, string, typeof Table2 | undefined][] = [
@@ -64,7 +67,7 @@ export function PlannerPage({ planners }: { planners: Planner[] }) {
 function OnlyHers({ event, planner }: { event: Station; planner: Planner }) {
   const now = useNow();
   return (
-    <PraewRounds
+    <MemberRounds
       planner={planner}
       event={event}
       slots={slotsOf(planner)}
@@ -116,6 +119,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   );
   const [wantedDay, setDay] = useState<string>();
   const [opened, open] = useState<string>();
+  const [wantedAlone, setAlone] = useState<string>();
   const top = useRef<HTMLDivElement>(null);
   // Rounds that were taken off the site leave the plan as well.
   const picks = useMemo(() => {
@@ -128,9 +132,16 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   }, [saved, slots]);
   const chosen = chosenOf(slots, picks);
   const watched = useMemo(
-    () => everywhere.filter((name) => slots.some((s) => s.member === name)),
+    () =>
+      new Map(
+        everywhere
+          .map((name, i) => [name, i % hues] as const)
+          .filter(([name]) => slots.some((s) => s.member === name)),
+      ),
     [everywhere, slots],
   );
+  // One of the chosen members whose rounds are shown without everybody else's.
+  const alone = watched.has(wantedAlone ?? "") ? wantedAlone : undefined;
   const plan: Plan = { now, picks, chosen, watched, open };
   const day = wantedDay ?? today ?? days[0];
   const slot = slots.find((s) => s.key === opened);
@@ -144,6 +155,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   // A view starts at its top, not where the last one was left.
   function show(next: Tab) {
     setTab(next);
+    setAlone(undefined);
     const query = new URLSearchParams(window.location.search);
     query.set("view", next);
     window.history.replaceState(null, "", "?" + query);
@@ -176,12 +188,32 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
       {tab === "now" && <Now {...view} />}
       {tab === "all" && (
         <>
-          <Days days={days} day={day} choose={setDay} />
-          <Timetable {...view} day={day} />
+          <WhoBar
+            people={[...new Set(slots.map((s) => s.member))]}
+            watched={watched}
+            alone={alone}
+            show={setAlone}
+          />
+          {alone ? (
+            <MemberRounds
+              member={alone}
+              hue={watched.get(alone)}
+              planner={planner}
+              event={event}
+              slots={slots}
+              now={now}
+              plan={{ picks, open, pick }}
+            />
+          ) : (
+            <>
+              <Days days={days} day={day} choose={setDay} />
+              <Timetable {...view} day={day} />
+            </>
+          )}
         </>
       )}
       {tab === "hers" && (
-        <PraewRounds
+        <MemberRounds
           planner={planner}
           event={event}
           slots={slots}

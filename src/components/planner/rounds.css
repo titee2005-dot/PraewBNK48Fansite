@@ -195,6 +195,19 @@
 .herNow .planFace {
   box-shadow: 0 0 0 3px #f08fab;
 }
+.herNow p span {
+  white-space: nowrap;
+}
+.herNow[data-who] {
+  border-color: color-mix(in srgb, var(--who) 40%, var(--paper));
+  background: color-mix(in srgb, var(--who) 9%, var(--paper));
+}
+.herNow[data-who] .planFace {
+  box-shadow: 0 0 0 3px var(--who);
+}
+.herNow[data-who] h2 {
+  color: var(--who-ink);
+}
 .herNow p {
   margin: 0;
   font-size: 14px;

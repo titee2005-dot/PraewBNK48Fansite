@@ -91,7 +91,7 @@
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 5px 12px;
+  padding: 1px 12px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
@@ -106,6 +106,44 @@
     border-color: var(--blue);
   }
 }
+/* Who was chosen: faces on one line, each in a ring of the colour that they have below. */
+.whoFaces {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.whoFaces button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 14px/1.5 var(--rounded);
+}
+/* While one is shown alone, the others step back. */
+.whoFaces[data-alone="true"] button[aria-pressed="false"] {
+  opacity: 0.4;
+}
+.whoEdit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.whoFaces .planFace {
+  display: grid;
+  box-shadow:
+    0 0 0 1px var(--paper),
+    0 0 0 3.5px var(--who);
+}
 .whoPick strong {
   flex: 1;
   min-width: 0;
@@ -118,14 +156,35 @@
 .whoPick > svg {
   flex: none;
 }
-.whoFaces {
-  display: flex;
+/* The colours of the members who were chosen, by the place in the list. White letters can be read
+   on all of them. */
+.planPage [data-who] {
+  --who: #d9266b;
+  --who-ink: var(--who);
 }
-.whoFaces .planFace {
-  box-shadow: 0 0 0 2px var(--paper);
+.planPage [data-who="1"] {
+  --who: #1d6fe0;
 }
-.whoFaces .planFace + .planFace {
-  margin-left: -8px;
+.planPage [data-who="2"] {
+  --who: #167a3c;
+}
+.planPage [data-who="3"] {
+  --who: #ad5f00;
+}
+.planPage [data-who="4"] {
+  --who: #5b21b6;
+}
+.planPage [data-who="5"] {
+  --who: #0b7c8a;
+}
+.planPage [data-who="6"] {
+  --who: #7c2d12;
+}
+.planPage [data-who="7"] {
+  --who: #3f4b5b;
+}
+[data-theme="night"] .planPage [data-who] {
+  --who-ink: color-mix(in srgb, var(--who) 42%, #fff);
 }
 
 /* The timetable of a day. Wide screens have a column for each activity, a phone a line. */
@@ -252,10 +311,11 @@ p.dayTip {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 7px 2px;
+  padding: 7px 5px;
   border-left: 1px solid var(--line);
 }
-.dayRow li > svg {
+/* On a wide screen the name of the activity stands on top. */
+.dayWhat {
   display: none;
 }
 .dayRow button {
@@ -268,7 +328,7 @@ p.dayTip {
   border-radius: 12px;
   background: none;
   color: var(--ink);
-  font: 500 12.5px/1.3 var(--rounded);
+  font: 500 12px/1.3 var(--rounded);
   scroll-margin-top: calc(var(--bar-height) + 120px);
 }
 .dayRow button > span:last-child {
@@ -286,15 +346,12 @@ p.dayTip {
 .dayRow [data-faint="true"]:not(:hover, :focus-visible) {
   color: color-mix(in srgb, var(--ink) 74%, var(--paper));
 }
-.dayRow [data-faint="true"]:not(:hover, :focus-visible) .planFace {
-  opacity: 0.4;
-}
-.dayRow button[data-watched="true"] {
-  background: var(--act);
+:is(.dayRow, .nowWho) button[data-who] {
+  background: var(--who);
   color: #fff;
   font-weight: 600;
 }
-.dayRow [data-watched="true"] .planFace {
+:is(.dayRow, .nowWho) [data-who] .planFace {
   box-shadow: 0 0 0 2px #fff;
 }
 /* In the plan */
@@ -453,13 +510,6 @@ p.dayTip {
   .nowWho button:hover {
     background: color-mix(in srgb, var(--act) 12%, transparent);
   }
-}
-.nowWho button[data-watched="true"] {
-  background: var(--act);
-  color: #fff;
-}
-.nowWho [data-watched="true"] .planFace {
-  box-shadow: 0 0 0 2px #fff;
 }
 .nowRow .closes {
   font-size: 12.5px;
@@ -657,11 +707,11 @@ p.dayTip {
 }
 .whoList button[aria-pressed="true"] {
   background: var(--soft);
-  color: var(--blue);
+  color: var(--who-ink);
   font-weight: 650;
 }
 .whoList [aria-pressed="true"] .planFace {
-  box-shadow: 0 0 0 3px var(--blue);
+  box-shadow: 0 0 0 3px var(--who);
 }
 .whoList button > svg {
   position: absolute;
@@ -669,7 +719,7 @@ p.dayTip {
   right: calc(50% - 34px);
   width: 21px;
   height: 21px;
-  fill: #f2b632;
+  fill: var(--who);
   color: var(--paper);
   stroke-width: 1.5;
 }
@@ -889,16 +939,17 @@ p.dayTip {
     var(--thai);
 }
 @media (max-width: 1180px) {
-  /* An activity a line: its sign, and up to three people beside each other. */
+  /* An activity a line: its name, and up to three people beside each other. */
   .dayCard {
     --time: 54px;
+    --what: 76px;
   }
   /* The time leads its round, over the whole width. */
   .dayTime {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 10px 8px 16px;
+    padding: 5px 10px 5px 14px;
   }
   .dayTime .closes {
     margin-left: auto;
@@ -915,26 +966,39 @@ p.dayTip {
   }
   .dayRow ul {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    grid-auto-rows: 1fr;
   }
   .dayRow li {
     display: grid;
-    grid-template-columns: 32px repeat(3, minmax(0, 1fr));
-    gap: 0 2px;
+    grid-template-columns: var(--what) repeat(3, minmax(max-content, 1fr));
+    gap: 0 3px;
     justify-items: start;
-    min-height: 44px;
-    padding: 3px 4px 3px 0;
-    border-top: 1px solid color-mix(in srgb, var(--act) 14%, var(--line));
+    padding: 2px 4px 2px 0;
+    border-top: 1px solid var(--line);
     border-left: 0;
-    background: color-mix(in srgb, var(--act) 5%, var(--paper));
   }
   .dayRow li[data-empty="true"] {
     display: none;
   }
-  .dayRow li > svg {
-    display: block;
-    justify-self: center;
+  .dayWhat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding-left: 9px;
+    font:
+      600 12px/1.3 var(--body),
+      var(--thai);
+  }
+  .dayWhat svg {
+    flex: none;
     color: var(--act-ink);
+  }
+  /* A long name has two lines. */
+  .dayWhat span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   /* Four or more go on below, in line with the others. */
   .dayRow li > button:nth-of-type(3n + 1) {
@@ -943,22 +1007,30 @@ p.dayTip {
   .dayRow button {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
+    justify-content: start;
     justify-items: start;
-    gap: 6px;
+    gap: 5px;
     width: auto;
+    min-width: 0;
     max-width: 100%;
-    min-height: 36px;
-    padding: 2px 9px 2px 4px;
-    font-size: 14px;
+    min-height: 32px;
+    padding: 2px 7px 2px 3px;
+    font-size: 13.5px;
   }
   .dayRow .planFace {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
+  }
+  /* Who was not chosen has a name only, in a lower line. */
+  .dayRow [data-faint="true"] {
+    grid-template-columns: auto;
+    min-height: 27px;
+    padding: 2px 7px 2px 5px;
   }
   /* On the face, clear of the name. */
   .dayRow i {
-    top: 17px;
-    left: 14px;
+    top: 14px;
+    left: 13px;
   }
 }
 @media (max-width: 600px) {
@@ -1017,6 +1089,9 @@ p.dayTip {
 }
 /* Narrow phones: a name is worth more than its face. */
 @media (max-width: 374px) {
+  .whoFaces button {
+    min-width: 33px;
+  }
   .planCosts :is(th, td) {
     padding-inline: 3px;
     font-size: 13px;
@@ -1052,11 +1127,19 @@ p.dayTip {
     font-size: 13px;
   }
   .dayRow li {
-    grid-template-columns: 28px repeat(3, minmax(0, 1fr));
+    gap: 0 2px;
+  }
+  .dayCard {
+    --what: 71px;
+  }
+  .dayWhat {
+    gap: 4px;
+    padding-left: 7px;
+    font-size: 11.5px;
   }
   .dayRow button {
-    gap: 5px;
-    padding-inline: 3px 6px;
+    gap: 4px;
+    padding-inline: 2px 5px;
     font-size: 13px;
   }
 }
@@ -1076,8 +1159,21 @@ p.dayTip {
   .nowRow .nowWho button {
     font-size: 11px;
   }
+  .dayCard {
+    --what: 26px;
+  }
+  .dayWhat span {
+    display: none;
+  }
+  .whoFaces button {
+    min-width: 27px;
+  }
+  .whoFaces .planFace {
+    width: 19px;
+    height: 19px;
+  }
   .dayRow i {
-    left: 7px;
+    left: 9px;
   }
   .dayRow .planFace {
     width: 20px;

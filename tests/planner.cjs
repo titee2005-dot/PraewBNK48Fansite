@@ -296,7 +296,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     );
     // Praew looks like everybody else, and the page moves on by itself: her queue closes at
     // 14:15, the round is over at 14:30.
-    assert.equal(await now.locator("[data-watched=true]").count(), 0);
+    assert.equal(await now.locator("[data-who]").count(), 0);
     await live.clock.fastForward("35:35");
     await now.getByText("ปิดรอบแล้ว").waitFor();
     await live.clock.fastForward("15:00");
@@ -347,13 +347,24 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
       picker.getByRole("button", { name, exact: true }).click();
     const look = async () => {
       await picker.locator(".planPrimary").click();
-      return rounds.locator("[data-watched=true]").allInnerTexts();
+      return rounds.locator("[data-who]").allInnerTexts();
     };
+    // Everybody who was chosen, with the colour that they have in every round.
+    const colours = () =>
+      site
+        .locator(".whoFaces [data-who]")
+        .evaluateAll((all) =>
+          all.map(
+            (face) =>
+              face.querySelector("img").src.match(/(\w+)\.webp/)[1] +
+              face.dataset.who,
+          ),
+        );
     await site.getByRole("button", { name: "เลือกเมมเบอร์ที่อยากดู" }).click();
     await choose("CGM48");
     await choose("Emma");
     assert.deepEqual(await look(), ["Emma", "Emma"]);
-    await site.locator(".whoPick").click();
+    await site.locator(".whoEdit").click();
     await choose("BNK48");
     await choose("Gen 6");
     await choose("Praew");
@@ -366,13 +377,38 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     assert.deepEqual(await cells.allInnerTexts(), ["Emma"]);
     await activity.filter({ hasText: "ทั้งหมด" }).click();
     assert.equal(await rounds.count(), 4);
-    await site.locator(".whoPick").click();
+    await site.locator(".whoEdit").click();
     await picker.getByLabel("ค้นหาเมมเบอร์").fill("waw");
     await choose("Wawa");
     await look();
     // The choice is there the next time.
     await site.goto(page);
-    await site.getByText("Emma, Praew, Wawa").waitFor();
+    await site.locator(".whoFaces").waitFor();
+    assert.deepEqual(await colours(), ["emma0", "praew1", "wawa2"]);
+    // A face opens the rounds of that member alone, on every day, and brings the table back.
+    const face = site.getByRole("button", { name: "รอบของ Wawa" });
+    await face.click();
+    await site.locator(".herNow", { hasText: "รอบถัดไปของ Wawa" }).waitFor();
+    assert.equal(await rounds.count(), 0);
+    assert.equal(
+      await site.locator(".herRound").count(),
+      names.flat().filter((name) => name === "WAWA").length,
+    );
+    assert.equal(await site.locator(".planKeep").count(), 0);
+    await shot(site, "alone");
+    await face.click();
+    assert.equal(await rounds.count(), 4);
+    await face.click();
+    await site.getByRole("button", { name: "ตารางรวม" }).click();
+    assert.equal(await rounds.count(), 4);
+    // When one leaves, the others keep their colours and the next one gets the free one.
+    await site.locator(".whoEdit").click();
+    await picker.getByLabel("ค้นหาเมมเบอร์").fill("ma");
+    await choose("Emma");
+    assert.deepEqual(await colours(), ["praew1", "wawa2"]);
+    await choose("Mail");
+    await look();
+    assert.deepEqual(await colours(), ["mail0", "praew1", "wawa2"]);
     await btn("กิจกรรม").click();
     await btn("ลบ " + title).click();
     await status("ลบงานแล้ว");

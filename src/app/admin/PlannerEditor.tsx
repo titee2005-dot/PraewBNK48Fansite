@@ -46,6 +46,8 @@ type DraftRound = {
 type Draft = {
   id: string;
   activity: string;
+  // Goes once the name is changed by hand.
+  short?: string;
   options: { name: string; tickets: string }[];
   // What is sold there apart from tickets. `like` goes once the price is changed by hand.
   sells: { name: string; price: string; unit?: string; like?: string };
@@ -77,6 +79,7 @@ const draftsOf = (planner?: Planner): Draft[] =>
   (planner?.groups ?? []).map((g) => ({
     id: g.id,
     activity: g.activity,
+    short: g.short,
     options: g.options.length
       ? g.options.map((o) => ({
           name: o.name ?? "",
@@ -117,9 +120,10 @@ const planText = (
     price,
     closes,
     groups: drafts.map(
-      ({ id, activity, options, sells, note, queue, tone, rounds }) => ({
+      ({ id, activity, short, options, sells, note, queue, tone, rounds }) => ({
         id,
         activity,
+        short,
         sells,
         note,
         queue,
@@ -748,7 +752,7 @@ const Group = memo(function Group({
               placeholder="เช่น Snap & Smile!"
               onChange={(e) => {
                 const activity = e.target.value;
-                change(() => ({ activity }));
+                change(() => ({ activity, short: undefined }));
               }}
             />
           </label>

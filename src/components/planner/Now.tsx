@@ -153,7 +153,7 @@ function NowRow({
               <button
                 key={s.key}
                 aria-label={`${s.member} ${group.activity} ${s.start}${times ? " อยู่ในแผน" : ""}`}
-                data-watched={plan.watched.includes(s.member)}
+                data-who={plan.watched.get(s.member)}
                 onClick={() => plan.open(s.key)}
               >
                 <Face name={s.member} size={live ? 42 : 32} />

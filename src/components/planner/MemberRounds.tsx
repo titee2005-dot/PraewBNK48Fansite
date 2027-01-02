@@ -22,47 +22,60 @@ import { Face } from "./Face";
 import { KeepPicture } from "./KeepPicture";
 import { lookOf } from "./look";
 
-type HerPlan = {
+type OnesPlan = {
   picks: Picks;
   open: (key: string) => void;
   pick: (more: Picks) => void;
 };
 
-// Praew's rounds alone: a card for each day, a row for each round. The one that is on, or the next
+// The rounds of one member, Praew unless somebody else is named: a card for each day, a row for each
+// round. The one that is on, or the next
 // one, stands out and is said once more on top. Without a plan to add them to, they are only read.
-export function PraewRounds({
+export function MemberRounds({
+  member = praew,
+  hue,
   planner,
   event,
   slots,
   now,
   plan,
 }: {
+  member?: string;
+  // The colour that the member has in the table.
+  hue?: number;
   planner: Planner;
   event: Station;
   slots: Slot[];
   now: number;
-  plan?: HerPlan;
+  plan?: OnesPlan;
 }) {
-  const hers = slots.filter((s) => s.member === praew);
+  // Praew goes by her name in Thai here. A name in Latin letters stands apart from the words.
+  const name = member === praew ? "แพรว" : ` ${member} `;
+  // The picture to keep has Praew on it.
+  const picture = member === praew && !planner.noPicture;
+  const hers = slots.filter((s) => s.member === member);
   const ahead = coming(hers, now);
   const first = ahead[0];
   const left = ahead.filter((s) => !plan?.picks[s.key]);
   const live = first && startOf(first) <= now;
   return (
     <>
-      <section className="herNow">
-        <Face name={praew} size={56} />
+      <section className="herNow" data-who={hue}>
+        <Face name={member} size={56} />
         {first ? (
           <div>
             <p>
-              {live
-                ? `ตอนนี้แพรวอยู่ที่ · เหลืออีก ${until(now, endOf(first))}`
-                : `รอบถัดไปของแพรว · อีก ${until(now, startOf(first))}`}
+              {live ? `ตอนนี้${name}อยู่ที่ · ` : `รอบถัดไปของ${name.trimEnd()} · `}
+              <span>
+                {live
+                  ? "เหลืออีก " + until(now, endOf(first))
+                  : "อีก " + until(now, startOf(first))}
+              </span>
             </p>
             <h2>{placeOf(first)}</h2>
           </div>
         ) : (
-          <h2>ครบทุกรอบแล้ว</h2>
+          <h2>{name.trim()} ครบทุกรอบแล้ว</h2>
         )}
       </section>
       <div className="dayBoxes">
@@ -85,7 +98,7 @@ export function PraewRounds({
           );
         })}
       </div>
-      {(plan || !planner.noPicture) && (
+      {(plan || picture) && (
         <div className="planActions">
           {plan && first && (
             <button
@@ -115,7 +128,7 @@ export function PraewRounds({
               )}
             </button>
           )}
-          {!planner.noPicture && (
+          {picture && (
             <KeepPicture
               title={["รอบของ", "แพรว"]}
               planner={planner}
@@ -140,7 +153,7 @@ function HerRound({
   planner: Planner;
   slot: Slot;
   now: number;
-  plan?: HerPlan;
+  plan?: OnesPlan;
   next: boolean;
 }) {
   const { tone, Sign } = lookOf(planner, s.group);

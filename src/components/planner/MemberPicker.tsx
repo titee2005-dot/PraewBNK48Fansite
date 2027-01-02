@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Search, Star } from "lucide-react";
 import { teamsOf } from "@/content/members";
 import { Face } from "./Face";
+import type { Plan } from "./PlannerPage";
 import { Popup } from "./Popup";
 import { setWatched, watch } from "./store";
 
@@ -14,7 +15,7 @@ export function MemberPicker({
   close,
 }: {
   people: string[];
-  watched: string[];
+  watched: Plan["watched"];
   close: () => void;
 }) {
   const [find, setFind] = useState("");
@@ -86,10 +87,14 @@ export function MemberPicker({
             <h3>{title}</h3>
             <ul>
               {names.map((name) => {
-                const on = watched.includes(name);
+                const on = watched.has(name);
                 return (
                   <li key={name}>
-                    <button aria-pressed={on} onClick={() => watch(name)}>
+                    <button
+                      aria-pressed={on}
+                      data-who={watched.get(name)}
+                      onClick={() => watch(name)}
+                    >
                       <Face name={name} size={52} />
                       {on && <Star aria-hidden />}
                       {name}
@@ -103,13 +108,13 @@ export function MemberPicker({
         {!shown.length && <p>ไม่พบชื่อนี้ในตาราง</p>}
       </div>
       <div className="whoDone">
-        {watched.length > 0 && (
+        {watched.size > 0 && (
           <button className="planClear" onClick={() => setWatched([])}>
             ล้าง
           </button>
         )}
         <button className="planPrimary" onClick={close}>
-          {watched.length ? `ดูในตาราง (${watched.length} คน)` : "ดูในตาราง"}
+          {watched.size ? `ดูในตาราง (${watched.size} คน)` : "ดูในตาราง"}
         </button>
       </div>
     </Popup>

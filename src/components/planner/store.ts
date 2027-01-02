@@ -70,7 +70,8 @@ export function setPicks(event: string, picks: Picks) {
   plans.set(next);
 }
 
-// The members a fan looks out for, at every event.
+// The members a fan looks out for, at every event. The place in the list is the colour of a member,
+// so one who leaves it leaves a gap for the next one and nobody else changes colour.
 const watched = keep<string[]>("praew-watched", [], (saved) =>
   Array.isArray(saved) ? saved.filter((name) => typeof name === "string") : [],
 );
@@ -78,8 +79,10 @@ export const useWatched = () =>
   useSyncExternalStore(watched.subscribe, watched.get, watched.first);
 export const setWatched = watched.set;
 export function watch(name: string) {
-  const others = watched.get().filter((other) => other !== name);
-  watched.set(
-    others.length < watched.get().length ? others : [...others, name],
-  );
+  const list = [...watched.get()];
+  const at = list.indexOf(name);
+  const free = list.indexOf("");
+  if (at >= 0) list[at] = "";
+  else list[free < 0 ? list.length : free] = name;
+  watched.set(list);
 }

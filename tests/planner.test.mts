@@ -540,6 +540,8 @@ test("a planner from the admin page is checked", () => {
       ],
     },
   );
+  // The short name stays.
+  assert.equal(send({ short: " Snap " }).short, "Snap");
   // What is sold apart from the tickets stays, and is left out without a name.
   assert.deepEqual(
     send({ sells: { name: " Hachi Cha ", price: "145", like: "" } }).sells,

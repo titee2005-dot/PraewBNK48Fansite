@@ -103,6 +103,7 @@ export function plannerFrom(input: string): Planner {
       const { id, options, rounds, queue, tone } = group;
       const activity = name(group.activity);
       const note = name(group.note, 160);
+      const short = name(group.short, 20);
       const sale = group.sells,
         sold = name(sale?.name, 40),
         like = name(sale?.like, 40);
@@ -147,6 +148,7 @@ export function plannerFrom(input: string): Planner {
       return {
         id,
         activity,
+        ...(short && { short }),
         options: options.flatMap((o) => {
           const tickets = whole(o?.tickets, "จำนวนบัตร", 99);
           return tickets

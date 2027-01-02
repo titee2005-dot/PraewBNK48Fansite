@@ -24,6 +24,8 @@ export type Sale = {
 export type PlanGroup = {
   id: string;
   activity: string;
+  // One word for it, where there is room for no more.
+  short?: string;
   // Empty when an activity needs no tickets.
   options: TicketOption[];
   sells?: Sale;

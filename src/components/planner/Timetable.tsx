@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties } from "react";
-import { Check, ChevronRight, Star } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   bandsOf,
   endOf,
@@ -13,12 +13,11 @@ import { BandCloses } from "./Closes";
 import { hours } from "./days";
 import { Face } from "./Face";
 import { lookOf } from "./look";
-import { MemberPicker } from "./MemberPicker";
 import type { Plan } from "./PlannerPage";
 
 // Everybody's rounds of one day: a row for each time and, in it, every activity with who is there.
-// The names of the activities on top show one of them alone. Only the members a fan chose stand
-// out.
+// The names of the activities on top show one of them alone. The members a fan chose come first,
+// each in a colour of their own, and the others step back.
 export function Timetable({
   planner,
   slots,
@@ -32,7 +31,6 @@ export function Timetable({
 }) {
   const [only, setOnly] = useState("");
   const [past, setPast] = useState(false);
-  const [picking, setPicking] = useState(false);
   const { watched } = plan;
   const today = slots.filter((s) => s.day === day);
   const groups = planner.groups.filter((g) =>
@@ -46,24 +44,6 @@ export function Timetable({
   const over = left.length ? bands.length - left.length : 0;
   return (
     <>
-      <button className="whoPick" onClick={() => setPicking(true)}>
-        {watched.length ? (
-          <>
-            <span className="whoFaces">
-              {watched.slice(0, 4).map((name) => (
-                <Face key={name} name={name} size={28} />
-              ))}
-            </span>
-            <strong>{watched.join(", ")}</strong> แก้ไข
-          </>
-        ) : (
-          <>
-            <Star size={18} aria-hidden />
-            <strong>เลือกเมมเบอร์ที่อยากดู</strong>
-          </>
-        )}
-        <ChevronRight size={18} aria-hidden />
-      </button>
       <section
         className="roundCard dayCard"
         style={{ "--count": shown.length } as CSSProperties}
@@ -95,7 +75,10 @@ export function Timetable({
         {one?.note && <p className="dayTip">{one.note}</p>}
         {(over > 0 || !plan.chosen.length) && (
           <div className="dayTip">
-            {!plan.chosen.length && "แตะชื่อเพื่อเพิ่มลงแผน"}
+            {!plan.chosen.length &&
+              (watched.size
+                ? "แตะชื่อเพิ่มลงแผน · แตะรูปดูรอบรายคน"
+                : "แตะชื่อเพื่อเพิ่มลงแผน")}
             {over > 0 && (
               <button aria-expanded={past} onClick={() => setPast(!past)}>
                 {past ? "ซ่อน" : "ดู"}รอบที่ผ่านแล้ว {over} รอบ
@@ -122,25 +105,30 @@ export function Timetable({
                 <ul>
                   {shown.map((g) => {
                     const { tone, Sign } = lookOf(planner, g);
-                    const here = band.slots.filter((s) => s.group === g);
+                    const rank = (s: Slot) => watched.get(s.member) ?? 99;
+                    const here = band.slots
+                      .filter((s) => s.group === g)
+                      .sort((a, b) => rank(a) - rank(b));
                     return (
                       <li key={g.id} data-tone={tone} data-empty={!here.length}>
-                        <Sign size={16} aria-hidden />
+                        <p className="dayWhat">
+                          <Sign size={15} aria-hidden />
+                          <span>{g.short ?? g.activity}</span>
+                        </p>
                         {here.map((s) => {
                           const times = timesOf(plan.picks[s.key]);
+                          const who = watched.get(s.member);
+                          const faint =
+                            watched.size > 0 && !times && who === undefined;
                           return (
                             <button
                               key={s.key}
                               aria-label={`${s.member} ${g.activity} ${s.start}${times ? " อยู่ในแผน" : ""}`}
-                              data-watched={watched.includes(s.member)}
-                              data-faint={
-                                watched.length > 0 &&
-                                !times &&
-                                !watched.includes(s.member)
-                              }
+                              data-who={who}
+                              data-faint={faint}
                               onClick={() => plan.open(s.key)}
                             >
-                              <Face name={s.member} size={28} />
+                              {!faint && <Face name={s.member} size={28} />}
                               {times > 0 && (
                                 <i aria-hidden>
                                   {times > 1 ? "×" + times : <Check />}
@@ -159,13 +147,6 @@ export function Timetable({
           })}
         </ol>
       </section>
-      {picking && (
-        <MemberPicker
-          people={[...new Set(slots.map((s) => s.member))]}
-          watched={watched}
-          close={() => setPicking(false)}
-        />
-      )}
     </>
   );
 }

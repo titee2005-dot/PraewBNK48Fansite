@@ -27,6 +27,7 @@ export const planners: Planner[] = [
       {
         id: "flight",
         activity: "การบินเบื้องต้น",
+        short: "การบิน",
         options: [],
         note: "ใช้ 1 คูปองต่อรอบ ได้จากเซตกระดาษพับเครื่องบิน 250 บาทที่สหกรณ์โรงเรียน (ไม่ใช้ Digital Event Ticket)",
         queue: true,
@@ -48,6 +49,7 @@ export const planners: Planner[] = [
       {
         id: "time",
         activity: "กาลเวลา 101",
+        short: "กาลเวลา",
         options: [{ tickets: 1 }],
         rounds: hourly([
           [
@@ -67,6 +69,7 @@ export const planners: Planner[] = [
       {
         id: "physics",
         activity: "ฟิสิกส์ขวดกลิ้ง",
+        short: "ฟิสิกส์",
         options: [{ tickets: 1 }],
         rounds: hourly([
           [
@@ -86,6 +89,7 @@ export const planners: Planner[] = [
       {
         id: "tea",
         activity: "ชงชา Hachi Cha",
+        short: "ชงชา",
         options: [],
         sells: {
           name: "Hachi Cha",
@@ -115,6 +119,7 @@ export const planners: Planner[] = [
       {
         id: "shop",
         activity: "สหกรณ์โรงเรียน",
+        short: "สหกรณ์",
         options: [],
         queue: true,
         rounds: hourly([
