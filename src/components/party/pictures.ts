@@ -189,6 +189,15 @@ const cafe: Painter = (ctx, p, its) => {
     else sparkle(ctx, x, y, 24);
     ctx.fill();
   }
+  // What the sign hangs from, behind the awning.
+  ctx.strokeStyle = "#a9744f";
+  ctx.lineWidth = 8;
+  for (const x of [330, W - 330]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 130);
+    ctx.lineTo(x, 196);
+    ctx.stroke();
+  }
   // The awning.
   const stripe = W / 12;
   ctx.save();
@@ -209,15 +218,7 @@ const cafe: Painter = (ctx, p, its) => {
     ctx.arc((i + 0.5) * stripe, 130, stripe / 2, 0, Math.PI);
     ctx.fill();
   }
-  // The sign hangs from it.
-  ctx.strokeStyle = "#a9744f";
-  ctx.lineWidth = 8;
-  for (const x of [330, W - 330]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 130);
-    ctx.lineTo(x, 196);
-    ctx.stroke();
-  }
+  // The sign.
   ctx.save();
   lift(ctx, "#6b432730", 22, 10);
   ctx.fillStyle = "#c98f63";
