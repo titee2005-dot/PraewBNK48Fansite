@@ -9,8 +9,6 @@ import {
 } from "@/lib/planner";
 import { dayName, dayTone, money } from "./days";
 
-const baht = (amount: number) => money.format(amount) + " บาท";
-
 // What a plan costs: a row for each day, a column for the tickets and one for everything that is
 // paid for apart from them, and the sum of all.
 export function Costs({
@@ -45,12 +43,11 @@ export function Costs({
     </>
   );
   return (
-    <section className="roundCard planCosts">
-      <h3>สรุปบัตรและค่าใช้จ่าย</h3>
+    <section className="roundCard planCosts" aria-label="สรุปบัตรและค่าใช้จ่าย">
       <table>
         <thead>
           <tr>
-            <th scope="col">วัน</th>
+            <td />
             {all.tickets > 0 && <th scope="col">Ticket</th>}
             {all.extras.map(({ sale }) => (
               <th scope="col" key={sale.name}>
@@ -81,28 +78,10 @@ export function Costs({
       </table>
       {all.total > 0 && (
         <p className="costTotal">
-          รวมทั้งหมด{all.about && "ประมาณ"} <strong>{baht(all.total)}</strong>
+          รวมทั้งหมด{all.about && "ประมาณ"}{" "}
+          <strong>{money.format(all.total)} บาท</strong>
         </p>
       )}
-      <ul>
-        {all.ticketBaht > 0 && <li>1 ใบ = {baht(planner.price!)}</li>}
-        {all.extras.map(
-          ({ sale }) =>
-            sale.price && (
-              <li key={sale.name}>
-                {sale.name} {sale.like && "เริ่มต้น "}
-                {baht(sale.price)}/{sale.unit}
-                {sale.like && (
-                  <>
-                    {" "}
-                    <span>(อิงราคางาน {sale.like})</span>
-                  </>
-                )}
-              </li>
-            ),
-        )}
-        <li>ไม่รวมสินค้าอื่นในงาน</li>
-      </ul>
     </section>
   );
 }
@@ -121,8 +100,8 @@ function Amount({
     <td>
       <strong>
         {money.format(count)} {unit}
-      </strong>
-      {cost > 0 && <small>{baht(cost)}</small>}
+      </strong>{" "}
+      {cost > 0 && <small>฿{money.format(cost)}</small>}
     </td>
   );
 }

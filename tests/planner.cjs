@@ -9,6 +9,11 @@ const shots = process.env.SHOTS;
 
 const dates = [10, 11, 12].map((n) => new Date(Date.now() + n * 86400000));
 const days = dates.map((d) => d.toISOString().slice(0, 10));
+// As the site writes them: FRI 8 JAN.
+const dayNames = dates.map((d) => {
+  const [week, day, month] = d.toUTCString().replace(",", "").split(" ");
+  return [week, Number(day), month].join(" ").toUpperCase();
+});
 const slots = ["10:30-11:30", "11:30-12:30", "13:30-14:30", "15:30-16:30"];
 // Praew is in the third round of the first day and the first round of the last.
 const names = [
@@ -234,10 +239,10 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
         row.replace(/\s+/g, " ").trim(),
       ),
       [
-        "วัน Ticket",
-        "MON 11 JAN 14 ใบ 3,500 บาท",
-        "WED 13 JAN 3 ใบ 750 บาท",
-        "รวม 2 วัน 17 ใบ 4,250 บาท",
+        "Ticket",
+        dayNames[0] + " 14 ใบ ฿3,500",
+        dayNames[2] + " 3 ใบ ฿750",
+        "รวม 2 วัน 17 ใบ ฿4,250",
       ],
     );
     assert.match(
