@@ -50,10 +50,11 @@ type Painter = (ctx: Ctx, party: PartyPicture, its: Pictures) => void;
 // As tall as a timeline shows a picture without cutting it.
 const W = 1080,
   H = 1350;
-const pink = "#e0527f",
-  // Who is taken, and the letters on that. The same as in party.css.
-  taken = "#ffd166",
-  onTaken = "#553a00",
+// Who is missing and who is taken, each with the letters on it.
+const pink = "#f9b3c6",
+  onPink = "#7d2444",
+  taken = "#a9e2c6",
+  onTaken = "#14513a",
   plum = "#4a3a78",
   ink = "#2b2f5b";
 
@@ -88,6 +89,18 @@ function face(
     font(ctx, w * 0.42, "round", 700);
     ctx.fillText(cup.name[0], x + w / 2, y + h / 2 + w * 0.15);
   }
+  if (!cup.wanted) return;
+  // Grey and pale, so it is plain who is missing. Safari has no filters on a canvas.
+  ctx.save();
+  box(ctx, x, y, w, h, round);
+  ctx.clip();
+  ctx.globalCompositeOperation = "saturation";
+  ctx.fillStyle = "#808080d9";
+  ctx.fillRect(x, y, w, h);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "#f4f4f65c";
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
 }
 function tick(ctx: Ctx, x: number, y: number, size: number, color: string) {
   ctx.strokeStyle = color;
@@ -101,7 +114,7 @@ function tick(ctx: Ctx, x: number, y: number, size: number, color: string) {
 }
 // What a cup still needs, in a word around `x`.
 function state(ctx: Ctx, cup: Cup, x: number, y: number, size: number) {
-  const color = cup.wanted ? "#fff" : onTaken;
+  const color = cup.wanted ? onPink : onTaken;
   const word = cup.wanted ? "หาเพื่อน" : "มีแล้ว",
     mark = cup.wanted ? 0 : size * 1.1;
   font(ctx, size, "round", 700);
@@ -250,7 +263,9 @@ const cafe: Painter = (ctx, p, its) => {
   side(p, 990, (cup, x, scale) =>
     turned(ctx, x, counter - 20, 0, scale, () => {
       const body = cup.wanted ? pink : taken,
-        edge = cup.wanted ? "#c23c69" : mix(taken, "#000000", 0.2);
+        edge = cup.wanted
+          ? mix(pink, "#000000", 0.16)
+          : mix(taken, "#000000", 0.2);
       // Behind the cup, down to the rim.
       ctx.save();
       ctx.beginPath();
@@ -393,7 +408,7 @@ const cards: Painter = (ctx, p, its) => {
   side(p, 1010, (cup, x, scale, i) =>
     turned(ctx, x, 826, i % 2 ? 0.8 : -0.8, scale, () => {
       ctx.save();
-      if (cup.wanted) lift(ctx, "#ff5f93", 44, 0);
+      if (cup.wanted) lift(ctx, "#f58fac", 36, 0);
       else lift(ctx, "#4a3a7845", 26, 10);
       ctx.fillStyle = cup.wanted ? pink : taken;
       box(ctx, -157, -334, 314, 748, 36);
@@ -566,7 +581,7 @@ const pixel: Painter = (ctx, p, its) => {
         -328,
         320,
         736,
-        cup.wanted ? "#ff8fb0" : mix(taken, "#ffffff", 0.3),
+        cup.wanted ? pink : mix(taken, "#ffffff", 0.3),
         cup.wanted ? "#fff0f4" : mix(taken, "#ffffff", 0.88),
       );
       face(ctx, cup, -130, -298, 260, 526, 0, its);
