@@ -916,6 +916,7 @@ p.dayTip {
   max-width: 440px;
   margin-top: 14px;
   border-radius: 16px;
+  --rule: color-mix(in srgb, var(--blue) 24%, var(--paper));
 }
 .planCosts table {
   width: 100%;
@@ -923,12 +924,22 @@ p.dayTip {
   font-variant-numeric: tabular-nums;
 }
 .planCosts :is(th, td) {
-  padding: 6px 8px;
+  padding: 8px;
   text-align: center;
   font: 600 14px/1.45 var(--rounded);
 }
+.planCosts :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--rule);
+}
+.planCosts tr + tr {
+  border-top: 1px solid var(--rule);
+}
+.planCosts thead tr {
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--blue) 6%, var(--paper));
+}
 .planCosts thead th {
-  padding-block: 6px 0;
+  padding-block: 5px;
   font-size: 13px;
 }
 .planCosts :is(tbody, tfoot) th {
@@ -957,15 +968,16 @@ p.dayTip {
   opacity: 0.45;
 }
 .planCosts tfoot tr {
-  border-top: 1px solid var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--blue) 45%, var(--paper));
 }
 .costTotal {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 4px 0 0;
-  padding: 6px 14px;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 14px;
+  border-top: 1px solid var(--rule);
   background: color-mix(in srgb, var(--blue) 12%, var(--paper));
   font-size: 14px;
 }
@@ -1246,7 +1258,7 @@ p.dayTip {
     font-size: 13px;
   }
   .planCosts :is(tbody, tfoot) th {
-    padding-left: 12px;
+    padding-inline: 8px 7px;
   }
   .costTotal {
     padding-inline: 12px;
