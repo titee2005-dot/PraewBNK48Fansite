@@ -79,22 +79,32 @@
   border-top: 1px solid color-mix(in srgb, var(--act) 22%, var(--line));
 }
 .partyRound li > button {
+  --row: #ebf5ff;
+  --row-edge: #b5d7f7;
   min-height: 48px;
   border-radius: 0;
-  background: color-mix(in srgb, var(--act) 17%, var(--paper));
-  box-shadow: inset 5px 0 0 var(--act);
+  background: var(--row);
+  box-shadow: inset 4px 0 0 var(--row-edge);
   color: var(--ink);
 }
 .partyRound li > button[data-mine="true"] {
-  background: color-mix(in srgb, #f7c95c 30%, var(--paper));
-  box-shadow: inset 5px 0 0 #e0a92e;
+  --row: #fff6dc;
+  --row-edge: #f8dc98;
+}
+[data-theme="night"] .partyRound li > button {
+  --row: #222f5c;
+  --row-edge: #6f93c8;
+}
+[data-theme="night"] .partyRound li > button[data-mine="true"] {
+  --row: #3a3550;
+  --row-edge: #cdb06a;
 }
 .partyRound li > button:focus-visible {
   outline-offset: -3px;
 }
 @media (hover: hover) {
   .partyRound li > button:hover {
-    background: color-mix(in srgb, var(--act) 25%, var(--paper));
+    background: color-mix(in srgb, var(--row-edge) 45%, var(--row));
   }
 }
 .partyRound li span {
