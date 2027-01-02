@@ -73,6 +73,7 @@ npm start
 - [src/content/series.ts](src/content/series.ts) เก็บสถานี Shock Me Girls ในหน้าแรก (บัตรตัวละคร นักแสดง และรายการตอนตามซีซัน) อ้าง id ของคลิปใน videos.ts
 - รูปแกลเลอรีมาจาก photos ใน src/content/site.ts และรูปโปรไฟล์จาก member.image ใน src/content/archive.ts เก็บไว้ที่ public/images/praew และระบุขนาดหลังอ่าน EXIF orientation ภาพโปรโมตเป็นของ BNK48 / iAM และภาพงานวันเกิด 20 ธ.ค. 2026 เป็นของ Beside Praew ทั้งหมดใส่เครดิตและลิงก์ไว้ แต่ยังไม่ได้ขออนุญาตเจ้าของ
 - รูปเมมเบอร์ใน Planner อยู่ใน `public/images/members` ย่อมาจากเว็บไซต์ทางการของ BNK48 และ CGM48 ใส่เครดิตไว้ในหน้า /privacy แต่ยังไม่ได้ขออนุญาต มีเมมเบอร์ใหม่ให้เพิ่มชื่อใน `src/content/members.ts` แล้วรัน `node scripts/member-photos.mjs` คนที่ไม่มีรูปจะแสดงเป็นตัวอักษรแรกของชื่อ
+- ภาพแชร์ของ "แผนของฉัน" วาดในเบราว์เซอร์ทั้งหมด แบบต่างๆ อยู่ใน `src/components/planner/posters.ts` ส่วนแบบที่มีรูปแพรวใช้ร่วมกับภาพรอบของแพรวใน `picture.ts`
 
 ## แหล่งข้อมูลและขอบเขต
 

@@ -26,6 +26,9 @@ export type PlanPicture = {
       rows: {
         name: string;
         note: string;
+        // One word for the activity, and what it takes: 2 ใบ.
+        activity: string;
+        amount: string;
         times: number;
         // A portrait, or a sign on the colour of the activity.
         face?: string;
@@ -37,7 +40,10 @@ export type PlanPicture = {
   total: string;
   // What it comes to, in a line of its own.
   cost?: string;
+  // What that is made of, each with its price.
+  sums?: [string, string][];
 };
+export type Pictures = Map<string, HTMLImageElement | undefined>;
 type Band = PlanPicture["days"][number]["bands"][number];
 type Row = Band["rows"][number];
 
@@ -77,6 +83,21 @@ async function picture(
     () => [src, undefined],
   );
 }
+
+// Everything a poster shows, loaded before it is drawn. What does not arrive is left out.
+export async function gather(sources: (string | undefined)[]) {
+  const wanted = [...new Set(sources.filter((s) => s !== undefined))];
+  const [loaded] = await Promise.all([
+    Promise.all(wanted.map(picture)),
+    loadFonts(),
+  ]);
+  return new Map(loaded) as Pictures;
+}
+// A photo is many times smaller this way than as a PNG.
+export const asFile = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((done, fail) =>
+    canvas.toBlob((blob) => (blob ? done(blob) : fail()), "image/jpeg", 0.94),
+  );
 
 // Beside her there is room for short lines only, so they are made about equally long.
 function aside(ctx: Ctx, text: string, y: number, step: number, max: number) {
@@ -147,7 +168,7 @@ function drawRow(
   middle: number,
   end: number,
   tone: string,
-  pictures: Map<string, HTMLImageElement | undefined>,
+  pictures: Pictures,
 ) {
   const size = 34,
     x = beside + size;
@@ -186,14 +207,12 @@ function drawRow(
 
 // The rounds as a poster to keep on a phone, a ticket for each day. It grows with them.
 export async function drawPlan(plan: PlanPicture) {
-  const wanted = plan.days.flatMap((d) =>
-    d.bands.flatMap((b) => b.rows.flatMap((r) => r.face ?? r.sign ?? [])),
-  );
-  const [loaded] = await Promise.all([
-    Promise.all([...new Set([photo.src, ...wanted])].map(picture)),
-    loadFonts(),
+  const pictures = await gather([
+    photo.src,
+    ...plan.days.flatMap((d) =>
+      d.bands.flatMap((b) => b.rows.map((r) => r.face ?? r.sign)),
+    ),
   ]);
-  const pictures = new Map(loaded);
   const her = pictures.get(photo.src);
   const top = her ? photo.under : 560;
   const tall = (bands: Band[]) =>
@@ -294,8 +313,5 @@ export async function drawPlan(plan: PlanPicture) {
   ctx.textAlign = "right";
   font(ctx, 28, "body", 700);
   ctx.fillText(location.host, width - edge - 8, foot - 2);
-  return new Promise<Blob>((done, fail) =>
-    // A photo is many times smaller this way than as a PNG.
-    canvas.toBlob((blob) => (blob ? done(blob) : fail()), "image/jpeg", 0.94),
-  );
+  return canvas;
 }

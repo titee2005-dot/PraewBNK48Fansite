@@ -211,6 +211,33 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
       /^10:15 – 11:30 ปิดรอบ 11:15 Prae 3 ใบ Snap & Smile!? Emma ×3 11 ใบ Snap & Smile!?$/,
     );
     await shot(site, "together");
+    // It can be shared as a picture, which is seen first and comes in several looks.
+    await site.getByRole("button", { name: "แชร์" }).click();
+    const share = site.locator(".shareDialog");
+    const looks = share.locator(".shareLooks button");
+    await site.waitForFunction(
+      () =>
+        document.querySelectorAll('.shareLooks i[style*="data:image"]')
+          .length === 6,
+    );
+    for (let i = 0; i < 6; i++) {
+      await looks.nth(i).click();
+      const picture = share.locator(".shareView img");
+      const size = await picture.evaluate(async (img) => {
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
+      });
+      assert.equal(size[0], 1080);
+      // All but the one with the photo are at least as tall as a story.
+      assert.ok(size[1] >= (i < 5 ? 1920 : 1200), i + ": " + size);
+    }
+    await looks.first().click();
+    const [kept] = await Promise.all([
+      site.waitForEvent("download"),
+      share.getByRole("button", { name: "บันทึกภาพ" }).click(),
+    ]);
+    assert.match(kept.suggestedFilename(), /^my-plan-.*-train\.jpg$/);
+    await share.getByRole("button", { name: "ปิด" }).click();
     await mine.filter({ hasText: "Prae" }).click();
     await dialog.getByRole("button", { name: "เอาออก" }).click();
     assert.equal(await mine.count(), 1);
@@ -234,6 +261,12 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await site.getByRole("button", { name: "เพิ่มทุกรอบลงแผน" }).click();
     await site.getByRole("button", { name: "อยู่ในแผนครบแล้ว" }).waitFor();
     await shot(site, "praew");
+    // Her rounds are kept as a picture at once.
+    const [hers] = await Promise.all([
+      site.waitForEvent("download"),
+      site.getByRole("button", { name: "บันทึกเป็นภาพ" }).click(),
+    ]);
+    assert.match(hers.suggestedFilename(), /^planner-.*\.jpg$/);
     // The plan is still there the next time: a round on the first day and two of Praew's.
     await site.goto(page);
     await tab("mine");
@@ -262,10 +295,13 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
       ),
       "the page is wider than a phone",
     );
+    await site.getByRole("button", { name: "แชร์" }).click();
+    await looks.last().click();
     const [picked] = await Promise.all([
       site.waitForEvent("download"),
-      site.getByRole("button", { name: "บันทึกเป็นภาพ" }).click(),
+      share.getByRole("button", { name: "บันทึกภาพ" }).click(),
     ]);
+    await share.getByRole("button", { name: "ปิด" }).click();
     // A poster in the size of a phone's picture, not an empty sheet.
     const poster = sharp(await picked.path());
     const { format, width, height } = await poster.metadata();
@@ -433,7 +469,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await site.locator(".herNow", { hasText: "รอบถัดไปของ Wawa" }).waitFor();
     await menu("Planner");
     await rounds.first().waitFor();
-    assert.equal(await rounds.count(), 4);
+    assert.equal(await site.locator(".herNow").count(), 0);
     await btn("กิจกรรม").click();
     await btn("ลบ " + title).click();
     await status("ลบงานแล้ว");

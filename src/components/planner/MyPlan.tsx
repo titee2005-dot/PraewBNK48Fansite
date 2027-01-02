@@ -5,9 +5,9 @@ import { bandsOf, costsOf, daysOf, type Planner } from "@/lib/planner";
 import { Costs } from "./Costs";
 import { DayBox } from "./DayBox";
 import { money } from "./days";
-import { KeepPicture } from "./KeepPicture";
 import type { Plan } from "./PlannerPage";
 import { PlanRow } from "./PlanRow";
+import { SharePlan } from "./SharePlan";
 
 // The rounds a fan picked: a card for each day and in it a row for each time. What they cost is
 // added up below.
@@ -66,7 +66,7 @@ export function MyPlan({
         >
           <Trash2 size={16} aria-hidden /> ล้าง
         </button>
-        <KeepPicture
+        <SharePlan
           title={["แผน", "ของฉัน"]}
           planner={planner}
           event={event}
@@ -81,11 +81,6 @@ export function MyPlan({
           ]
             .filter(Boolean)
             .join(" · ")}
-          cost={
-            sums.total > 0
-              ? `${sums.about ? "ประมาณ " : ""}${money.format(sums.total)} บาท`
-              : undefined
-          }
         />
       </div>
     </>

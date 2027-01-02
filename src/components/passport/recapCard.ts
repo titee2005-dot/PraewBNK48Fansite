@@ -1,6 +1,6 @@
 import type { Station } from "@/content/events";
-import { box, cover, lift, load } from "./cards";
-import { font, loadFonts, write, type Ctx } from "./draw";
+import { cover, load } from "./cards";
+import { box, font, lift, loadFonts, write, type Ctx } from "./draw";
 import { drawSticker, picture, stickerSource } from "./sticker";
 
 // The ticket the recap ends on. The page and the shared file are the same drawing.

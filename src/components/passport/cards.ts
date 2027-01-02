@@ -1,6 +1,21 @@
 import type { Station } from "@/content/events";
 import { dateText } from "../useSchedule";
-import { dice, font, navy, paper, write, type Ctx, type Draw } from "./draw";
+import {
+  barcode,
+  box,
+  dice,
+  foilPaper,
+  font,
+  lift,
+  navy,
+  paper,
+  shrinkTo,
+  tape,
+  turned,
+  write,
+  type Ctx,
+  type Draw,
+} from "./draw";
 import { drawSticker, picture, stickerSource } from "./sticker";
 
 // The cards a fan can share. Each style takes the same facts and pictures.
@@ -29,7 +44,6 @@ type Painter = (
   pictures: Shot[],
 ) => void;
 
-const foil = ["#ffc9da", "#ffeebd", "#c9f3e2", "#c3deff", "#e0cffc", "#ffc9da"];
 const rose = "#c9446f",
   muted = "#6a8299";
 const tall = (h: number) => h > 1500;
@@ -66,56 +80,6 @@ export function cover(
     w,
     h,
   );
-}
-export function box(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-export function lift(ctx: Ctx, color = "#1b2f5552", blur = 60, down = 24) {
-  ctx.shadowColor = color;
-  ctx.shadowBlur = blur;
-  ctx.shadowOffsetY = down;
-}
-function sparkle(ctx: Ctx, x: number, y: number, r: number) {
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4,
-      k = i % 2 ? r * 0.2 : r;
-    ctx.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-function foilPaper(ctx: Ctx, w: number, h: number) {
-  const around = ctx.createConicGradient(0.6, w * 0.5, h * 0.42);
-  foil.forEach((c, i) => around.addColorStop(i / (foil.length - 1), c));
-  ctx.fillStyle = around;
-  ctx.fillRect(0, 0, w, h);
-  const light = ctx.createLinearGradient(0, 0, w, h);
-  for (const [at, c] of [
-    [0, "#ffffffb0"],
-    [0.3, "#ffffff20"],
-    [0.5, "#ffffff90"],
-    [0.7, "#ffffff10"],
-    [1, "#ffffffa0"],
-  ] as const)
-    light.addColorStop(at, c);
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, w, h);
-  const roll = dice("foil");
-  ctx.fillStyle = "#fff";
-  for (let i = 0; i < 46; i++) {
-    ctx.globalAlpha = 0.5 + roll() * 0.5;
-    sparkle(ctx, roll() * w, roll() * h, 5 + roll() * 17);
-  }
-  ctx.globalAlpha = 1;
 }
 // A soft copy of the picture. Safari has no canvas filter, so it is shrunk and stretched instead.
 function blurred(ctx: Ctx, image: HTMLImageElement, w: number, h: number) {
@@ -305,41 +269,6 @@ export async function stick(
   placed.forEach(({ event, spot: { x, y, size, turn } }, i) =>
     drawSticker(ctx, event, images[i], x, y, size, turn, undefined, bare),
   );
-}
-// Writes on one line, smaller when it would not fit.
-function shrinkTo(
-  ctx: Ctx,
-  text: string,
-  x: number,
-  y: number,
-  width: number,
-  size: number,
-  family: "round" | "script",
-) {
-  let px = size;
-  font(ctx, px, family, 700);
-  const wide = ctx.measureText(text).width;
-  if (wide > width) {
-    px = Math.max(size * 0.5, (size * width) / wide);
-    font(ctx, px, family, 700);
-  }
-  write(ctx, text, x, y, width, px, 1);
-}
-function barcode(
-  ctx: Ctx,
-  seed: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-) {
-  const roll = dice(seed);
-  ctx.fillStyle = navy;
-  for (let at = 0; at < w;) {
-    const bar = 2 + Math.floor(roll() * 4) * 2;
-    ctx.fillRect(x + at, y, Math.min(bar, w - at), h);
-    at += bar + 3 + Math.floor(roll() * 3) * 2;
-  }
 }
 // The site's name at the foot. A post has less room there, so it takes one line.
 function sign(ctx: Ctx, w: number, h: number, up: number, color: string) {
@@ -751,40 +680,6 @@ const booth: Painter = (ctx, w, h, info, photos) => {
   sign(ctx, w, h, 158, "#7c2648");
 };
 
-// The pieces of the scrapbook. Each is drawn around its own middle.
-function turned(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  turn: number,
-  scale: number,
-  paint: () => void,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate((turn * Math.PI) / 180);
-  ctx.scale(scale, scale);
-  paint();
-  ctx.restore();
-}
-function tape(ctx: Ctx, x: number, y: number, turn: number, color: string) {
-  turned(ctx, x, y, turn, 1, () => {
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = color;
-    ctx.fillRect(-82, -24, 164, 48);
-    ctx.beginPath();
-    ctx.rect(-82, -24, 164, 48);
-    ctx.clip();
-    ctx.strokeStyle = "#ffffff80";
-    ctx.lineWidth = 9;
-    for (let i = -120; i < 120; i += 24) {
-      ctx.beginPath();
-      ctx.moveTo(i, 30);
-      ctx.lineTo(i + 60, -30);
-      ctx.stroke();
-    }
-  });
-}
 function sheet(ctx: Ctx, w: number, h: number, color: string) {
   ctx.save();
   lift(ctx, "#24314a4d", 34, 14);

@@ -750,6 +750,93 @@ p.dayTip {
 .planBar .planKeep {
   flex: 1 0 auto;
 }
+/* The plan as a picture: what it looks like, the looks to choose from, and what to do with it */
+.pickDialog.shareDialog {
+  width: min(94vw, 460px);
+  height: min(94dvh, 860px);
+  overflow: hidden;
+  border-top-color: var(--rose);
+}
+.pickDialog.shareDialog > div {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  height: 100%;
+  padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+}
+.pickDialog.shareDialog h2 {
+  padding-right: 44px;
+  font-size: 20px;
+}
+.shareView {
+  /* A story is seen whole. What is longer keeps its width and scrolls. */
+  container-type: size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+  background: var(--soft, #eaf1f7);
+  text-align: center;
+}
+.shareView img {
+  display: block;
+  width: min(100%, 56.25cqh);
+  height: auto;
+  margin: 0 auto;
+}
+.shareView p {
+  padding: 40px 16px;
+}
+.shareView[aria-busy="true"] {
+  animation: shareWait 1.1s ease-in-out infinite alternate;
+}
+@keyframes shareWait {
+  to {
+    opacity: 0.45;
+  }
+}
+.shareLooks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.shareLooks button {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--ink);
+  font:
+    600 12px/1.4 var(--body),
+    var(--thai);
+  white-space: nowrap;
+}
+.shareLooks i {
+  width: min(100%, 48px);
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft, #eaf1f7) top / cover no-repeat;
+}
+.shareLooks button[aria-pressed="true"] {
+  color: var(--rose);
+}
+.shareLooks button[aria-pressed="true"] i {
+  border: 3px solid var(--rose);
+}
+.shareDo {
+  display: flex;
+  gap: 8px;
+}
+.shareDo button {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shareView[aria-busy="true"] {
+    animation: none;
+  }
+}
 .planClear {
   display: flex;
   align-items: center;
