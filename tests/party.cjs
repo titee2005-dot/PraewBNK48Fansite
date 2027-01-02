@@ -228,7 +228,7 @@ const good = () => ({
     const plan = await visit("?event=ota-26961");
     await plan.goto(base + "/planner?event=ota-26961");
     await plan.getByRole("link", { name: "หาตี้ Hachi Cha" }).tap();
-    await plan.waitForURL(/hachicha\?event=ota-26961/);
+    await plan.waitForURL(/hachicha$/);
     await plan.goto(base + "/planner?event=ota-26961");
     await plan.locator(".herRound", { hasText: "Hachi Cha" }).last().tap();
     await plan.getByRole("link", { name: "หาตี้รอบนี้" }).tap();

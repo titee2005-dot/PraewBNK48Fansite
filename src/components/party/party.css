@@ -150,26 +150,75 @@
 }
 .partyMine {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
-  padding: 4px 6px 4px 14px;
+  justify-content: space-between;
+  gap: 5px 10px;
+  min-width: 0;
+  padding: 5px 6px 5px 14px;
+  overflow: hidden;
   border: 1.5px solid #ecc766;
   border-radius: 14px;
   background: color-mix(in srgb, #f7c95c 18%, var(--paper));
 }
 .partyMine strong {
-  margin-right: auto;
   font-size: 14px;
 }
+/* Several of them stand on one line that is moved sideways, so the rounds stay where they are. */
+.partyMine[data-many="true"] {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 7px 0 8px;
+}
+.partyMine[data-many="true"] strong {
+  padding-inline: 14px;
+}
+.partyMine > div {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.partyMine[data-many="true"] > div {
+  padding-inline: 10px;
+}
+.partyFaces {
+  display: flex;
+}
+.partyFaces > * + * {
+  margin-left: -11px;
+}
+.partyFaces .planFace {
+  border: 2px solid var(--paper);
+}
+.partyMine small {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--blue);
+}
+.partyMine small[data-full="true"] {
+  color: #23875a;
+}
+[data-theme="night"] .partyMine small[data-full="true"] {
+  color: #7fdcae;
+}
 .partyMine button {
-  gap: 4px;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 12px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 0;
+  padding: 3px 13px 3px 6px;
+  border-radius: 14px;
+  text-align: left;
   background: var(--paper);
   color: var(--ink);
-  font: 600 14px var(--rounded);
+  font: 600 14px/1.3 var(--rounded);
 }
 .partyTip {
   margin: 0;

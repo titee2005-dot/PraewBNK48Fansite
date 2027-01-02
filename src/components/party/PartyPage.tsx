@@ -42,14 +42,27 @@ export function PartyPage({ planners }: { planners: Planner[] }) {
         </div>
       }
     >
-      {(event, planner) => (
-        <Rounds key={planner.event} planner={planner} event={event.title} />
+      {(event, planner, first) => (
+        <Rounds
+          key={planner.event}
+          planner={planner}
+          event={event.title}
+          first={first}
+        />
       )}
     </PlanShell>
   );
 }
 
-function Rounds({ planner, event }: { planner: Planner; event: string }) {
+function Rounds({
+  planner,
+  event,
+  first,
+}: {
+  planner: Planner;
+  event: string;
+  first: boolean;
+}) {
   const now = useNow();
   const { parties, ready, closed, failed, send } = useParties();
   const keys = useKeys();
@@ -57,9 +70,15 @@ function Rounds({ planner, event }: { planner: Planner; event: string }) {
   const rounds = partyRounds(planner).filter((r) => endOf(r) > now);
   const days = daysOf(rounds);
   // A link from the planner names a round, and one that a fan shared names a party.
+  // Both are read once. Then the address is as short as it can be, except for a shared party, which
+  // has to be there after a reload as well.
   const address = useSearchParams();
-  const wanted = address?.get("round");
-  const shared = address?.get("party") ?? undefined;
+  const [wanted] = useState(() => address?.get("round"));
+  const [shared] = useState(() => address?.get("party") ?? undefined);
+  useEffect(() => {
+    if (first && !shared && location.search)
+      window.history.replaceState(null, "", location.pathname);
+  }, [first, shared]);
   // The party that is open, and the round or the party that is being written.
   const [opened, open] = useState(shared);
   const [form, write] = useState<{ round: PartyRound; party?: Party }>();
@@ -72,7 +91,10 @@ function Rounds({ planner, event }: { planner: Planner; event: string }) {
   }, [wanted]);
 
   const here = parties.filter((p) => p.event === planner.event && p.till > now);
-  const mine = here.filter((p) => keys[p.id]);
+  // The next round first.
+  const mine = here
+    .filter((p) => keys[p.id])
+    .sort((a, b) => a.till - b.till || a.at - b.at);
   const party = here.find((p) => p.id === opened);
   const roundOf = (p?: Party) => rounds.find((r) => r.key === p?.round);
   const asked =
@@ -91,17 +113,36 @@ function Rounds({ planner, event }: { planner: Planner; event: string }) {
   return (
     <div className="planTop" ref={list}>
       {mine.length > 0 && (
-        <div className="partyMine" data-tone={rounds[0].group.tone}>
-          <strong>ประกาศของฉัน</strong>
-          {mine.map((p) => {
-            const [, date, start] = p.round.split(" ");
-            return (
-              <button key={p.id} onClick={() => open(p.id)}>
-                {dayName(date).slice(0, 3)} {start}
-                {!p.seek.length && <Check size={15} aria-label="ครบแล้ว" />}
-              </button>
-            );
-          })}
+        <div className="partyMine" data-many={mine.length > 1}>
+          <strong>
+            ประกาศของฉัน{mine.length > 1 && " (" + mine.length + ")"}
+          </strong>
+          <div data-lenis-prevent>
+            {mine.map((p) => {
+              const [, date, start] = p.round.split(" ");
+              return (
+                <button key={p.id} onClick={() => open(p.id)}>
+                  <span className="partyFaces">
+                    {p.own.map((name) => (
+                      <Face key={name} name={name} size={34} />
+                    ))}
+                  </span>
+                  <span>
+                    {dayName(date).slice(0, 3)} {start}
+                    <small data-full={!p.seek.length}>
+                      {p.seek.length ? (
+                        "ขาด " + p.seek.length
+                      ) : (
+                        <>
+                          <Check size={13} aria-hidden /> ครบ
+                        </>
+                      )}
+                    </small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
       <DayBar days={days} day={day} choose={setDay} />

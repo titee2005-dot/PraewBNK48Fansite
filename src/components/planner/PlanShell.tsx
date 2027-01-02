@@ -23,7 +23,8 @@ export function PlanShell({
   // The page this is on, and what it shows when no event has rounds for it.
   at?: string;
   none?: ReactNode;
-  children: (event: Station, planner: Planner) => ReactNode;
+  // The last one says whether the address may leave this event out.
+  children: (event: Station, planner: Planner, first: boolean) => ReactNode;
 }) {
   const { ready, next, past } = useSchedule();
   const plannerOf = usePlanners(planners);
@@ -102,7 +103,7 @@ export function PlanShell({
         )}
       </div>
       {planner && has(event) ? (
-        children(event, planner)
+        children(event, planner, event === planned[0])
       ) : (
         <div className="planWait">
           <h2>ยังไม่ประกาศตาราง</h2>
