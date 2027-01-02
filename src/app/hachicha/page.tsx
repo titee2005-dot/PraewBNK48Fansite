@@ -1,6 +1,6 @@
-import { ArrowLeft, Coffee } from "lucide-react";
-import Link from "next/link";
+import { Coffee } from "lucide-react";
 import { Suspense } from "react";
+import { BackToPlanner } from "@/components/party/BackToPlanner";
 import { PartyPage } from "@/components/party/PartyPage";
 import { planners } from "@/content/planners";
 import { pageMeta } from "@/content/site";
@@ -19,10 +19,7 @@ export default async function Page() {
   return (
     <div data-page="hachicha" className="inner">
       <div className="mast">
-        <Link className="backHome" href="/planner" aria-label="กลับไป Planner">
-          <ArrowLeft size={16} aria-hidden />
-          Planner
-        </Link>
+        <BackToPlanner />
         <p className="label">หาเพื่อนหารบิลในรอบเดียวกัน</p>
         <h1>หาตี้ Hachi Cha</h1>
         <Coffee className="mastTrain" aria-hidden size={28} />

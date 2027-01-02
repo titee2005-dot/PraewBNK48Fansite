@@ -89,18 +89,6 @@ function face(
     font(ctx, w * 0.42, "round", 700);
     ctx.fillText(cup.name[0], x + w / 2, y + h / 2 + w * 0.15);
   }
-  if (!cup.wanted) return;
-  // Grey and pale, so it is plain who is missing. Safari has no filters on a canvas.
-  ctx.save();
-  box(ctx, x, y, w, h, round);
-  ctx.clip();
-  ctx.globalCompositeOperation = "saturation";
-  ctx.fillStyle = "#808080d9";
-  ctx.fillRect(x, y, w, h);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.fillStyle = "#f4f4f65c";
-  ctx.fillRect(x, y, w, h);
-  ctx.restore();
 }
 function tick(ctx: Ctx, x: number, y: number, size: number, color: string) {
   ctx.strokeStyle = color;

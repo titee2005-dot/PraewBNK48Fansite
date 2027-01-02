@@ -97,7 +97,13 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   const tab: Tab =
     views.find(([id]) => id === wantedView)?.[0] ??
     (hers.length ? "hers" : "all");
-  const [wantedDay, setDay] = useState<string>();
+  // The day is there as well, for those who come back from another page.
+  const wantedDay = days.find((d) => d === address?.get("day"));
+  function setDay(day: string) {
+    const query = new URLSearchParams(window.location.search);
+    query.set("day", day);
+    window.history.replaceState(null, "", "?" + query);
+  }
   const [opened, open] = useState<string>();
   const top = useRef<HTMLDivElement>(null);
   // Rounds that were taken off the site leave the plan as well.

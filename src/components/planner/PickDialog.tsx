@@ -12,6 +12,7 @@ import {
   type Planner,
   type Slot,
 } from "@/lib/planner";
+import { fromPlanner } from "../party/BackToPlanner";
 import { dayName, hours, money } from "./days";
 import { Closes } from "./Closes";
 import { Face } from "./Face";
@@ -89,6 +90,7 @@ export function PickDialog({
             pathname: "/hachicha",
             query: { event: planner.event, round: party.key },
           }}
+          onClick={fromPlanner}
         >
           <UsersRound size={18} aria-hidden /> หาตี้รอบนี้
         </Link>
