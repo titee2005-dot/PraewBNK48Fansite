@@ -73,8 +73,8 @@ npm start
 - [src/content/interviews.ts](src/content/interviews.ts) เก็บรายชื่อบทสัมภาษณ์แบบบทความ พร้อมภาพปกและลิงก์ของสื่อที่ทำ ส่วน [src/content/interviewText.ts](src/content/interviewText.ts) เก็บคำถามและคำตอบของแพรวตรงทุกคำ ใส่เฉพาะเรื่องที่ได้รับอนุญาตจากสื่อแล้ว อ่านได้ที่ /interviews/ชื่อเรื่อง ส่วนหน้า /interviews รวมบทความกับคลิปหมวด Interview ใน videos.ts เรียงจากใหม่ไปเก่า
 - [src/content/series.ts](src/content/series.ts) เก็บสถานี Shock Me Girls ในหน้าแรก (บัตรตัวละคร นักแสดง และรายการตอนตามซีซัน) อ้าง id ของคลิปใน videos.ts
 - รูปแกลเลอรีมาจาก photos ใน src/content/site.ts และรูปโปรไฟล์จาก member.image ใน src/content/archive.ts เก็บไว้ที่ public/images/praew และระบุขนาดหลังอ่าน EXIF orientation ภาพโปรโมตเป็นของ BNK48 / iAM และภาพงานวันเกิด 20 ธ.ค. 2026 เป็นของ Beside Praew ทั้งหมดใส่เครดิตและลิงก์ไว้ แต่ยังไม่ได้ขออนุญาตเจ้าของ
-- รูปเมมเบอร์ใน Planner อยู่ใน `public/images/members` ย่อมาจากเว็บไซต์ทางการของ BNK48 และ CGM48 ใส่เครดิตไว้ในหน้า /privacy แต่ยังไม่ได้ขออนุญาต มีเมมเบอร์ใหม่ให้เพิ่มชื่อใน `src/content/members.ts` แล้วรัน `node scripts/member-photos.mjs` คนที่ไม่มีรูปจะแสดงเป็นตัวอักษรแรกของชื่อ
-- ภาพแชร์ของ "แผนของฉัน" วาดในเบราว์เซอร์ทั้งหมด แบบต่างๆ อยู่ใน `src/components/planner/posters.ts` ส่วนแบบที่มีรูปแพรวใช้ร่วมกับภาพรอบของแพรวใน `picture.ts` ภาพแชร์ของหาตี้อยู่ใน `src/components/party/pictures.ts` ช่องทางติดต่ออยู่ในภาพเฉพาะตอนเจ้าของประกาศแชร์เอง คนอื่นแชร์จะเป็นที่อยู่หน้าเว็บแทน
+- รูปเมมเบอร์ใน Planner อยู่ใน `public/images/members` (ภาพใหญ่สำหรับภาพแชร์หาตี้อยู่ใน `public/images/portraits`) ย่อมาจากเว็บไซต์ทางการของ BNK48 และ CGM48 ใส่เครดิตไว้ในหน้า /privacy แต่ยังไม่ได้ขออนุญาต มีเมมเบอร์ใหม่ให้เพิ่มชื่อใน `src/content/members.ts` แล้วรัน `node scripts/member-photos.mjs` คนที่ไม่มีรูปจะแสดงเป็นตัวอักษรแรกของชื่อ
+- ภาพแชร์ของ "แผนของฉัน" วาดในเบราว์เซอร์ทั้งหมด แบบต่างๆ อยู่ใน `src/components/planner/posters.ts` ส่วนแบบที่มีรูปแพรวใช้ร่วมกับภาพรอบของแพรวใน `picture.ts` ภาพแชร์ของหาตี้อยู่ใน `src/components/party/pictures.ts` ในภาพไม่มีชื่อคนลงและช่องทางติดต่อ มีแค่ที่อยู่หน้าเว็บ เพราะภาพยังอยู่แม้ประกาศถูกลบไปแล้ว
 
 ## แหล่งข้อมูลและขอบเขต
 

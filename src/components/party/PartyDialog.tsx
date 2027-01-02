@@ -9,6 +9,7 @@ import { Face } from "../planner/Face";
 import { Popup } from "../planner/Popup";
 import { ShareParty } from "./ShareParty";
 import type { Send } from "./useParties";
+import { ask } from "../ask";
 
 // One party: who takes what, and where to write to. Its writer marks here who was found.
 export function PartyDialog({
@@ -144,8 +145,8 @@ export function PartyDialog({
               <button
                 className="pickOut"
                 disabled={busy}
-                onClick={() => {
-                  if (confirm("ลบประกาศนี้?")) void change(party, true);
+                onClick={async () => {
+                  if (await ask("ลบประกาศนี้?", "ลบ")) void change(party, true);
                 }}
               >
                 <Trash2 size={17} aria-hidden /> ลบ
@@ -185,7 +186,6 @@ export function PartyDialog({
           party={party}
           round={round}
           event={event}
-          mine={mine}
           close={() => share(false)}
         />
       )}

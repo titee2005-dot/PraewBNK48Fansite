@@ -36,6 +36,7 @@ import type { Result } from "./actions";
 import { mayLeave, PlannerEditor } from "./PlannerEditor";
 import { largest, shrink } from "./shrink";
 import { StoryAdmin } from "./StoryAdmin";
+import { ask } from "@/components/ask";
 
 type EventRow = {
   event: Station;
@@ -471,8 +472,8 @@ export function AdminPanel({
     "events" | "planner" | "photos" | "stories" | "letters"
   >("events");
   const [unsaved, setUnsaved] = useState(false);
-  function setTab(next: typeof tab) {
-    if (next === tab || !mayLeave(unsaved)) return;
+  async function setTab(next: typeof tab) {
+    if (next === tab || !(await mayLeave(unsaved))) return;
     setUnsaved(false);
     openTab(next);
   }
@@ -595,12 +596,15 @@ export function AdminPanel({
                           (origin === "added" ? "ลบ " : "คืนข้อมูลเดิม ") + e.title
                         }
                         title={origin === "added" ? "ลบ" : "คืนข้อมูลเดิม"}
-                        onClick={() => {
-                          const ask =
+                        onClick={async () => {
+                          const sure =
                             origin === "added"
-                              ? `ลบ “${e.title}” ถาวร?`
-                              : `ยกเลิกการแก้ไข “${e.title}”?`;
-                          if (confirm(ask))
+                              ? await ask(`ลบ “${e.title}” ถาวร?`, "ลบ")
+                              : await ask(
+                                  `คืนข้อมูลเดิมของ “${e.title}”?`,
+                                  "คืนข้อมูลเดิม",
+                                );
+                          if (sure)
                             run(
                               () => actions.deleteEvent(id),
                               () => setEvent(undefined),
@@ -734,8 +738,8 @@ export function AdminPanel({
                       disabled={busy}
                       aria-label={"ลบ " + p.name}
                       title="ลบ"
-                      onClick={() => {
-                        if (confirm(`ลบภาพ “${p.name}” ถาวร?`))
+                      onClick={async () => {
+                        if (await ask(`ลบภาพ “${p.name}” ถาวร?`, "ลบ"))
                           run(
                             () => actions.deletePhoto(p.src),
                             () => setPhoto(undefined),

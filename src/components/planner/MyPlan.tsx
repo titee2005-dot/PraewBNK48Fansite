@@ -8,6 +8,7 @@ import { money } from "./days";
 import type { Plan } from "./PlannerPage";
 import { PlanRow } from "./PlanRow";
 import { SharePlan } from "./SharePlan";
+import { ask } from "../ask";
 
 // The rounds a fan picked: a card for each day and in it a row for each time. What they cost is
 // added up below.
@@ -60,8 +61,8 @@ export function MyPlan({
       <div className="planBar">
         <button
           className="planClear"
-          onClick={() => {
-            if (confirm("ล้างแผนทั้งหมด?")) clear();
+          onClick={async () => {
+            if (await ask("ล้างแผนทั้งหมด?", "ล้าง")) clear();
           }}
         >
           <Trash2 size={16} aria-hidden /> ล้าง

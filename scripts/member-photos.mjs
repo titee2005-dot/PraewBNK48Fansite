@@ -1,13 +1,15 @@
 // Fetches the portrait of every member in src/content/members.ts from the official websites of
-// BNK48 and CGM48, small enough for the planner. Run it by hand when someone new joins:
+// BNK48 and CGM48: the face, small enough for the planner, and down to the waist for the pictures
+// people share of a party. Run it by hand when someone new joins:
 //   node scripts/member-photos.mjs          only the ones that are missing
 //   node scripts/member-photos.mjs --all    all of them again
-// Browsers keep the pictures for a month, so give the folder another name when they change.
+// Browsers keep the pictures for a month, so give the folders another name when they change.
 import { existsSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 import { members } from "../src/content/members.ts";
 
-const folder = "public/images/members/";
+const folder = "public/images/members/",
+  large = "public/images/portraits/";
 const all = process.argv.includes("--all");
 const get = async (url) => {
   // One request a second is plenty for a page somebody else pays for.
@@ -30,10 +32,12 @@ const sites = {
     read: ([, name, picture]) => [name, picture],
   },
 };
-mkdirSync(folder, { recursive: true });
+for (const f of [folder, large]) mkdirSync(f, { recursive: true });
 for (const [group, names] of Object.entries(members)) {
-  const file = (name) => folder + name.toLowerCase() + ".webp";
-  const wanted = names.filter((name) => all || !existsSync(file(name)));
+  const file = (name) => name.toLowerCase() + ".webp";
+  const wanted = names.filter(
+    (name) => all || [folder, large].some((f) => !existsSync(f + file(name))),
+  );
   if (!wanted.length) continue;
   const { list, entry, read } = sites[group];
   const page = await get(list).then((res) => res.text());
@@ -50,18 +54,26 @@ for (const [group, names] of Object.entries(members)) {
       const picture = Buffer.from(await get(url).then((r) => r.arrayBuffer()));
       const { width, height } = await sharp(picture).metadata();
       // The face, not the whole upper body.
-      const side = Math.round(Math.min(width, height) * 0.8);
-      await sharp(picture)
-        .extract({
-          left: Math.round((width - side) / 2),
-          top: Math.round(height * 0.03),
-          width: side,
-          height: side,
-        })
-        .flatten({ background: "#eaf4fb" })
-        .resize(192, 192)
+      const side = Math.round(Math.min(width, height) * 0.8),
+        top = Math.round(height * 0.03);
+      const cut = (tall) =>
+        sharp(picture)
+          .extract({
+            left: Math.round((width - side) / 2),
+            top,
+            width: side,
+            height: Math.min(tall, height - top),
+          })
+          .flatten({ background: "#eaf4fb" });
+      if (all || !existsSync(folder + file(name)))
+        await cut(side)
+          .resize(192, 192)
+          .webp({ quality: 80 })
+          .toFile(folder + file(name));
+      await cut(Math.round((side * 4) / 3))
+        .resize(480, 640, { position: "top" })
         .webp({ quality: 80 })
-        .toFile(file(name));
+        .toFile(large + file(name));
       console.log(group, name, `from ${width}x${height}`);
     } catch (error) {
       process.exitCode = 1;

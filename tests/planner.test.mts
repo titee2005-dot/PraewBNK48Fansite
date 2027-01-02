@@ -450,7 +450,9 @@ test("days are named the same everywhere", () => {
 test("every member has a portrait", () => {
   for (const name of roster)
     assert.ok(
-      existsSync(`public/images/members/${name.toLowerCase()}.webp`),
+      ["members", "portraits"].every((f) =>
+        existsSync(`public/images/${f}/${name.toLowerCase()}.webp`),
+      ),
       name,
     );
 });

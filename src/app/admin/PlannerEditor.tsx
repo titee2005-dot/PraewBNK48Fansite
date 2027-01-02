@@ -30,6 +30,7 @@ import * as actions from "./actions";
 import type { Result } from "./actions";
 import { imageTypes, type Runner } from "./AdminPanel";
 import { readTimetable, stopReading, type Table } from "./readTimetable";
+import { ask } from "@/components/ask";
 import "./planner-editor.css";
 
 // Where a name is on the picture, in percent.
@@ -191,8 +192,8 @@ function clashes(drafts: Draft[]) {
   return twice;
 }
 
-export const mayLeave = (unsaved: boolean) =>
-  !unsaved || confirm("ตารางที่แก้ยังไม่ได้บันทึก ทิ้งไปเลยไหม?");
+export const mayLeave = async (unsaved: boolean) =>
+  !unsaved || ask("ตารางที่แก้ยังไม่ได้บันทึก ทิ้งไปเลยไหม?", "ทิ้ง");
 
 export function PlannerEditor({
   events,
@@ -229,8 +230,9 @@ export function PlannerEditor({
         งาน
         <select
           value={picked}
-          onChange={(e) => {
-            if (mayLeave(unsaved)) setPicked(e.target.value);
+          onChange={async (e) => {
+            const next = e.target.value;
+            if (await mayLeave(unsaved)) setPicked(next);
           }}
         >
           {choices.map((e) => (
@@ -545,11 +547,11 @@ function Editor({
             type="button"
             className="planDelete"
             disabled={runner.busy || reading > 0}
-            onClick={() => {
-              const ask = fixed
+            onClick={async () => {
+              const question = fixed
                 ? `ลบตารางที่บันทึกไว้ของ “${event.title}” แล้วกลับไปใช้ตารางที่มากับเว็บ?`
                 : `ลบ Planner ของ “${event.title}” ถาวร?`;
-              if (!confirm(ask)) return;
+              if (!(await ask(question, "ลบ"))) return;
               setRan(true);
               runner.run(
                 () => actions.deletePlanner(id),
@@ -1046,8 +1048,9 @@ const Group = memo(function Group({
         <button
           type="button"
           className="planOut"
-          onClick={() => {
-            if (!named || confirm(`เอา “${draft.activity}” ออก?`)) remove(id);
+          onClick={async () => {
+            if (!named || (await ask(`เอา “${draft.activity}” ออก?`, "เอาออก")))
+              remove(id);
           }}
         >
           <Trash2 size={16} aria-hidden /> เอากิจกรรมนี้ออก

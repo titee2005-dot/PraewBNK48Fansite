@@ -6,6 +6,9 @@ export const faceOf = (name: string) =>
   roster.includes(name)
     ? `/images/members/${name.toLowerCase()}.webp`
     : undefined;
+// The same one larger and down to the waist, for a picture to share.
+export const portraitOf = (name: string) =>
+  faceOf(name)?.replace("/members/", "/portraits/");
 // The portrait, or the first letter of a guest's name. The files are small already,
 // so they skip the image service.
 export function Face({ name, size = 60 }: { name: string; size?: number }) {

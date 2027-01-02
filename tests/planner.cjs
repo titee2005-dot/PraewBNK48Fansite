@@ -63,7 +63,6 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
 
     const p = await browser.newPage({ reducedMotion: "reduce" });
     p.setDefaultTimeout(15000);
-    p.on("dialog", (d) => d.accept());
     const problems = [];
     p.on("pageerror", (e) => problems.push(e.message));
     const btn = (name) => p.getByRole("button", { name, exact: true });
@@ -472,6 +471,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     assert.equal(await site.locator(".herNow").count(), 0);
     await btn("กิจกรรม").click();
     await btn("ลบ " + title).click();
+    await p.locator(".askDialog button").last().click();
     await status("ลบงานแล้ว");
     await site.goto(url + "/schedule");
     await site.locator(".trip").first().waitFor();

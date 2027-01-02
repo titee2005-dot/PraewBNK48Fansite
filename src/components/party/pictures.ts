@@ -5,13 +5,11 @@ import {
   foilPaper,
   font,
   lift,
-  lines,
   navy,
   shrinkTo,
   sparkle,
   tape,
   turned,
-  write,
   type Ctx,
 } from "../passport/draw";
 import { dayTone } from "../planner/days";
@@ -27,13 +25,12 @@ import {
   late,
   love,
   mix,
-  muted,
   portrait,
   puff,
-  rose,
 } from "../planner/shapes";
 
-// A party as a picture to share, in several looks. Who is still wanted stands out in each of them.
+// A party as a picture to share, in several looks: the day, the time, how many bills, and large
+// portraits of who is taken and who is still wanted.
 export type PartyPicture = {
   title: string;
   event: string;
@@ -43,11 +40,9 @@ export type PartyPicture = {
   end?: string;
   closes: string;
   cups: { name: string; face?: string; wanted: boolean }[];
-  name: string;
   bills: string;
-  note: string;
-  // How to reach the writer.
-  contact: string;
+  // The page it is on.
+  site: string;
 };
 type Cup = PartyPicture["cups"][number];
 type Painter = (ctx: Ctx, party: PartyPicture, its: Pictures) => void;
@@ -56,7 +51,9 @@ type Painter = (ctx: Ctx, party: PartyPicture, its: Pictures) => void;
 const W = 1080,
   H = 1350;
 const pink = "#e0527f",
-  green = "#23875a",
+  // Who is taken, and the letters on that. The same as in party.css.
+  taken = "#ffd166",
+  onTaken = "#553a00",
   plum = "#4a3a78",
   ink = "#2b2f5b";
 
@@ -65,9 +62,11 @@ function side(
   party: PartyPicture,
   width: number,
   paint: (cup: Cup, x: number, scale: number, i: number) => void,
+  // How wide one of two may be.
+  most = 330,
 ) {
   const count = party.cups.length,
-    step = Math.min(330, width / count);
+    step = Math.min(most, width / count);
   party.cups.forEach((cup, i) =>
     paint(cup, W / 2 + (i - (count - 1) / 2) * step, step / 330, i),
   );
@@ -101,14 +100,8 @@ function tick(ctx: Ctx, x: number, y: number, size: number, color: string) {
   ctx.stroke();
 }
 // What a cup still needs, in a word around `x`.
-function state(
-  ctx: Ctx,
-  cup: Cup,
-  x: number,
-  y: number,
-  size: number,
-  color = "#fff",
-) {
+function state(ctx: Ctx, cup: Cup, x: number, y: number, size: number) {
+  const color = cup.wanted ? "#fff" : onTaken;
   const word = cup.wanted ? "หาเพื่อน" : "มีแล้ว",
     mark = cup.wanted ? 0 : size * 1.1;
   font(ctx, size, "round", 700);
@@ -126,84 +119,59 @@ function label(
   w: number,
   size: number,
 ) {
-  ctx.fillStyle = cup.wanted ? pink : green;
+  ctx.fillStyle = cup.wanted ? pink : taken;
   box(ctx, x - w / 2, y - size * 0.95, w, size * 1.75, size * 0.875);
   ctx.fill();
   state(ctx, cup, x, y + size * 0.3, size);
 }
-// The day on its colour, as wide as it needs to be. Returns its width.
-function dayMark(ctx: Ctx, day: string, x: number, y: number, size: number) {
+// The day on its colour and the number of bills beside it, together in the middle.
+function marks(
+  ctx: Ctx,
+  p: PartyPicture,
+  y: number,
+  size: number,
+  shape = (x: number, top: number, w: number, h: number) => {
+    box(ctx, x, top, w, h, h / 2);
+    ctx.fill();
+  },
+) {
   font(ctx, size, "round", 700);
-  const w = ctx.measureText(day).width + size * 1.3;
-  ctx.fillStyle = dayTone(day);
-  box(ctx, x - w / 2, y - size * 1.1, w, size * 1.6, size * 0.8);
-  ctx.fill();
-  ctx.fillStyle = "#fff";
+  const both = [
+      [p.day, dayTone(p.day)],
+      [p.bills, navy],
+    ].map(([text, color]) => ({
+      ...{ text, color },
+      w: ctx.measureText(text).width + size * 1.2,
+    })),
+    gap = 18;
+  let x = W / 2 - (both[0].w + both[1].w + gap) / 2;
   ctx.textAlign = "center";
-  ctx.fillText(day, x, y);
-  return w;
+  for (const { text, color, w } of both) {
+    ctx.fillStyle = color;
+    shape(x, y - size * 1.08, w, size * 1.56);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(text, x + w / 2, y);
+    x += w + gap;
+  }
 }
-// The day, the time and when the queue closes, one below the other in the middle.
-function when(ctx: Ctx, p: PartyPicture, x: number, y: number, most = 124) {
-  dayMark(ctx, p.day, x, y, 46);
-  clock(ctx, p, x, y + 28 + most, most, mix(dayTone(p.day), "#1b2f55", 0.25));
+// The day and the bills, the time and when the queue closes, one below the other.
+function when(ctx: Ctx, p: PartyPicture, y: number, most = 128) {
+  marks(ctx, p, y, 56);
+  clock(ctx, p, W / 2, y + 26 + most, most, clockInk(p));
+  closing(ctx, p, y + 80 + most);
+}
+const clockInk = (p: PartyPicture) => mix(dayTone(p.day), "#1b2f55", 0.25);
+function closing(ctx: Ctx, p: PartyPicture, y: number) {
   if (!p.closes) return;
   ctx.fillStyle = late;
   ctx.textAlign = "center";
-  shrinkTo(ctx, "ปิดรอบ " + p.closes, x, y + 76 + most, 500, 42);
+  shrinkTo(ctx, "ปิดรอบ " + p.closes, W / 2, y, 500, 44);
 }
-// Whose party it is, and below it what they wrote, on two lines at most.
-function about(
-  ctx: Ctx,
-  p: PartyPicture,
-  y: number,
-  width: number,
-  color = navy,
-  soft = muted,
-) {
-  ctx.textAlign = "center";
-  ctx.fillStyle = color;
-  shrinkTo(
-    ctx,
-    p.name + " · " + p.bills,
-    W / 2,
-    y + (p.note ? 0 : 38),
-    width,
-    p.note ? 46 : 54,
-  );
-  if (!p.note) return;
-  let size = 34;
-  do font(ctx, size, "body", 700);
-  while (lines(ctx, p.note, width, 9).length > 2 && (size -= 2) > 24);
-  const two = lines(ctx, p.note, width, 2).length > 1;
-  if (two) font(ctx, (size = Math.min(size, 28)), "body", 700);
-  ctx.fillStyle = soft;
-  write(ctx, p.note, W / 2, y + (two ? 42 : 54), width, size * 1.22, 2);
-}
-// How to reach them, as the button that it is on the page.
-function reach(
-  ctx: Ctx,
-  p: PartyPicture,
-  y: number,
-  fill: string,
-  color = "#fff",
-  width = 800,
-) {
-  ctx.save();
-  lift(ctx, "#24314a33", 20, 8);
-  ctx.fillStyle = fill;
-  box(ctx, W / 2 - width / 2, y, width, 84, 42);
-  ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = color;
-  ctx.textAlign = "center";
-  shrinkTo(ctx, p.contact, W / 2, y + 57, width - 70, 42, "body");
-}
+// The event, and where the party is found with the way to write to its host.
 function foot(ctx: Ctx, p: PartyPicture, y: number, color: string) {
   ctx.fillStyle = color;
   ctx.textAlign = "center";
-  const site = p.contact.includes(location.host) ? "" : "  ·  " + location.host;
-  shrinkTo(ctx, p.event + site, W / 2, y, 940, 27, "body");
+  shrinkTo(ctx, p.event + "  ·  " + p.site, W / 2, y, 940, 30, "body");
 }
 
 // A tea room: everybody looks out of a cup on the counter.
@@ -246,30 +214,30 @@ const cafe: Painter = (ctx, p, its) => {
   ctx.lineWidth = 8;
   for (const x of [330, W - 330]) {
     ctx.beginPath();
-    ctx.moveTo(x, 150);
-    ctx.lineTo(x, 206);
+    ctx.moveTo(x, 130);
+    ctx.lineTo(x, 196);
     ctx.stroke();
   }
   ctx.save();
   lift(ctx, "#6b432730", 22, 10);
   ctx.fillStyle = "#c98f63";
-  box(ctx, 190, 194, W - 380, 138, 42);
+  box(ctx, 190, 186, W - 380, 112, 38);
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = "#fffdf7";
-  box(ctx, 203, 207, W - 406, 112, 30);
+  box(ctx, 201, 197, W - 402, 90, 28);
   ctx.fill();
   ctx.fillStyle = "#ff8fab";
   for (const x of [254, W - 254]) {
-    heart(ctx, x, 264, 40);
+    heart(ctx, x, 244, 36);
     ctx.fill();
   }
   ctx.fillStyle = navy;
   ctx.textAlign = "center";
-  shrinkTo(ctx, p.title, W / 2, 288, 500, 74);
-  when(ctx, p, W / 2, 404, 106);
+  shrinkTo(ctx, p.title, W / 2, 266, 500, 66);
+  when(ctx, p, 380, 124);
   // The counter.
-  const counter = 984;
+  const counter = 1206;
   ctx.fillStyle = "#f3d3ae";
   ctx.fillRect(0, counter, W, H - counter);
   ctx.fillStyle = "#e9c298";
@@ -280,14 +248,20 @@ const cafe: Painter = (ctx, p, its) => {
   ctx.fillRect(0, counter - 26, W, 12);
   side(p, 990, (cup, x, scale) =>
     turned(ctx, x, counter - 20, 0, scale, () => {
-      const body = cup.wanted ? pink : green,
-        edge = cup.wanted ? "#c23c69" : "#186644";
+      const body = cup.wanted ? pink : taken,
+        edge = cup.wanted ? "#c23c69" : mix(taken, "#000000", 0.2);
       // Behind the cup, down to the rim.
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(-200, -640, 400, 486);
+      ctx.clip();
       lift(ctx, "#6b432733", 18, 8);
-      disc(ctx, 0, -214, 122, "#fff");
+      ctx.fillStyle = "#fff";
+      box(ctx, -143, -556, 286, 468, 74);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      face(ctx, cup, -133, -546, 266, 448, 64, its);
       ctx.restore();
-      face(ctx, cup, -112, -326, 224, 224, 112, its);
       // The saucer, the ear and the cup.
       ctx.fillStyle = edge;
       ctx.beginPath();
@@ -318,14 +292,9 @@ const cafe: Painter = (ctx, p, its) => {
   side(p, 990, (cup, x, scale) => {
     ctx.fillStyle = "#5d3a22";
     ctx.textAlign = "center";
-    shrinkTo(ctx, cup.name, x, counter + 57, 300 * scale, 46);
+    shrinkTo(ctx, cup.name, x, counter + 62, 300 * scale, 54);
   });
-  ctx.fillStyle = "#fffaf1";
-  box(ctx, 84, counter + 78, W - 168, 148, 30);
-  ctx.fill();
-  about(ctx, p, counter + 130, 840);
-  reach(ctx, p, counter + 238, navy);
-  foot(ctx, p, H - 15, "#6b4327");
+  foot(ctx, p, H - 20, "#6b4327");
 };
 
 // A page of a diary with a photo of everybody.
@@ -365,62 +334,52 @@ const diary: Painter = (ctx, p, its) => {
     ctx.bezierCurveTo(rx - 22, top + 6, rx - 16, top - 40, rx + 2, top - 30);
     ctx.stroke();
   }
-  turned(ctx, W / 2, 222, -1.4, 1, () => {
+  turned(ctx, W / 2, 196, -1.4, 1, () => {
     ctx.fillStyle = "#fff0a3";
     box(ctx, -330, -30, 660, 62, 20);
     ctx.fill();
   });
   ctx.fillStyle = navy;
   ctx.textAlign = "center";
-  shrinkTo(ctx, p.title, W / 2, 240, 640, 100, "script");
-  flower(ctx, 132, 196, 92, "#ffb3c6");
-  flower(ctx, 190, 262, 54, "#c9b6f2");
+  shrinkTo(ctx, p.title, W / 2, 214, 640, 96, "script");
+  flower(ctx, 132, 180, 92, "#ffb3c6");
+  flower(ctx, 112, 268, 54, "#c9b6f2");
   ctx.fillStyle = "#ff8fab";
   turned(ctx, W - 136, 194, 14, 1, () => {
     heart(ctx, 0, 0, 74);
     ctx.fill();
   });
   ctx.fillStyle = "#ffcf5c";
-  sparkle(ctx, W - 196, 262, 26);
-  when(ctx, p, W / 2, 344, 116);
-  side(p, 950, (cup, cx, scale, i) =>
-    turned(ctx, cx, 774, [-3, 2, -1.6, 3][i % 4], scale, () => {
+  sparkle(ctx, W - 116, 276, 26);
+  when(ctx, p, 316, 118);
+  side(p, 960, (cup, cx, scale, i) =>
+    turned(ctx, cx, 870, [-2, 1.4, -1, 2][i % 4], scale, () => {
       ctx.save();
       lift(ctx, "#24314a3d", 24, 10);
       ctx.fillStyle = "#fff";
-      ctx.fillRect(-140, -188, 280, 396);
+      ctx.fillRect(-152, -312, 304, 686);
       ctx.restore();
-      face(ctx, cup, -122, -170, 244, 222, 4, its);
+      face(ctx, cup, -136, -296, 272, 496, 4, its);
       ctx.fillStyle = navy;
       ctx.textAlign = "center";
-      shrinkTo(ctx, cup.name, 0, 106, 250, 60, "script");
-      label(ctx, cup, 0, 164, 212, 36);
+      shrinkTo(ctx, cup.name, 0, 264, 270, 68, "script");
+      label(ctx, cup, 0, 320, 250, 44);
       tape(
         ctx,
         0,
-        -188,
+        -312,
         i % 2 ? 4 : -4,
         ["#f8b4c6", "#a9d3f5", "#ffdf8a", "#cdbcf4"][i % 4],
       );
     }),
   );
-  turned(ctx, W / 2, 1078, -0.8, 1, () => {
-    ctx.save();
-    lift(ctx, "#24314a33", 22, 9);
-    ctx.fillStyle = "#fff3b8";
-    ctx.fillRect(-420, -68, 840, 148);
-    ctx.restore();
-    ctx.translate(-W / 2, 0);
-    about(ctx, p, -14, 770);
-  });
-  reach(ctx, p, 1180, rose);
   foot(ctx, p, H - 18, navy);
 };
 
 // Photocards on foil. Those that are wanted shine.
 const cards: Painter = (ctx, p, its) => {
   foilPaper(ctx, W, H);
-  const roll = dice(p.day + p.name);
+  const roll = dice(p.day + p.start);
   for (let i = 0; i < 18; i++) {
     ctx.fillStyle = ["#ff9dbb66", "#a8c8ff66", "#c8b0ff66"][i % 3];
     heart(ctx, roll() * W, roll() * H, 26 + roll() * 46);
@@ -428,43 +387,38 @@ const cards: Painter = (ctx, p, its) => {
   }
   ctx.fillStyle = plum;
   ctx.textAlign = "center";
-  shrinkTo(ctx, p.title, W / 2, 140, 860, 112);
-  when(ctx, p, W / 2, 242);
+  shrinkTo(ctx, p.title, W / 2, 124, 860, 100);
+  when(ctx, p, 228, 136);
   side(p, 1010, (cup, x, scale, i) =>
-    turned(ctx, x, 756, i % 2 ? 1.2 : -1.2, scale, () => {
+    turned(ctx, x, 826, i % 2 ? 0.8 : -0.8, scale, () => {
       ctx.save();
       if (cup.wanted) lift(ctx, "#ff5f93", 44, 0);
       else lift(ctx, "#4a3a7845", 26, 10);
-      ctx.fillStyle = cup.wanted ? pink : green;
-      box(ctx, -156, -228, 312, 448, 34);
+      ctx.fillStyle = cup.wanted ? pink : taken;
+      box(ctx, -157, -334, 314, 748, 36);
       ctx.fill();
       ctx.restore();
       ctx.fillStyle = "#fff";
-      box(ctx, -147, -219, 294, 430, 27);
+      box(ctx, -146, -323, 292, 726, 27);
       ctx.fill();
-      face(ctx, cup, -134, -206, 268, 268, 20, its);
+      face(ctx, cup, -136, -313, 272, 554, 20, its);
       ctx.save();
-      box(ctx, -134, -206, 268, 268, 20);
+      box(ctx, -136, -313, 272, 554, 20);
       ctx.clip();
-      const shine = ctx.createLinearGradient(-134, -206, 134, 62);
+      const shine = ctx.createLinearGradient(-136, -313, 136, 20);
       shine.addColorStop(0.18, "#ffffff00");
       shine.addColorStop(0.3, "#ffffff5c");
       shine.addColorStop(0.36, "#ffd9f052");
       shine.addColorStop(0.46, "#ffffff00");
       ctx.fillStyle = shine;
-      ctx.fillRect(-134, -206, 268, 268);
+      ctx.fillRect(-136, -313, 272, 554);
       ctx.restore();
       ctx.fillStyle = plum;
       ctx.textAlign = "center";
-      shrinkTo(ctx, cup.name, 0, 110, 264, 50);
-      label(ctx, cup, 0, 166, 240, 38);
+      shrinkTo(ctx, cup.name, 0, 302, 268, 58);
+      label(ctx, cup, 0, 361, 256, 45);
     }),
   );
-  ctx.fillStyle = "#ffffffb8";
-  box(ctx, 90, 1014, W - 180, 150, 34);
-  ctx.fill();
-  about(ctx, p, 1070, 840, plum, "#5c4d8a");
-  reach(ctx, p, 1188, plum);
   foot(ctx, p, H - 26, plum);
 };
 
@@ -538,30 +492,27 @@ const bill: Painter = (ctx, p, its) => {
   };
   ctx.fillStyle = navy;
   ctx.textAlign = "center";
-  shrinkTo(ctx, p.title, W / 2, 312, 720, 92);
-  when(ctx, p, W / 2, 398, 112);
-  tear(608);
-  // A line for each of them.
-  const room = Math.min(124, 380 / p.cups.length),
-    first = 807 - (p.cups.length * room) / 2;
-  p.cups.forEach((cup, i) => {
-    const middle = first + (i + 0.5) * room,
-      size = room - 20;
-    face(ctx, cup, left, middle - size / 2, size, size, size / 2, its);
-    ctx.strokeStyle = cup.wanted ? pink : green;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(left + size / 2, middle, size / 2, 0, 7);
-    ctx.stroke();
-    ctx.fillStyle = navy;
-    ctx.textAlign = "left";
-    shrinkTo(ctx, cup.name, left + size + 28, middle + 18, 360, 54);
-    label(ctx, cup, right - 122, middle, 244, 42);
-  });
-  tear(1006);
-  about(ctx, p, 1060, 760);
-  reach(ctx, p, 1154, rose, "#fff", 764);
-  barcode(ctx, p.name + p.day + p.start, left, end - 23, right - left, 17);
+  shrinkTo(ctx, p.title, W / 2, 292, 720, 78);
+  when(ctx, p, 384, 116);
+  tear(614);
+  side(
+    p,
+    800,
+    (cup, x, scale) =>
+      turned(ctx, x, 872, 0, scale, () => {
+        ctx.fillStyle = cup.wanted ? pink : taken;
+        box(ctx, -155, -292, 310, 502, 40);
+        ctx.fill();
+        face(ctx, cup, -145, -282, 290, 482, 31, its);
+        ctx.fillStyle = navy;
+        ctx.textAlign = "center";
+        shrinkTo(ctx, cup.name, 0, 278, 310, 66);
+        label(ctx, cup, 0, 342, 296, 52);
+      }),
+    267,
+  );
+  tear(1206);
+  barcode(ctx, p.day + p.start, left, end - 34, right - left, 24);
   foot(ctx, p, H - 14, "#8e2f52");
 };
 
@@ -584,71 +535,50 @@ const pixel: Painter = (ctx, p, its) => {
         y + Math.round(roll() * 9) * 10,
         11,
       );
-  frame(ctx, 60, 44, W - 120, 432, "#ffd0e0", "#fff8ec");
+  frame(ctx, 60, 34, W - 120, 424, "#ffd0e0", "#fff8ec");
   ctx.fillStyle = "#ff6f96";
-  bits(ctx, love, 108, 96, 11);
-  bits(ctx, love, W - 108 - 77, 96, 11);
+  bits(ctx, love, 108, 76, 11);
+  bits(ctx, love, W - 108 - 77, 76, 11);
   ctx.fillStyle = ink;
   ctx.textAlign = "center";
-  shrinkTo(ctx, p.title, W / 2, 166, 640, 104);
-  // The day as a bar with corners.
-  ctx.fillStyle = dayTone(p.day);
-  ctx.fillRect(W / 2 - 180, 204, 360, 72);
-  ctx.fillRect(W / 2 - 180 - dot, 204 + dot, 360 + dot * 2, 72 - dot * 2);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  font(ctx, 48, "round", 700);
-  ctx.fillText(p.day, W / 2, 257);
-  clock(ctx, p, W / 2, 384, 112, mix(dayTone(p.day), "#1b2f55", 0.25));
-  ctx.fillStyle = late;
-  ctx.textAlign = "center";
-  if (p.closes) shrinkTo(ctx, "ปิดรอบ " + p.closes, W / 2, 436, 500, 40);
-  const taken = p.cups.filter((c) => !c.wanted).length;
+  shrinkTo(ctx, p.title, W / 2, 142, 640, 92);
+  marks(ctx, p, 232, 52, (x, y, w, h) => {
+    ctx.fillRect(x + dot, y, w - dot * 2, h);
+    ctx.fillRect(x, y + dot, w, h - dot * 2);
+  });
+  clock(ctx, p, W / 2, 374, 122, clockInk(p));
+  closing(ctx, p, 424);
+  const found = p.cups.filter((c) => !c.wanted).length;
   ctx.fillStyle = ink;
   ctx.textAlign = "left";
   font(ctx, 44, "round", 700);
-  ctx.fillText(`PARTY ${taken}/${p.cups.length}`, 66, 536);
+  ctx.fillText(`PARTY ${found}/${p.cups.length}`, 66, 514);
   p.cups.forEach((c, i) => {
-    ctx.fillStyle = i < taken ? "#ff6f96" : "#2b2f5b3d";
-    bits(ctx, love, W - 66 - (p.cups.length - i) * 54, 502, 6);
+    ctx.fillStyle = i < found ? "#ff6f96" : "#2b2f5b3d";
+    bits(ctx, love, W - 66 - (p.cups.length - i) * 54, 480, 6);
   });
-  side(p, 1000, (cup, x, scale, i) =>
-    turned(ctx, x, 786, 0, scale, () => {
+  side(p, 1000, (cup, x, scale) =>
+    turned(ctx, x, 866, 0, scale, () => {
       frame(
         ctx,
-        -156,
-        -230,
-        312,
-        460,
-        cup.wanted ? "#ff8fb0" : "#7fcfa6",
-        cup.wanted ? "#fff0f4" : "#effaf4",
+        -160,
+        -328,
+        320,
+        736,
+        cup.wanted ? "#ff8fb0" : mix(taken, "#ffffff", 0.3),
+        cup.wanted ? "#fff0f4" : mix(taken, "#ffffff", 0.88),
       );
-      ctx.fillStyle = cup.wanted ? pink : green;
-      ctx.textAlign = "left";
-      font(ctx, 34, "round", 700);
-      ctx.fillText("P" + (i + 1), -122, -168);
+      face(ctx, cup, -130, -298, 260, 526, 0, its);
       ctx.fillStyle = ink;
-      ctx.fillRect(-116, -152 + dot, 232, 232 - dot * 2);
-      ctx.fillRect(-116 + dot, -152, 232 - dot * 2, 232);
-      face(ctx, cup, -110, -146, 220, 220, 0, its);
-      ctx.fillStyle = ink;
+      ctx.fillRect(-130, 228, 260, dot);
       ctx.textAlign = "center";
-      shrinkTo(ctx, cup.name, 0, 125, 264, 48);
-      ctx.fillStyle = cup.wanted ? pink : green;
-      ctx.fillRect(-122, 146, 244, 58);
-      ctx.fillRect(-122 - dot, 146 + dot, 244 + dot * 2, 58 - dot * 2);
-      state(ctx, cup, 0, 188, 40);
+      shrinkTo(ctx, cup.name, 0, 292, 256, 54);
+      ctx.fillStyle = cup.wanted ? pink : taken;
+      ctx.fillRect(-120, 312, 240, 62);
+      state(ctx, cup, 0, 357, 42);
     }),
   );
-  frame(ctx, 60, 1030, W - 120, 276, "#ffe08a", "#fff8ec");
-  about(ctx, p, 1098, 850, ink);
-  ctx.fillStyle = ink;
-  ctx.fillRect(130, 1196, W - 260, 80);
-  ctx.fillRect(130 - dot, 1196 + dot, W - 260 + dot * 2, 80 - dot * 2);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  shrinkTo(ctx, p.contact, W / 2, 1250, 740, 42, "body");
-  foot(ctx, p, H - 14, ink);
+  foot(ctx, p, H - 24, ink);
 };
 
 export const looks = {

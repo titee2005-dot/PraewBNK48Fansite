@@ -46,7 +46,6 @@ const good = () => ({
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     page.on("pageerror", (e) => errors.push(e.message));
-    page.on("dialog", (d) => d.accept());
     await page.goto(at + query);
     await page.locator(".partyRound").first().waitFor();
     return page;
@@ -256,7 +255,19 @@ const good = () => ({
     await team.getByText("ยังไม่มีข้อความ").waitFor();
     assert.deepEqual(await list(), []);
 
-    // A writer takes down their own.
+    // A writer takes down their own, once they are sure.
+    await fan.reload();
+    await button(fan, "ลงประกาศ").first().tap();
+    await button(dialog(fan), "Praew").tap();
+    await button(dialog(fan), "ลงประกาศ").tap();
+    await button(dialog(fan), "ลบ").tap();
+    await button(fan.locator(".askDialog"), "ยกเลิก").tap();
+    await fan.locator(".askDialog").waitFor({ state: "detached" });
+    assert.equal((await list()).length, 1);
+    await button(dialog(fan), "ลบ").tap();
+    await button(fan.locator(".askDialog"), "ลบ").tap();
+    await dialog(fan).first().waitFor({ state: "detached" });
+    assert.deepEqual(await list(), []);
     const mine = good();
     assert.equal((await post("/send", mine))[0], 200);
     assert.equal((await list()).length, 1);

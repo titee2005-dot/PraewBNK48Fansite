@@ -6,6 +6,7 @@ import { dayOf, largestClip, length, type Story } from "@/lib/stories";
 import * as actions from "./actions";
 import type { Runner } from "./AdminPanel";
 import { largest, shrink } from "./shrink";
+import { ask } from "@/components/ask";
 
 const types =
   "image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime";
@@ -295,8 +296,8 @@ export function StoryAdmin({
                   disabled={busy}
                   aria-label={"ลบ " + name}
                   title="ลบ"
-                  onClick={() => {
-                    if (confirm(`ลบ${name} ถาวร?`))
+                  onClick={async () => {
+                    if (await ask(`ลบ${name} ถาวร?`, "ลบ"))
                       run(() => actions.deleteStory(s.id));
                   }}
                 >

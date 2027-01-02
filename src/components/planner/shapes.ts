@@ -80,15 +80,18 @@ export function portrait(
 ) {
   const face = its.get(r.face ?? ""),
     sign = its.get(r.sign ?? "");
-  const size = Math.max(w, h);
   ctx.save();
   box(ctx, x, y, w, h, round);
   ctx.clip();
   ctx.fillStyle = face ? "#f3ece4" : r.color;
   ctx.fillRect(x, y, w, h);
   ctx.imageSmoothingQuality = "high";
-  if (face) ctx.drawImage(face, x + (w - size) / 2, y, size, size);
-  else if (sign)
+  const size = Math.max(w, h);
+  if (face) {
+    const scale = Math.max(w / face.width, h / face.height),
+      wide = face.width * scale;
+    ctx.drawImage(face, x + (w - wide) / 2, y, wide, face.height * scale);
+  } else if (sign)
     ctx.drawImage(
       sign,
       x + w / 2 - size / 4,

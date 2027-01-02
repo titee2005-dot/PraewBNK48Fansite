@@ -2,9 +2,9 @@
 import { useCallback, useState } from "react";
 import { Check, Link2 } from "lucide-react";
 import type { PartyRound } from "@/lib/planner";
-import { channels, contactOf, type Party } from "@/party/party";
+import type { Party } from "@/party/party";
 import { dayName, hours } from "../planner/days";
-import { faceOf } from "../planner/Face";
+import { portraitOf } from "../planner/Face";
 import { ShareDialog } from "../planner/ShareDialog";
 import { drawParty, looks, type LookName, type PartyPicture } from "./pictures";
 
@@ -17,17 +17,16 @@ export function ShareParty({
   party,
   round,
   event,
-  mine,
   close,
 }: {
   party: Party;
   round: PartyRound;
   // The name of the event.
   event: string;
-  mine: boolean;
   close: () => void;
 }) {
-  // As it was when the window opened.
+  // As it was when the window opened. Who wrote it and how to reach them stay on the
+  // page, as a picture is still there when the party is gone.
   const [picture] = useState<PartyPicture>(() => ({
     title: "หาตี้ " + round.group.sells?.name,
     event,
@@ -37,16 +36,11 @@ export function ShareParty({
     closes: round.closes ?? "",
     cups: round.members.map((name) => ({
       name,
-      face: faceOf(name),
+      face: portraitOf(name),
       wanted: party.seek.includes(name),
     })),
-    name: party.name,
     bills: party.bills + " บิล",
-    note: party.note,
-    // A picture stays when the party is gone, so how to reach somebody is only on their own.
-    contact: mine
-      ? `ทัก ${contactOf(party)} ใน ${channels[party.by].name}`
-      : `ดูวิธีติดต่อที่ ${location.host}/hachicha`,
+    site: location.host + "/hachicha",
   }));
   const draw = useCallback(
     (look: LookName) => drawParty(look, picture),

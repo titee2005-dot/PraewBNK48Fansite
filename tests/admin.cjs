@@ -38,7 +38,6 @@ const password = process.env.ADMIN_PASSWORD;
   try {
     const p = await browser.newPage({ reducedMotion: "reduce" });
     p.setDefaultTimeout(15000);
-    p.on("dialog", (d) => d.accept());
     let heaviest = 0;
     p.on("request", async (r) => {
       const size = Number(
@@ -101,6 +100,10 @@ const password = process.env.ADMIN_PASSWORD;
     await site.reload();
     await card.getByText("Second Hall").waitFor();
     await btn("ลบ " + title).click();
+    await p.locator(".askDialog").getByText("ยกเลิก").click();
+    assert.equal(await btn("ลบ " + title).count(), 1, "nothing is gone yet");
+    await btn("ลบ " + title).click();
+    await p.locator(".askDialog button").last().click();
     await status("ลบงานแล้ว");
 
     await btn("รูปภาพ").click();
@@ -124,6 +127,7 @@ const password = process.env.ADMIN_PASSWORD;
       await btn("ลบ " + title)
         .first()
         .click();
+      await p.locator(".askDialog button").last().click();
       await p.waitForFunction(
         ([name, n]) =>
           document.querySelectorAll('[aria-label="ลบ ' + name + '"]').length ===
@@ -198,8 +202,10 @@ const password = process.env.ADMIN_PASSWORD;
     await p.getByLabel("วันที่ลงสตอรี่").last().fill("2024-03-02");
     await status("แก้วันที่แล้ว");
     await btn("ลบ สตอรี่ SAT 2 MAR 2024").click();
+    await p.locator(".askDialog button").last().click();
     await keeps(before + 1);
     await btn("ลบ สตอรี่ FRI 1 MAR 2024").click();
+    await p.locator(".askDialog button").last().click();
     await keeps(before);
     // A story that came with the site.
     for (const [from, to, day] of [

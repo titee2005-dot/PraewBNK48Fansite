@@ -1,3 +1,9 @@
+/* Who is taken, and the letters on that. The same as in pictures.ts. */
+.partyRounds,
+.partyCups {
+  --taken: #ffd166;
+  --on-taken: #553a00;
+}
 /* Rounds to share a bill at. Every party is a row, with a cup below each member. */
 .partyRounds {
   display: grid;
@@ -81,7 +87,7 @@
   font-size: 12.5px;
   line-height: 1.4;
 }
-/* A tea cup with a handle: in the colour of the event when somebody is looked for, green when it is
+/* A tea cup with a handle: in the colour of the event when somebody is looked for, yellow when it is
    taken. */
 .cup {
   --tea: var(--act);
@@ -111,7 +117,8 @@
   border-radius: 0 8px 8px 0;
 }
 .cup[data-wanted="false"] {
-  --tea: #23875a;
+  --tea: var(--taken);
+  color: var(--on-taken);
 }
 .cup svg {
   width: 16px;
@@ -262,14 +269,14 @@
   color: var(--act-ink);
 }
 .partyCups [data-wanted="false"]:not([aria-pressed="false"]) {
-  border-color: #23875a;
-  background: color-mix(in srgb, #23875a 13%, var(--paper));
+  border-color: color-mix(in srgb, var(--taken) 84%, #000);
+  background: color-mix(in srgb, var(--taken) 20%, var(--paper));
 }
 .partyCups [data-wanted="false"]:not([aria-pressed="false"]) small {
   padding: 1px 9px;
   border-radius: 12px;
-  background: #23875a;
-  color: #fff;
+  background: var(--taken);
+  color: var(--on-taken);
 }
 .partyDialog > div > .planPrimary {
   min-height: 48px;
