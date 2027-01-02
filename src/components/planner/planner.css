@@ -84,6 +84,44 @@
   color: var(--paper);
 }
 
+/* To the page for sharing a bill */
+.partyLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1.5px solid color-mix(in srgb, var(--act) 40%, var(--paper));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--act) 10%, var(--paper));
+  color: var(--act-ink);
+  font: 600 15px var(--rounded);
+}
+.partyLink svg {
+  flex: none;
+}
+.partyLink svg:last-child {
+  margin-left: auto;
+}
+@media (hover: hover) {
+  .partyLink:hover {
+    background: color-mix(in srgb, var(--act) 18%, var(--paper));
+  }
+}
+.pickParty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1.5px solid color-mix(in srgb, var(--act) 45%, var(--paper));
+  border-radius: 22px;
+  color: var(--act-ink);
+  font:
+    650 15px var(--body),
+    var(--thai);
+}
+
 /* Who stands out in the timetable */
 .whoPick {
   display: flex;

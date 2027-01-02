@@ -1,0 +1,386 @@
+/* Rounds to share a bill at. Every party is a row, with a cup below each member. */
+.partyRounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.partyRound {
+  border-color: color-mix(in srgb, var(--act) 40%, var(--line));
+  scroll-margin-top: calc(var(--bar-height) + 10px);
+}
+.partyRound :is(.partyHead, li > button) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) repeat(var(--count), minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0 8px 0 14px;
+  text-align: center;
+}
+.partyHead {
+  padding-block: 10px 8px !important;
+  background: color-mix(in srgb, var(--act) 9%, var(--paper));
+}
+.partyHead > div {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.partyHead time {
+  letter-spacing: 0;
+  font: 600 17px/1.3 var(--rounded);
+  color: var(--blue);
+  white-space: nowrap;
+}
+.partyHead > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 12.5px/1.3 var(--rounded);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partyRound li {
+  border-top: 1px solid color-mix(in srgb, var(--act) 22%, var(--line));
+}
+.partyRound li > button {
+  min-height: 52px;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+.partyRound li > button[data-mine="true"] {
+  background: color-mix(in srgb, #f7c95c 20%, var(--paper));
+}
+.partyRound li > button:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .partyRound li > button:hover {
+    background: color-mix(in srgb, var(--act) 8%, transparent);
+  }
+}
+.partyRound li span {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.partyRound li strong {
+  overflow: hidden;
+  font:
+    600 15px/1.45 var(--display),
+    var(--thai),
+    sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partyRound li small {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+/* A tea cup with a handle: filled when somebody is looked for, pale when it is taken. */
+.cup {
+  --tea: var(--act);
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 27px;
+  margin-right: 6px;
+  border-radius: 5px 5px 14px 14px;
+  background: var(--tea);
+  color: #fff;
+  font:
+    650 13px/1 var(--body),
+    var(--thai);
+}
+.cup::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: -8px;
+  width: 9px;
+  height: 14px;
+  border: 3px solid var(--tea);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+.cup[data-wanted="false"] {
+  --tea: color-mix(in srgb, var(--act) 20%, var(--paper));
+  color: var(--act-ink);
+}
+.cup svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.partyAdd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  border-top: 1px solid color-mix(in srgb, var(--act) 22%, var(--line));
+  border-radius: 0;
+  background: none;
+  color: var(--act-ink);
+  font:
+    650 14.5px var(--body),
+    var(--thai);
+}
+.partyAdd:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .partyAdd:hover {
+    background: color-mix(in srgb, var(--act) 10%, transparent);
+  }
+}
+.partyMine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 4px 6px 4px 14px;
+  border: 1.5px solid #ecc766;
+  border-radius: 14px;
+  background: color-mix(in srgb, #f7c95c 18%, var(--paper));
+}
+.partyMine strong {
+  margin-right: auto;
+  font-size: 14px;
+}
+.partyMine button {
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 14px var(--rounded);
+}
+.partyTip {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.partyFailed {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #d3304f 12%, var(--paper));
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* A party, and the form for one */
+.pickDialog.partyDialog {
+  width: min(94vw, 420px);
+}
+.pickDialog.partyDialog > div {
+  gap: 12px;
+  padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+}
+.partyDialog form {
+  display: grid;
+  gap: 10px;
+}
+.partyDialog h2 {
+  padding-right: 40px;
+  font-family: var(--display), var(--thai), sans-serif;
+  font-size: 23px;
+}
+.partyWhen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+  font: 600 16px/1.5 var(--rounded);
+  color: var(--blue);
+}
+.partyDialog fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.partyDialog legend {
+  margin-bottom: 7px;
+  padding: 0;
+  font-weight: 650;
+  font-size: 15px;
+}
+.partyCups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.partyCups > * {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 2px 8px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.partyCups b {
+  max-width: 100%;
+  overflow: hidden;
+  font: 600 14.5px/1.35 var(--rounded);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partyCups small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.partyCups small svg {
+  flex: none;
+}
+.partyCups [data-wanted="true"] {
+  border: 2px dashed var(--act);
+}
+.partyCups [data-wanted="true"] small {
+  color: var(--act-ink);
+}
+.partyCups [data-wanted="false"]:not([aria-pressed="false"]) {
+  border-color: var(--act);
+  background: color-mix(in srgb, var(--act) 14%, var(--paper));
+}
+.partyDialog > div > .planPrimary {
+  min-height: 48px;
+  background: var(--act);
+}
+.partyShare {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 48px;
+  border-radius: 24px;
+  background: var(--soft);
+  color: var(--act-ink);
+}
+.partyFull,
+.partyGone {
+  flex: 1;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-weight: 600;
+  font-size: 15px;
+  text-align: center;
+}
+.partyHint {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 13.5px;
+}
+.partyNote {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 15px;
+}
+.partyDialog a.planPrimary {
+  min-width: 0;
+  min-height: 48px;
+  padding-block: 6px;
+  border-radius: 24px;
+  white-space: normal;
+  text-align: center;
+}
+.partyDialog .pickTimes {
+  padding-block: 4px;
+}
+.partyField,
+.partyContact label {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    500 16px var(--body),
+    var(--thai);
+}
+.partyField:focus,
+.partyContact label:focus-within {
+  border-color: var(--act);
+  outline: 0;
+}
+.partyContact {
+  display: grid;
+  gap: 6px;
+}
+.partyContact > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.partyContact button {
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 14px var(--body);
+}
+.partyContact button[aria-pressed="true"] {
+  border-color: var(--act);
+  background: var(--act);
+  color: #fff;
+}
+.partyContact label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.partyContact input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 374px) {
+  .partyRound :is(.partyHead, li > button) {
+    padding-inline: 11px 5px;
+  }
+  .partyHead time {
+    font-size: 15.5px;
+  }
+  .partyHead > span {
+    font-size: 11.5px;
+  }
+}

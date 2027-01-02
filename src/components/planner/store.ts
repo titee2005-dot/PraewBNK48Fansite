@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { Picks } from "@/lib/planner";
 
 // What a fan chose. It stays in this browser and is the same in every tab.
-function keep<T>(key: string, blank: T, clean: (saved: unknown) => T) {
+export function keep<T>(key: string, blank: T, clean: (saved: unknown) => T) {
   let value = blank;
   let started = false;
   const listeners = new Set<() => void>();

@@ -15,11 +15,12 @@ import {
   type Planner,
   type Slot,
 } from "@/lib/planner";
-import { dayName } from "./days";
+import { DayBar } from "./DayBar";
 import { Face } from "./Face";
 import { MemberRounds } from "./MemberRounds";
 import { MyPlan } from "./MyPlan";
 import { Now } from "./Now";
+import { PartyLink } from "./PartyLink";
 import { PickDialog } from "./PickDialog";
 import { PlanShell } from "./PlanShell";
 import { setPicks, usePlans, useWatched } from "./store";
@@ -73,28 +74,6 @@ function OnlyHers({ event, planner }: { event: Station; planner: Planner }) {
       slots={slotsOf(planner)}
       now={now}
     />
-  );
-}
-
-// Which day, when there is more than one.
-function Days({
-  days,
-  day,
-  choose,
-}: {
-  days: string[];
-  day: string;
-  choose: (day: string) => void;
-}) {
-  if (days.length < 2) return null;
-  return (
-    <div className="dayBar" role="group" aria-label="วัน">
-      {days.map((d) => (
-        <button key={d} aria-pressed={d === day} onClick={() => choose(d)}>
-          {dayName(d)}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -186,6 +165,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
           </button>
         ))}
       </div>
+      <PartyLink planner={planner} now={now} />
       {tab === "now" && <Now {...view} />}
       {tab === "all" && (
         <>
@@ -207,7 +187,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
             />
           ) : (
             <>
-              <Days days={days} day={day} choose={setDay} />
+              <DayBar days={days} day={day} choose={setDay} />
               <Timetable {...view} day={day} />
             </>
           )}

@@ -12,12 +12,13 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write src tests",
     "test": "npm run test:unit && npm run test:smoke",
-    "test:unit": "node --test tests/praewFeed.test.mts tests/content.test.mts tests/iamPosts.test.mts tests/planner.test.mts tests/rounds.test.mts tests/stories.test.mts tests/birthday.test.mts",
+    "test:unit": "node --test tests/praewFeed.test.mts tests/content.test.mts tests/iamPosts.test.mts tests/planner.test.mts tests/rounds.test.mts tests/stories.test.mts tests/birthday.test.mts tests/party.test.mts",
     "test:smoke": "node tests/smoke.cjs",
     "test:admin": "node tests/admin.cjs",
     "test:planner": "node tests/planner.cjs",
     "test:passport": "node tests/passport.cjs",
-    "test:birthday": "node tests/birthday.cjs"
+    "test:birthday": "node tests/birthday.cjs",
+    "test:party": "node tests/party.cjs"
   },
   "keywords": [],
   "author": "",

@@ -165,6 +165,7 @@ require("node:fs").mkdirSync("checks", { recursive: true });
       "/stories",
       "/schedule",
       "/planner",
+      "/hachicha",
     ]) {
       await goto(path);
       for (const w of [320, 1280]) {

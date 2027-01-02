@@ -1,8 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2, UsersRound } from "lucide-react";
 import {
+  endOf,
   isClosed,
+  partyRounds,
   placeOf,
   ticketsOf,
   timesOf,
@@ -56,6 +59,13 @@ export function PickDialog({
       : [1],
   );
   const tickets = ticketsOf(group, times);
+  const party = partyRounds(planner).find(
+    (r) =>
+      r.group === group &&
+      r.day === slot.day &&
+      r.start === slot.start &&
+      endOf(r) > now,
+  );
   return (
     <Popup name={slot.member + " " + group.activity} tone={tone} close={close}>
       <div className="pickHead">
@@ -72,6 +82,17 @@ export function PickDialog({
         </div>
       </div>
       {group.note && <p className="pickNote">{group.note}</p>}
+      {party && (
+        <Link
+          className="pickParty"
+          href={{
+            pathname: "/hachicha",
+            query: { event: planner.event, round: party.key },
+          }}
+        >
+          <UsersRound size={18} aria-hidden /> หาตี้รอบนี้
+        </Link>
+      )}
       {kinds.map(({ name, about }, i) => {
         const step = (by: number) =>
           setTimes((times) =>

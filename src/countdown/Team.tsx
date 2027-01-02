@@ -16,6 +16,8 @@ type Place = {
   list: string;
   name: string;
   Face?: ComponentType<{ look: string }>;
+  // What to read of an entry that has more to it than a text.
+  about?: (post: object) => string;
 };
 const failed = "บันทึกไม่สำเร็จ เน็ตอาจสะดุด ลองอีกครั้ง";
 async function send(url: string, body: object): Promise<string | null> {
@@ -119,7 +121,7 @@ function SignIn({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function Messages({ at, list, name, Face }: Place) {
+function Messages({ at, list, name, Face, about }: Place) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [closed, setClosed] = useState(false);
   const [sure, setSure] = useState("");
@@ -181,50 +183,53 @@ function Messages({ at, list, name, Face }: Place) {
       )}
       {posts?.length ? (
         <ul>
-          {posts.map((post) => (
-            <li key={post.id}>
-              <div className="wrote">
-                {Face && <Face look={post.look} />}
-                <div>
-                  <h2>{post.name}</h2>
-                  <time dateTime={new Date(post.at).toISOString()}>
-                    {clock.format(post.at)}
-                  </time>
-                  {post.text && <p>{post.text}</p>}
+          {posts.map((post) => {
+            const text = about ? about(post) : post.text;
+            return (
+              <li key={post.id}>
+                <div className="wrote">
+                  {Face && <Face look={post.look} />}
+                  <div>
+                    <h2>{post.name}</h2>
+                    <time dateTime={new Date(post.at).toISOString()}>
+                      {clock.format(post.at)}
+                    </time>
+                    {text && <p>{text}</p>}
+                  </div>
                 </div>
-              </div>
-              {post.photo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={"/countdown2026/photo/" + post.id}
-                  width={post.photo[0]}
-                  height={post.photo[1]}
-                  alt={"ภาพจาก " + post.name}
-                  loading="lazy"
-                />
-              )}
-              <div className="pick">
-                {sure === post.id ? (
-                  <button
-                    type="button"
-                    className="no sure"
-                    disabled={!!busy}
-                    onClick={() => change(post.id, { remove: [post.id] })}
-                  >
-                    {busy === post.id ? "กำลังลบ…" : "ลบถาวร แน่ใจไหม"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="no"
-                    onClick={() => setSure(post.id)}
-                  >
-                    ลบออกจาก{name}
-                  </button>
+                {post.photo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={"/countdown2026/photo/" + post.id}
+                    width={post.photo[0]}
+                    height={post.photo[1]}
+                    alt={"ภาพจาก " + post.name}
+                    loading="lazy"
+                  />
                 )}
-              </div>
-            </li>
-          ))}
+                <div className="pick">
+                  {sure === post.id ? (
+                    <button
+                      type="button"
+                      className="no sure"
+                      disabled={!!busy}
+                      onClick={() => change(post.id, { remove: [post.id] })}
+                    >
+                      {busy === post.id ? "กำลังลบ…" : "ลบถาวร แน่ใจไหม"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="no"
+                      onClick={() => setSure(post.id)}
+                    >
+                      ลบออกจาก{name}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="empty">{posts ? "ยังไม่มีข้อความบน" + name : "กำลังโหลด…"}</p>

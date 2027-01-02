@@ -158,7 +158,7 @@
   font-size: 15px;
   min-height: 45px;
 }
-.inner[data-page="planner"] {
+.inner:is([data-page="planner"], [data-page="hachicha"]) {
   --page-width: 1110px;
 }
 .inner[data-page="fanprojects"],
@@ -401,18 +401,18 @@
 }
 /* At an event the rounds matter more than the heading. The way back is an arrow, as on the passport page. */
 @media (max-width: 600px) {
-  .inner[data-page="planner"] .mast {
+  .inner:is([data-page="planner"], [data-page="hachicha"]) .mast {
     min-height: 44px;
     margin-bottom: 6px;
     padding: 0 50px;
   }
-  .inner[data-page="planner"] .mast h1 {
+  .inner:is([data-page="planner"], [data-page="hachicha"]) .mast h1 {
     font-size: 24px;
   }
-  .inner[data-page="planner"] .mast .label {
+  .inner:is([data-page="planner"], [data-page="hachicha"]) .mast .label {
     display: none;
   }
-  .inner[data-page="planner"] .backHome {
+  .inner:is([data-page="planner"], [data-page="hachicha"]) .backHome {
     position: absolute;
     top: 50%;
     left: 0;
@@ -424,7 +424,7 @@
     gap: 0;
     font-size: 0;
   }
-  .inner[data-page="planner"] .backHome svg {
+  .inner:is([data-page="planner"], [data-page="hachicha"]) .backHome svg {
     width: 20px;
     height: 20px;
   }

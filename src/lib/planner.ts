@@ -179,8 +179,10 @@ export const coming = (slots: Slot[], now: number) =>
 export const closesOf = (slots: Slot[]) =>
   [...new Set(slots.flatMap((s) => s.closes ?? []))].join(" / ");
 // Whether the queue of a round has closed already.
-export const isClosed = ({ day, closes }: Slot, now: number) =>
-  Boolean(closes) && Date.parse(day + "T" + closes + ":00+07:00") <= now;
+export const isClosed = (
+  { day, closes }: Pick<Slot, "day" | "closes">,
+  now: number,
+) => Boolean(closes) && Date.parse(day + "T" + closes + ":00+07:00") <= now;
 
 // How many times for each ticket option, or [1] where there are none.
 export type Picks = Record<string, number[]>;
@@ -234,6 +236,40 @@ export function costsOf(planner: Planner, slots: Slot[], picks: Picks): Costs {
     about: list.some((e) => e.sale.like && e.baht > 0),
   };
 }
+
+// A round where everybody there sells something, so fans look for others to share a bill with.
+export type PartyRound = When & {
+  // What a party remembers. It outlives a change of who is there.
+  key: string;
+  group: PlanGroup;
+  members: string[];
+  closes?: string;
+};
+export const partyRounds = (planner: Planner) =>
+  planner.groups
+    .filter((g) => g.sells)
+    .flatMap((group) =>
+      group.rounds
+        .filter((r) => r.members.length > 1)
+        .map((r): PartyRound => ({
+          key: [group.id, r.day, r.start, r.lane].filter(Boolean).join(" "),
+          group,
+          members: r.members,
+          day: r.day,
+          start: r.start,
+          end: r.end,
+          closes: closesAt(planner, group, r),
+        })),
+    )
+    .sort((a, b) => (a.day + a.start).localeCompare(b.day + b.start));
+// The planners with nothing but those rounds. Each activity keeps its colour.
+export const onlyParties = (planners: Planner[]) =>
+  planners.map((p) => ({
+    ...p,
+    groups: p.groups
+      .map((g, i) => ({ ...g, tone: g.tone ?? i % 8 }))
+      .filter((g) => g.sells),
+  }));
 
 // The times of a day, whatever the activity, each with everybody who is there.
 export type Band = When & { slots: Slot[] };

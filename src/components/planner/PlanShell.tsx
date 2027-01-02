@@ -15,9 +15,14 @@ import "./rounds.css";
 // The event on top, the next one with rounds unless the address names another, and its rounds below.
 export function PlanShell({
   planners,
+  at = "/planner",
+  none,
   children,
 }: {
   planners?: Planner[];
+  // The page this is on, and what it shows when no event has rounds for it.
+  at?: string;
+  none?: ReactNode;
   children: (event: Station, planner: Planner) => ReactNode;
 }) {
   const { ready, next, past } = useSchedule();
@@ -33,6 +38,7 @@ export function PlanShell({
     [...coming, ...past].find((e) => String(e.id) === wanted) ??
     planned[0] ??
     coming[0];
+  if (none && !(event && has(event))) return <>{none}</>;
   if (!event)
     return (
       <div className="planWait">
@@ -51,7 +57,7 @@ export function PlanShell({
           {choices.map((e) => (
             <Link
               key={e.id}
-              href={"/planner?event=" + encodeURIComponent(String(e.id))}
+              href={at + "?event=" + encodeURIComponent(String(e.id))}
               replace
               scroll={false}
               aria-current={e === event ? "page" : undefined}
