@@ -11,8 +11,25 @@
   align-items: start;
   gap: 10px;
 }
+/* A round that somebody is at stands out from those that are still empty. */
+.partyRound[data-busy="true"] {
+  border: 2px solid var(--act);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--act) 24%, transparent);
+}
+.partyCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 5px 12px;
+  background: var(--act);
+  color: #fff;
+  font:
+    650 14.5px/1.5 var(--body),
+    var(--thai);
+}
 .partyRound {
-  border-color: color-mix(in srgb, var(--act) 40%, var(--line));
   scroll-margin-top: calc(var(--bar-height) + 10px);
 }
 .partyRound :is(.partyHead, li > button) {
@@ -26,6 +43,8 @@
 }
 .partyHead {
   padding-block: 10px 8px !important;
+}
+.partyRound[data-busy="true"] .partyHead {
   background: color-mix(in srgb, var(--act) 9%, var(--paper));
 }
 .partyHead > div {

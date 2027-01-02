@@ -95,6 +95,8 @@ function Rounds({
   const mine = here
     .filter((p) => keys[p.id])
     .sort((a, b) => a.till - b.till || a.at - b.at);
+  // Those who found everybody are of no use to others.
+  const shown = here.filter((p) => p.seek.length > 0 || keys[p.id]);
   const party = here.find((p) => p.id === opened);
   const roundOf = (p?: Party) => rounds.find((r) => r.key === p?.round);
   const asked =
@@ -145,7 +147,12 @@ function Rounds({
           </div>
         </div>
       )}
-      <DayBar days={days} day={day} choose={setDay} />
+      <DayBar
+        days={days}
+        day={day}
+        choose={setDay}
+        count={(d) => shown.filter((p) => roundOf(p)?.day === d).length}
+      />
       {ready && opened && !party && opened === shared && (
         <p className="partyGone">ประกาศที่แชร์มาปิดไปแล้ว ดูของคนอื่นได้เลย</p>
       )}
@@ -162,11 +169,7 @@ function Rounds({
               key={round.key}
               round={round}
               now={now}
-              // Those who found everybody are of no use to others.
-              parties={here.filter(
-                (p) =>
-                  p.round === round.key && (p.seek.length > 0 || keys[p.id]),
-              )}
+              parties={shown.filter((p) => p.round === round.key)}
               isMine={(p) => !!keys[p.id]}
               open={open}
               add={closed ? undefined : () => write({ round })}
@@ -235,8 +238,14 @@ function RoundCard({
       className="roundCard partyRound"
       data-tone={round.group.tone}
       data-round={round.key}
+      data-busy={parties.length > 0}
       style={{ "--count": round.members.length } as React.CSSProperties}
     >
+      {parties.length > 0 && (
+        <p className="partyCount">
+          <Coffee size={17} aria-hidden /> มีคนลงแล้ว {parties.length} ประกาศ
+        </p>
+      )}
       <div className="partyHead">
         <div>
           <time dateTime={round.day + "T" + round.start + "+07:00"}>
