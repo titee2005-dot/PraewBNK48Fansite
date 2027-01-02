@@ -1,5 +1,5 @@
 "use client";
-import { CalendarCheck, Check } from "lucide-react";
+import { CalendarCheck, Check, ChevronRight, Ticket } from "lucide-react";
 import {
   bandsOf,
   coming,
@@ -14,21 +14,21 @@ import {
   type PlanRound,
   type Slot,
 } from "@/lib/planner";
-import { dayName, hours, until } from "./days";
+import { dayName, hours, thaiDay, until } from "./days";
 import { Clock } from "./Clock";
-import { Closes } from "./Closes";
-import { DayBox } from "./DayBox";
+import { BandCloses, Closes } from "./Closes";
 import { Face } from "./Face";
 import { lookOf } from "./look";
 import type { Plan } from "./PlannerPage";
-import { PlanRow } from "./PlanRow";
 
 // Every activity with who is there now and who comes next.
 export function Now({
+  openPlan,
   planner,
   slots,
   plan,
 }: {
+  openPlan: () => void;
   planner: Planner;
   slots: Slot[];
   plan: Plan;
@@ -43,6 +43,7 @@ export function Now({
       </div>
     );
   const mine = bandsOf(coming(plan.chosen, now))[0];
+  const names = [...new Set(mine?.slots.map((s) => s.member))];
   const first = left[0];
   return (
     <>
@@ -59,10 +60,22 @@ export function Now({
           อัปเดตอัตโนมัติ · <Clock />
         </p>
       </div>
-      {mine && (
-        <DayBox day={mine.day} title="คิวของคุณ" note={dayName(mine.day)}>
-          <PlanRow planner={planner} band={mine} plan={plan} />
-        </DayBox>
+      {mine && mine.day === thaiDay(now) && (
+        <button type="button" className="nowQueue" onClick={openPlan}>
+          <Ticket size={21} aria-hidden />
+          <span>
+            <strong>
+              {startOf(mine) <= now ? "คิวตอนนี้" : "คิวถัดไป"} ·{" "}
+              {names.slice(0, 2).join(" และ ")}
+              {names.length > 2 && ` +${names.length - 2}`}
+            </strong>
+            <span>
+              {hours(mine)}
+              <BandCloses slots={mine.slots} now={now} />
+            </span>
+          </span>
+          <ChevronRight size={18} aria-label="เปิดแผนของฉัน" />
+        </button>
       )}
       <div className="nowGroups">
         {planner.groups

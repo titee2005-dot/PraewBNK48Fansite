@@ -12,6 +12,7 @@ import {
 import { BandCloses } from "./Closes";
 import { hours } from "./days";
 import { Face } from "./Face";
+import { usePastRounds } from "./HidePast";
 import { lookOf } from "./look";
 import type { Plan } from "./PlannerPage";
 
@@ -30,7 +31,6 @@ export function Timetable({
   plan: Plan;
 }) {
   const [only, setOnly] = useState("");
-  const [past, setPast] = useState(false);
   const { watched } = plan;
   const today = slots.filter((s) => s.day === day);
   const groups = planner.groups.filter((g) =>
@@ -41,7 +41,10 @@ export function Timetable({
   const shown = one ? [one] : groups;
   const bands = bandsOf(today.filter((s) => shown.includes(s.group)));
   const left = bands.filter((b) => endOf(b) > plan.now);
-  const over = left.length ? bands.length - left.length : 0;
+  const { collapsed, controls } = usePastRounds(
+    `${planner.event}:${day}:${one?.id ?? ""}`,
+    bands.length - left.length,
+  );
   return (
     <>
       <section
@@ -73,15 +76,9 @@ export function Timetable({
           </div>
         )}
         {one?.note && <p className="dayTip">{one.note}</p>}
-        {over > 0 && (
-          <div className="dayTip">
-            <button aria-expanded={past} onClick={() => setPast(!past)}>
-              {past ? "ซ่อน" : "ดู"}รอบที่ผ่านแล้ว {over} รอบ
-            </button>
-          </div>
-        )}
+        {controls}
         <ol>
-          {(over && !past ? left : bands).map((band) => {
+          {(collapsed ? left : bands).map((band) => {
             const state = stateOf(band, plan.now);
             return (
               <li
@@ -93,7 +90,13 @@ export function Timetable({
                   <time dateTime={band.day + "T" + band.start + "+07:00"}>
                     {hours(band)}
                   </time>
-                  {state === "now" && <em>ตอนนี้</em>}
+                  {state === "now" && (
+                    <span
+                      className="roundLive"
+                      role="img"
+                      aria-label="กำลังดำเนินอยู่"
+                    />
+                  )}
                   <BandCloses slots={band.slots} now={plan.now} />
                 </div>
                 <ul>

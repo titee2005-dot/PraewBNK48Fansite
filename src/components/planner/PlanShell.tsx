@@ -9,6 +9,7 @@ import type { Station } from "@/content/events";
 import { eventDays, type Planner } from "@/lib/planner";
 import { useSchedule } from "../useSchedule";
 import { daysName } from "./days";
+import { selectPlanner, usePlannerSelection } from "./location";
 import { usePlanners } from "./usePlanners";
 import "./rounds.css";
 
@@ -28,7 +29,9 @@ export function PlanShell({
 }) {
   const { ready, next, past } = useSchedule();
   const plannerOf = usePlanners(planners);
-  const wanted = useSearchParams()?.get("event");
+  const queryEvent = useSearchParams()?.get("event");
+  const selection = usePlannerSelection();
+  const wanted = at === "/planner" ? selection.event : queryEvent;
   const still = useReducedMotion();
   if (!ready) return <div className="eventLoading" aria-busy="true" />;
   const has = (e: Station) =>
@@ -58,7 +61,19 @@ export function PlanShell({
           {choices.map((e) => (
             <Link
               key={e.id}
-              href={at + "?event=" + encodeURIComponent(String(e.id))}
+              href={
+                at === "/planner"
+                  ? at
+                  : at + "?event=" + encodeURIComponent(String(e.id))
+              }
+              onNavigate={
+                at === "/planner"
+                  ? (navigation) => {
+                      navigation.preventDefault();
+                      selectPlanner({ event: String(e.id) });
+                    }
+                  : undefined
+              }
               replace
               scroll={false}
               aria-current={e === event ? "page" : undefined}

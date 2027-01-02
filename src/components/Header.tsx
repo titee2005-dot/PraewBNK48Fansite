@@ -31,6 +31,7 @@ import { nav, openPages, pages } from "@/content/site";
 import { SectionLink } from "./Effects";
 import { eventDays } from "@/lib/planner";
 import { usePlanners } from "./planner/usePlanners";
+import { selectPlanner } from "./planner/location";
 import { useSiteContent } from "./SiteContent";
 import { Rail } from "./TrainArt";
 import { useSchedule } from "./useSchedule";
@@ -316,6 +317,11 @@ export function Header() {
                         }
                         aria-current={path === "/" + slug ? "page" : undefined}
                         href={"/" + slug}
+                        onNavigate={
+                          slug === "planner"
+                            ? () => selectPlanner({})
+                            : undefined
+                        }
                         onClick={closeMenu}
                       >
                         {rounds && <CalendarHeart size={18} aria-hidden />}
@@ -332,16 +338,16 @@ export function Header() {
                     <Link
                       className="menuPlanner"
                       lang="en"
-                      href={{
-                        pathname: "/planner",
-                        query: {
+                      href="/planner"
+                      onNavigate={() =>
+                        selectPlanner({
                           event: String(shared.id),
                           // What is on comes first on the day itself.
                           view: eventDays(shared).includes(today)
                             ? "now"
                             : "all",
-                        },
-                      }}
+                        })
+                      }
                       onClick={closeMenu}
                     >
                       <CalendarRange size={18} aria-hidden />

@@ -1,10 +1,11 @@
 "use client";
 import { CalendarHeart, Trash2 } from "lucide-react";
 import type { Station } from "@/content/events";
-import { bandsOf, costsOf, daysOf, type Planner } from "@/lib/planner";
+import { bandsOf, coming, costsOf, daysOf, type Planner } from "@/lib/planner";
 import { Costs } from "./Costs";
 import { DayBox } from "./DayBox";
 import { money } from "./days";
+import { usePastRounds } from "./HidePast";
 import type { Plan } from "./PlannerPage";
 import { PlanRow } from "./PlanRow";
 import { SharePlan } from "./SharePlan";
@@ -26,6 +27,11 @@ export function MyPlan({
   find: () => void;
 }) {
   const { chosen } = plan;
+  const ahead = coming(chosen, plan.now);
+  const { collapsed, controls } = usePastRounds(
+    String(planner.event),
+    chosen.length - ahead.length,
+  );
   if (!chosen.length)
     return (
       <div className="planWait">
@@ -37,12 +43,15 @@ export function MyPlan({
         </button>
       </div>
     );
+  // What is over still counts for the costs and the picture.
+  const shown = collapsed ? ahead : chosen;
   const sums = costsOf(planner, chosen, plan.picks);
   return (
     <>
+      {controls}
       <div className="dayBoxes">
-        {daysOf(chosen).map((day) => {
-          const list = chosen.filter((s) => s.day === day);
+        {daysOf(shown).map((day) => {
+          const list = shown.filter((s) => s.day === day);
           return (
             <DayBox key={day} day={day} note={list.length + " รอบ"}>
               {bandsOf(list).map((band) => (

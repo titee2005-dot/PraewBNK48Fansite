@@ -21,6 +21,7 @@ import { Closes } from "./Closes";
 import { DayBox } from "./DayBox";
 import { hours, until } from "./days";
 import { Face } from "./Face";
+import { usePastRounds } from "./HidePast";
 import { KeepPicture } from "./KeepPicture";
 import { lookOf } from "./look";
 
@@ -63,6 +64,11 @@ export function MemberRounds({
   const open = ahead.filter((s) => !isShow(s));
   const first = ahead[0];
   const left = open.filter((s) => !plan?.picks[s.key]);
+  const { collapsed, controls } = usePastRounds(
+    `${planner.event}:${member}`,
+    hers.length - ahead.length,
+  );
+  const shown = collapsed ? ahead : hers;
   const live = first && startOf(first) <= now;
   return (
     <>
@@ -84,9 +90,10 @@ export function MemberRounds({
           <h2>{name.trim()} ครบทุกรอบแล้ว</h2>
         )}
       </section>
+      {controls}
       <div className="dayBoxes">
-        {daysOf(hers).map((day) => {
-          const list = hers.filter((s) => s.day === day);
+        {daysOf(shown).map((day) => {
+          const list = shown.filter((s) => s.day === day);
           const shows = list.filter(isShow).length;
           const note = [
             shows < list.length && list.length - shows + " รอบ",

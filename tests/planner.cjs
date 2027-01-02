@@ -162,7 +162,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await site.goto(url + "/schedule");
     const card = site.locator(".trip", { hasText: title });
     await card.getByRole("link", { name: /Praew’s Schedule\s*2 รอบ/ }).click();
-    await site.waitForURL("**/planner?event=*");
+    await site.waitForURL("**/planner");
     const tab = (name) => site.locator(`[data-tab=${name}]`).click();
     // The button is about Praew, so her rounds are what opens.
     await site.locator(".herRound").first().waitFor();
@@ -327,6 +327,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await live.clock.install({ time: new Date(days[0] + "T13:39:30+07:00") });
     await live.goto(page + "&view=now");
     await live.locator(".nowHead", { hasText: "Happening Now" }).waitFor();
+    await live.waitForURL("**/planner");
     const now = live.locator(".nowTable");
     assert.equal(await now.count(), 1);
     assert.match(
@@ -346,6 +347,34 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     const her = await live.locator(".herNow").innerText();
     assert.match(her, /ตอนนี้แพรวอยู่ที่[^]*เหลืออีก 50 นาที/);
     if (shots) await live.screenshot({ path: shots + "/live.png" });
+    // What is over is left out until a fan unticks that, also after a reload.
+    await live.locator("[data-tab=all]").click();
+    assert.equal(live.url(), url + "/planner");
+    const lines = live.locator(".dayRow");
+    const tick = live.getByLabel("ซ่อนรอบที่ผ่านแล้ว");
+    assert.equal(await tick.isChecked(), true);
+    assert.equal(await live.locator(".dayRow[data-state=past]").count(), 0);
+    const rest = await lines.count();
+    const history = live.locator(".pastControls button");
+    await history.click();
+    assert.ok((await lines.count()) > rest);
+    assert.equal(await tick.isChecked(), true);
+    await history.click();
+    assert.equal(await lines.count(), rest);
+    await tick.uncheck();
+    assert.ok((await lines.count()) > rest);
+    await live.reload();
+    await live.locator(".dayRow[data-state=past]").first().waitFor();
+    await tick.check();
+    assert.equal(await lines.count(), rest);
+    // A day that has ended can still be opened without changing the preference.
+    await live.clock.setFixedTime(new Date(days[0] + "T17:00:00+07:00"));
+    await live.goto(page + "&view=all&day=" + days[0]);
+    await history.waitFor();
+    assert.equal(await lines.count(), 0);
+    await history.click();
+    assert.equal(await lines.count(), slots.length);
+    assert.equal(await tick.isChecked(), true);
     // An event of which only Praew's rounds are known has nothing to plan.
     await live.clock.setFixedTime(new Date("2027-01-31T12:00:00+07:00"));
     await live.goto(url + "/planner?event=25&view=mine");

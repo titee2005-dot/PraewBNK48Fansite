@@ -70,6 +70,12 @@ export function setPicks(event: string, picks: Picks) {
   plans.set(next);
 }
 
+// Whether rounds that are over are left out.
+const past = keep("praew-hide-past", true, (saved) => saved !== false);
+export const useHidesPast = () =>
+  useSyncExternalStore(past.subscribe, past.get, past.first);
+export const setHidesPast = past.set;
+
 // The members a fan looks out for, at every event. The place in the list is the colour of a member,
 // so one who leaves it leaves a gap for the next one and nobody else changes colour.
 const watched = keep<string[]>("praew-watched", [], (saved) =>

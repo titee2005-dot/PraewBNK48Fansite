@@ -1,5 +1,5 @@
 "use client";
-import { useSearchParams } from "next/navigation";
+import { selectPlanner, usePlannerSelection } from "./location";
 import { useMemo, useRef, useState } from "react";
 import { ClipboardList, Radio, Table2 } from "lucide-react";
 import type { Station } from "@/content/events";
@@ -90,19 +90,14 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   );
   const hers = slots.filter((s) => s.member === praew);
   const views = tabs.filter(([id]) => id !== "hers" || hers.length);
-  // The view in the address, so a reload or a shared link opens the same one. Every button that leads
-  // here is about Praew, so her rounds come first.
-  const address = useSearchParams();
-  const wantedView = address?.get("view");
+  const selection = usePlannerSelection();
+  const wantedView = selection.view;
   const tab: Tab =
     views.find(([id]) => id === wantedView)?.[0] ??
     (hers.length ? "hers" : "all");
-  // The day is there as well, for those who come back from another page.
-  const wantedDay = days.find((d) => d === address?.get("day"));
+  const wantedDay = days.find((d) => d === selection.day);
   function setDay(day: string) {
-    const query = new URLSearchParams(window.location.search);
-    query.set("day", day);
-    window.history.replaceState(null, "", "?" + query);
+    selectPlanner({ ...selection, day });
   }
   const [opened, open] = useState<string>();
   const top = useRef<HTMLDivElement>(null);
@@ -126,7 +121,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
     [everywhere, slots],
   );
   // One of the chosen members whose rounds are shown without everybody else's.
-  const wantedAlone = address?.get("of") ?? "";
+  const wantedAlone = selection.of ?? "";
   const alone = watched.has(wantedAlone) ? wantedAlone : undefined;
   const plan: Plan = { now, picks, chosen, watched, open };
   const day = wantedDay ?? today ?? days[0];
@@ -140,11 +135,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
     );
   // A view starts at its top, not where the last one was left.
   function show(next: Tab, member?: string) {
-    const query = new URLSearchParams(window.location.search);
-    query.set("view", next);
-    if (member) query.set("of", member);
-    else query.delete("of");
-    window.history.replaceState(null, "", "?" + query);
+    selectPlanner({ ...selection, view: next, of: member });
     const at = top.current!.getBoundingClientRect().top;
     if (at < 0) top.current!.scrollIntoView({ block: "start" });
   }
@@ -172,7 +163,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
         ))}
       </div>
       <PartyLink planner={planner} now={now} />
-      {tab === "now" && <Now {...view} />}
+      {tab === "now" && <Now {...view} openPlan={() => show("mine")} />}
       {tab === "all" && (
         <>
           <WhoBar
