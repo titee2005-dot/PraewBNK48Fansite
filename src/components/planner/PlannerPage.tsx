@@ -111,12 +111,12 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
   );
   const hers = slots.filter((s) => s.member === praew);
   const views = tabs.filter(([id]) => id !== "hers" || hers.length);
-  // The view in the address, so a reload or a shared link opens the same one. Without one, what is
-  // on comes first on the day itself.
+  // The view in the address, so a reload or a shared link opens the same one. Every button that leads
+  // here is about Praew, so her rounds come first.
   const wantedView = useSearchParams()?.get("view");
-  const [tab, setTab] = useState<Tab>(
-    views.find(([id]) => id === wantedView)?.[0] ?? (today ? "now" : "all"),
-  );
+  const tab: Tab =
+    views.find(([id]) => id === wantedView)?.[0] ??
+    (hers.length ? "hers" : "all");
   const [wantedDay, setDay] = useState<string>();
   const [opened, open] = useState<string>();
   const [wantedAlone, setAlone] = useState<string>();
@@ -154,8 +154,7 @@ function Tabs({ event, planner }: { event: Station; planner: Planner }) {
     );
   // A view starts at its top, not where the last one was left.
   function show(next: Tab) {
-    setTab(next);
-    setAlone(undefined);
+    if (next === "all") setAlone(undefined);
     const query = new URLSearchParams(window.location.search);
     query.set("view", next);
     window.history.replaceState(null, "", "?" + query);

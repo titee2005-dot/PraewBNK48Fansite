@@ -165,6 +165,10 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await card.getByRole("link", { name: /Praew’s Schedule\s*2 รอบ/ }).click();
     await site.waitForURL("**/planner?event=*");
     const tab = (name) => site.locator(`[data-tab=${name}]`).click();
+    // The button is about Praew, so her rounds are what opens.
+    await site.locator(".herRound").first().waitFor();
+    assert.equal(await site.locator(".herRound").count(), 2);
+    await tab("all");
     const rounds = site.locator(".dayRow");
     const cells = rounds.locator("button");
     await cells.first().waitFor();
@@ -286,7 +290,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     live.setDefaultTimeout(15000);
     live.on("pageerror", (e) => problems.push(e.message));
     await live.clock.install({ time: new Date(days[0] + "T13:39:30+07:00") });
-    await live.goto(page);
+    await live.goto(page + "&view=now");
     await live.locator(".nowHead", { hasText: "Happening Now" }).waitFor();
     const now = live.locator(".nowTable");
     assert.equal(await now.count(), 1);
@@ -337,7 +341,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await type("ชื่อในรอบที่ 1", "Emma");
     await btn("บันทึกขึ้นเว็บ (14 ชื่อ)").click();
     await p.locator(".planSave", { hasText: "บันทึกขึ้นเว็บแล้ว" }).waitFor();
-    await site.goto(page);
+    await site.goto(page + "&view=all");
     await rounds.first().waitFor();
     assert.equal(await rounds.count(), 4);
     // Members are found by group and generation. Praew stands out no more than anybody else
@@ -382,7 +386,7 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await choose("Wawa");
     await look();
     // The choice is there the next time.
-    await site.goto(page);
+    await site.goto(page + "&view=all");
     await site.locator(".whoFaces").waitFor();
     assert.deepEqual(await colours(), ["emma0", "praew1", "wawa2"]);
     // A face opens the rounds of that member alone, on every day, and brings the table back.
@@ -409,6 +413,13 @@ const table = `<body style="margin:0;width:1200px;font:700 26px Arial;background
     await choose("Mail");
     await look();
     assert.deepEqual(await colours(), ["mail0", "praew1", "wawa2"]);
+    // The menu leads back to Praew from everybody's table.
+    await site
+      .locator("header a[href='/planner']")
+      .first()
+      .evaluate((link) => link.click());
+    await site.locator("[data-tab=hers][aria-pressed=true]").waitFor();
+    await site.locator(".herNow", { hasText: "แพรว" }).waitFor();
     await btn("กิจกรรม").click();
     await btn("ลบ " + title).click();
     await status("ลบงานแล้ว");
