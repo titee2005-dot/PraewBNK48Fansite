@@ -6,8 +6,10 @@ import {
   daysOf,
   endOf,
   isClosed,
+  isShow,
   placeOf,
   praew,
+  showsOf,
   startOf,
   stateOf,
   timesOf,
@@ -53,10 +55,14 @@ export function MemberRounds({
   const name = member === praew ? "แพรว" : ` ${member} `;
   // The picture to keep has Praew on it.
   const picture = member === praew && !planner.noPicture;
-  const hers = slots.filter((s) => s.member === member);
+  const rounds = slots.filter((s) => s.member === member);
+  const hers = [...rounds, ...(member === praew ? showsOf(planner) : [])].sort(
+    (a, b) => startOf(a) - startOf(b),
+  );
   const ahead = coming(hers, now);
+  const open = ahead.filter((s) => !isShow(s));
   const first = ahead[0];
-  const left = ahead.filter((s) => !plan?.picks[s.key]);
+  const left = open.filter((s) => !plan?.picks[s.key]);
   const live = first && startOf(first) <= now;
   return (
     <>
@@ -81,15 +87,20 @@ export function MemberRounds({
       <div className="dayBoxes">
         {daysOf(hers).map((day) => {
           const list = hers.filter((s) => s.day === day);
+          const shows = list.filter(isShow).length;
+          const note = [
+            shows < list.length && list.length - shows + " รอบ",
+            shows && shows + " โชว์",
+          ];
           return (
-            <DayBox key={day} day={day} note={list.length + " รอบ"}>
+            <DayBox key={day} day={day} note={note.filter(Boolean).join(" · ")}>
               {list.map((s) => (
                 <li key={s.key}>
                   <HerRound
                     planner={planner}
                     slot={s}
                     now={now}
-                    plan={plan}
+                    plan={isShow(s) ? undefined : plan}
                     next={s === first}
                   />
                 </li>
@@ -100,7 +111,7 @@ export function MemberRounds({
       </div>
       {(plan || picture) && (
         <div className="planActions">
-          {plan && first && (
+          {plan && open.length > 0 && (
             <button
               className="planPrimary"
               disabled={!left.length}
@@ -133,8 +144,8 @@ export function MemberRounds({
               title={["รอบของ", "แพรว"]}
               planner={planner}
               event={event}
-              slots={hers}
-              total={`รวม ${hers.length} รอบ`}
+              slots={rounds}
+              total={`รวม ${rounds.length} รอบ`}
             />
           )}
         </div>

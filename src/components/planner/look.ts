@@ -36,7 +36,7 @@ const signs: [RegExp, LucideIcon][] = [
   [/hand ?shake|hi.?touch|จับมือ/i, Handshake],
   [/sign|เซ็น/i, PenLine],
   [/talk|คุย/i, MessageCircleHeart],
-  [/sing|stage|live|perform|เพลง/i, Mic],
+  [/sing|stage|live|perform|เพลง|โชว์/i, Mic],
 ];
 export function lookOf(planner: Planner, group: PlanGroup) {
   return {

@@ -28,8 +28,12 @@ export const emptyContent: Content = {
 
 export const letterKey = (id: number) => "letter-" + id;
 // A planner saved on the admin page replaces the one of the same event that is built in.
+// The admin page knows nothing of shows, so those that came with the site stay.
 export const mergePlanners = (fixed: Planner[], saved: Planner[]) => [
-  ...saved,
+  ...saved.map((s) => {
+    const shows = fixed.find((p) => p.event === s.event)?.shows;
+    return shows ? { ...s, shows } : s;
+  }),
   ...fixed.filter((p) => !saved.some((s) => s.event === p.event)),
 ];
 // Newest first. A letter built into the site wins over the same one found later.

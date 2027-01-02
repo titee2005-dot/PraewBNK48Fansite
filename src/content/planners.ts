@@ -23,6 +23,10 @@ export const planners: Planner[] = [
     color: "#7a4491",
     price: 250,
     closes: 15,
+    // For all members of BNK48, says the sheet. It names nobody for the thank you sessions.
+    shows: [
+      { name: "โชว์บนเวที", day: "2027-01-08", start: "19:30", end: "20:30" },
+    ],
     groups: [
       {
         id: "flight",

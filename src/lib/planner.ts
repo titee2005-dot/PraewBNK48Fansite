@@ -54,6 +54,8 @@ export type Planner = {
   noPicture?: boolean;
   // Set by onlyPraew where other members have rounds too.
   others?: boolean;
+  // What Praew does on the stage. It is shown among her rounds and cannot be planned.
+  shows?: { name: string; day: string; start: string; end?: string }[];
   groups: PlanGroup[];
 };
 export const praew = "Praew";
@@ -121,6 +123,15 @@ export type Slot = {
   // The last minute to join the queue.
   closes?: string;
 };
+// Her shows as rounds, so they stand in line with them.
+export const showsOf = (planner: Planner) =>
+  (planner.shows ?? []).map(({ name, ...at }): Slot => ({
+    key: ["show", at.day, at.start].join(" "),
+    group: { id: "show", activity: name, options: [], tone: 6, rounds: [] },
+    member: praew,
+    ...at,
+  }));
+export const isShow = (slot: Slot) => slot.group.id === "show";
 const minutes = (time: string) =>
   Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 export function closesAt(planner: Planner, group: PlanGroup, r: PlanRound) {
