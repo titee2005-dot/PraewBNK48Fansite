@@ -101,10 +101,8 @@ export function PartyForm({
             {dayName(round.day)} · {hours(round)}
           </p>
         </div>
-        <fieldset>
-          <legend>
-            {party ? "แตะเพื่อเปลี่ยนว่าใครได้แล้ว" : "แตะเมมเบอร์ที่เราจะเอา"}
-          </legend>
+        <fieldset aria-label="เมมเบอร์">
+          {!party && <legend>แตะเมมเบอร์ที่เราจะเอา</legend>}
           <div className="partyCups">
             {round.members.map((member) => {
               const ours = own.includes(member);
