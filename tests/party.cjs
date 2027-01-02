@@ -285,6 +285,19 @@ const good = () => ({
     assert.equal((await list()).length, 1);
     await post("/send", { id: mine.id, key: mine.key, remove: true });
     assert.deepEqual(await list(), []);
+    // Moderation in /admin uses the same signed-in session as the team page.
+    const flagged = good();
+    assert.equal((await post("/send", flagged))[0], 200);
+    await team.goto(base + "/admin");
+    await team.locator(".adminTabs button", { hasText: "Hachicha" }).tap();
+    const remove = team.locator(".adminParties .adminTools button");
+    await remove.tap();
+    await button(team.locator(".askDialog"), "ยกเลิก").tap();
+    assert.equal((await list()).length, 1);
+    await remove.tap();
+    await button(team.locator(".askDialog"), "ลบถาวร").tap();
+    await team.getByText("ยังไม่มีประกาศ", { exact: true }).waitFor();
+    assert.deepEqual(await list(), []);
     assert.deepEqual(errors, []);
     console.log("party PASS");
   } finally {

@@ -37,6 +37,8 @@ import { mayLeave, PlannerEditor } from "./PlannerEditor";
 import { largest, shrink } from "./shrink";
 import { StoryAdmin } from "./StoryAdmin";
 import { ask } from "@/components/ask";
+import { useParties } from "@/components/party/useParties";
+import { channels, contactOf, type Party } from "@/party/party";
 
 type EventRow = {
   event: Station;
@@ -469,7 +471,7 @@ export function AdminPanel({
   stories: Story[];
 }) {
   const [tab, openTab] = useState<
-    "events" | "planner" | "photos" | "stories" | "letters"
+    "events" | "planner" | "hachicha" | "photos" | "stories" | "letters"
   >("events");
   const [unsaved, setUnsaved] = useState(false);
   async function setTab(next: typeof tab) {
@@ -508,6 +510,12 @@ export function AdminPanel({
           Planner
         </button>
         <button
+          aria-pressed={tab === "hachicha"}
+          onClick={() => setTab("hachicha")}
+        >
+          Hachicha
+        </button>
+        <button
           aria-pressed={tab === "photos"}
           onClick={() => setTab("photos")}
         >
@@ -528,7 +536,7 @@ export function AdminPanel({
       </div>
       {/* The planner is long and shows this beside its save button. */}
       <p className="adminStatus" role="status" data-ok={result?.ok}>
-        {tab !== "planner" && result?.message}
+        {tab !== "planner" && tab !== "hachicha" && result?.message}
       </p>
       {tab === "events" ? (
         <>
@@ -628,6 +636,8 @@ export function AdminPanel({
           unsaved={unsaved}
           setUnsaved={setUnsaved}
         />
+      ) : tab === "hachicha" ? (
+        <HachichaAdmin rows={rows} />
       ) : tab === "stories" ? (
         <StoryAdmin stories={stories} runner={runner} />
       ) : tab === "letters" ? (
@@ -756,5 +766,87 @@ export function AdminPanel({
         </>
       )}
     </>
+  );
+}
+
+function HachichaAdmin({ rows }: { rows: EventRow[] }) {
+  const { parties, ready, failed } = useParties();
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [pending, setPending] = useState<string>();
+  const [problem, setProblem] = useState("");
+  const posts = parties.filter((p) => !removed.includes(p.id)).reverse();
+
+  async function remove(post: Party, round: string) {
+    if (!(await ask(`ลบประกาศของ ${post.name} รอบ ${round} ถาวร?`, "ลบถาวร")))
+      return;
+    setPending(post.id);
+    setProblem("");
+    try {
+      const response = await fetch("/hachicha/manage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ remove: [post.id] }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.problem !== null) {
+        setProblem(result.problem || "ลบไม่สำเร็จ ลองอีกครั้ง");
+        return;
+      }
+      setRemoved((ids) => [...ids, post.id]);
+    } catch {
+      setProblem("ลบไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง");
+    } finally {
+      setPending(undefined);
+    }
+  }
+
+  return (
+    <section className="adminParties">
+      <h2>ประกาศหาตี้ Hachicha {ready && `(${posts.length})`}</h2>
+      <p role="status">
+        {failed
+          ? "โหลดประกาศไม่สำเร็จ กรุณาลองใหม่"
+          : !ready
+            ? "กำลังโหลดประกาศ…"
+            : pending
+              ? "กำลังลบประกาศ…"
+              : !posts.length
+                ? "ยังไม่มีประกาศ"
+                : removed.length > 0 && "ลบประกาศแล้ว"}
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+      <ul className="adminList">
+        {posts.map((post) => {
+          const round = post.round.split(" ").slice(1).join(" ");
+          const event = rows.find((r) => String(r.event.id) === post.event);
+          return (
+            <li key={post.id}>
+              <div>
+                <small>
+                  {event?.event.title ?? post.event} · {round}
+                </small>
+                <strong>
+                  {post.name} · {channels[post.by].name} {contactOf(post)}
+                </strong>
+                <span>
+                  {post.seek.length ? "หา " + post.seek.join(", ") : "ครบแล้ว"}
+                </span>
+                {post.note && <span>{post.note}</span>}
+              </div>
+              <div className="adminTools">
+                <button
+                  disabled={!!pending}
+                  aria-label={`ลบประกาศของ ${post.name} รอบ ${round}`}
+                  title="ลบประกาศ"
+                  onClick={() => remove(post, round)}
+                >
+                  <Trash2 aria-hidden />
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

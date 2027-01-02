@@ -50,6 +50,7 @@
 }
 .adminTabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0 0;
   scroll-margin-top: 110px;
@@ -164,6 +165,18 @@
 .adminTools svg {
   width: 18px;
 }
+.adminParties .adminList li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.adminParties .adminTools button,
+.adminParties [role="alert"] {
+  color: var(--rose-ink, #bc3653);
+}
+.adminParties [role="status"] {
+  margin: 8px 0;
+}
 @media (max-width: 600px) {
   .adminForm {
     grid-template-columns: minmax(0, 1fr);
@@ -177,6 +190,8 @@
     margin-top: -6px;
   }
   .adminTabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
   .adminTabs button {
