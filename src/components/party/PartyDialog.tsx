@@ -11,7 +11,8 @@ import { ShareParty } from "./ShareParty";
 import type { Send } from "./useParties";
 import { ask } from "../ask";
 
-// One party: who takes what, and where to write to. Its writer marks here who was found.
+// One party: who takes what, and where to write to. Its writer changes that in the form only, so
+// nobody is marked as found by a stray tap.
 export function PartyDialog({
   party,
   round,
@@ -55,20 +56,6 @@ export function PartyDialog({
       {mine && "แชร์หาเพื่อน"}
     </button>
   );
-  const found = (name: string) =>
-    change(
-      party.seek.includes(name)
-        ? {
-            ...party,
-            seek: party.seek.filter((n) => n !== name),
-            met: [...party.met, name],
-          }
-        : {
-            ...party,
-            seek: [...party.seek, name],
-            met: party.met.filter((n) => n !== name),
-          },
-    );
   const names = round?.members ?? [...party.own, ...party.met, ...party.seek];
   return (
     <>
@@ -91,8 +78,8 @@ export function PartyDialog({
           {names.map((name) => {
             const wanted = party.seek.includes(name);
             const own = party.own.includes(name);
-            const look = (
-              <>
+            return (
+              <div key={name} data-wanted={wanted}>
                 <Face name={name} size={64} />
                 <b>{name}</b>
                 <small>
@@ -105,30 +92,11 @@ export function PartyDialog({
                     </>
                   )}
                 </small>
-              </>
-            );
-            return mine && !own ? (
-              <button
-                key={name}
-                data-wanted={wanted}
-                aria-pressed={!wanted}
-                disabled={busy}
-                onClick={() => found(name)}
-              >
-                {look}
-              </button>
-            ) : (
-              <div key={name} data-wanted={wanted}>
-                {look}
               </div>
             );
           })}
         </div>
-        {mine && (
-          <p className="partyHint">
-            {open ? "ได้เพื่อนแล้ว แตะที่รูปเมมเบอร์คนนั้น" : "ครบตี้แล้ว คนอื่นไม่เห็นประกาศนี้"}
-          </p>
-        )}
+        {mine && !open && <p className="partyHint">ครบตี้แล้ว คนอื่นไม่เห็นประกาศนี้</p>}
         <p className="partyNote">
           <b>{party.bills} บิล</b>
           {party.note && <span>{party.note}</span>}

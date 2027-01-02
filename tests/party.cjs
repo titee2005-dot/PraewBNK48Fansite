@@ -187,12 +187,20 @@ const good = () => ({
     }
 
     // One is found, then all: others do not see it any more, and a shared link says so.
-    await button(dialog(fan), "Grape").tap();
+    // That is said in the form only: a tap on a member does nothing before.
+    const change = async (name) => {
+      assert.equal(await button(dialog(fan), name).count(), 0);
+      await button(dialog(fan), "แก้ไข").tap();
+      await button(dialog(fan), name).tap();
+      await button(dialog(fan), "บันทึก").tap();
+      await button(dialog(fan), "แก้ไข").waitFor();
+    };
+    await change("Grape");
     await dialog(fan)
       .locator('[data-wanted="false"]', { hasText: "Grape" })
       .waitFor();
     assert.deepEqual((await list())[0].met, ["Grape"]);
-    await button(dialog(fan), "Cartoon").tap();
+    await change("Cartoon");
     await dialog(fan).getByText("ครบตี้แล้ว").waitFor();
     assert.equal(await button(dialog(fan), "แชร์").count(), 0);
     await other.reload();
@@ -202,12 +210,10 @@ const good = () => ({
     assert.equal(await row(other).count(), 0);
 
     // The writer looks again, changes a word, and everything is still known after a reload.
-    await button(dialog(fan), "Cartoon").tap();
-    await button(dialog(fan), "แชร์").waitFor();
     await button(dialog(fan), "แก้ไข").tap();
     // Who was found is ticked here too, and a tap on one who is missing says the same.
     await button(dialog(fan), /Grape มีแล้ว/).waitFor();
-    for (const then of ["มีแล้ว", "ของเรา", "หาเพื่อน"]) {
+    for (const then of ["ของเรา", "หาเพื่อน", "มีแล้ว", "ของเรา", "หาเพื่อน"]) {
       await button(dialog(fan), "Cartoon").tap();
       await button(dialog(fan), new RegExp("Cartoon " + then)).waitFor();
     }

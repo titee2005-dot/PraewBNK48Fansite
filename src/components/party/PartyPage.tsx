@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Coffee, Plus } from "lucide-react";
+import { Check, ChevronDown, Coffee, Plus } from "lucide-react";
 import {
   daysOf,
   endOf,
@@ -216,6 +216,8 @@ function Rounds({
   );
 }
 
+// How many parties of a round show before the visitor asks for the rest.
+const few = 3;
 // A round: the members on top, and under each of them who still looks for somebody to take theirs.
 function RoundCard({
   round,
@@ -233,6 +235,11 @@ function RoundCard({
   add?: () => void;
 }) {
   const over = isClosed(round, now);
+  // A few are enough to see that somebody is there, one's own first.
+  const [all, showAll] = useState(false);
+  const sorted = [...parties].sort((a, b) => +isMine(b) - +isMine(a));
+  const shown =
+    all || parties.length <= few + 1 ? sorted : sorted.slice(0, few);
   return (
     <section
       className="roundCard partyRound"
@@ -241,17 +248,15 @@ function RoundCard({
       data-busy={parties.length > 0}
       style={{ "--count": round.members.length } as React.CSSProperties}
     >
-      {parties.length > 0 && (
-        <p className="partyCount">
-          <Coffee size={17} aria-hidden /> มีคนลงแล้ว {parties.length} ประกาศ
-        </p>
-      )}
       <div className="partyHead">
         <div>
           <time dateTime={round.day + "T" + round.start + "+07:00"}>
             {hours(round)}
           </time>
           <Closes at={round.closes} over={over} />
+          {parties.length > 0 && (
+            <b className="partyCount">{parties.length} ประกาศ</b>
+          )}
         </div>
         {round.members.map((name) => (
           <span key={name}>
@@ -262,7 +267,7 @@ function RoundCard({
       </div>
       {parties.length > 0 && (
         <ul>
-          {parties.map((p) => (
+          {shown.map((p) => (
             <li key={p.id}>
               <button data-mine={isMine(p)} onClick={() => open(p.id)}>
                 <span>
@@ -279,6 +284,12 @@ function RoundCard({
             </li>
           ))}
         </ul>
+      )}
+      {shown.length < parties.length && (
+        <button className="partyMore" onClick={() => showAll(true)}>
+          ดูอีก {parties.length - shown.length} ประกาศ
+          <ChevronDown size={16} aria-hidden />
+        </button>
       )}
       {add && !over && (
         <button className="partyAdd" onClick={add}>
