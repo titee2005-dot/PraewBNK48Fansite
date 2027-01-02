@@ -44,14 +44,14 @@ export function PartyForm({
   const [met, setMet] = useState(
     () => party?.met.filter((name) => round.members.includes(name)) ?? [],
   );
-  // A tap takes a member or leaves them. Where a party is changed, those who are looked for are
-  // found first, as that is what most come for.
+  // A tap takes a member or leaves them. Where a party is changed, the others are found or looked
+  // for, and only the writer's own stay their own.
+  const [before] = useState(own);
   function tap(name: string) {
-    const without = (list: string[]) => list.filter((n) => n !== name);
-    const isOurs = own.includes(name);
-    const isMet = met.includes(name);
-    setOwn(isOurs || (party && !isMet) ? without(own) : [...own, name]);
-    setMet(party && !isOurs && !isMet ? [...met, name] : without(met));
+    const flip = (list: string[]) =>
+      list.includes(name) ? list.filter((n) => n !== name) : [...list, name];
+    if (before.length && !before.includes(name)) setMet(flip(met));
+    else setOwn(flip(own));
   }
   const [bills, setBills] = useState(party?.bills ?? 1);
   const [name, setName] = useState(party?.name ?? me.name);

@@ -213,7 +213,7 @@ const good = () => ({
     await button(dialog(fan), "แก้ไข").tap();
     // Who was found is ticked here too, and a tap on one who is missing says the same.
     await button(dialog(fan), /Grape มีแล้ว/).waitFor();
-    for (const then of ["ของเรา", "หาเพื่อน", "มีแล้ว", "ของเรา", "หาเพื่อน"]) {
+    for (const then of ["หาเพื่อน", "มีแล้ว", "หาเพื่อน"]) {
       await button(dialog(fan), "Cartoon").tap();
       await button(dialog(fan), new RegExp("Cartoon " + then)).waitFor();
     }
